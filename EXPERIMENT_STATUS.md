@@ -1,5 +1,10 @@
 # Experiment status
 
+## 2026-11-28 03:49 KST — 한국어 QA용 COCO 이미지 캐시 완료
+
+- 03:41:08 KST 정상 종료. `.venv-tools/vlm-python/bin/python -m data.etri_images --output data-cache/coco2017 --count 10700`. 로그 `runs/etri-coco-images-console-3oWs0mfN/console.log`. 다운로드 코드와 원천 revision은 각각 `data/etri_images.py`와 ETRI `4c0bdb2f3172a7fe4b458510ffd91accb2ed779b`에 고정되어 있다. 검증 시점 main `0b8e46bcb9cd812a35795d2d28792a058cab98c4`.
+- `data-cache/coco2017/images.sqlite`의 10,700행 전부를 `train2017/`의 JPEG 크기·SHA-256과 대조했다. 총 1,747,953,440 bytes, 고유 RGB 해시 10,700개. 이름순으로 각 행의 name, sha256, rgb_sha256, bytes를 탭 구분하고 LF를 붙인 목록의 SHA-256은 `ede47b9b84ea864140b1996071a94196e2c67869cf4c428335e647bca621da0f`. 이 수량은 학습 단계별 분할 전 원본 이미지 수다. 연구계획서 한국어 QA 원천 표에 반영했다.
+
 ## 2026-11-28 03:18 KST — Vision Pilot Loss Landscape
 
 - FineWeb 원문 검증 및 200M 문서 준비 경로는 [PR #16](https://github.com/DoMaBaem/Mini-Motif-VL/pull/16)에서 병합했다. 코드 `6fedabdbc448f6d331fedf148af0e3ca492ca817`. 연구계획서의 Language 데이터 행에 필터 전 원문 행 수와 해시 검증을 기록했다.
