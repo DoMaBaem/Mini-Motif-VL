@@ -1,5 +1,23 @@
 # Experiment status
 
+## 2026-11-28 06:10 KST — R1 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.738755, Top-1 33.74%, 최저 정기 VAL CE 2.738755. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.
+- 전체 wall 0.7253시간, peak allocated 0.584 GiB. 코드 `f739ec1c2c14d93c7dd8a5ead858675052f8b3d3`. `bash scripts/run_logged.sh r1-full .venv/bin/python -m training.vision --variant r1 --full`. 로그 `runs/r1-full-20261127T202701Z-0dd22ac0/metrics.jsonl`, 체크포인트 `runs/r1-full-20261127T202701Z-0dd22ac0/cp-1-vision-r1.pt`, SHA-256 `e6309ec8374c25f68edecf744a86517a7a2b61532adeea828f60fb74309cb398`. 최종 성능과 GPU 측정 `results/vision-full-20261128/r1.json`.
+
+## 2026-11-28 05:27 KST — 토크나이저 4종 비교 완료
+
+- 고정된 한국어·영어 각 1,000문서를 평가했다. BPE32K 대비 SuperBPE32K 토큰 절감률은 한국어 5.14%, 영어 13.21%, SuperBPE64K는 15.17%, 23.14%였다. 세 토크나이저 모두 두 언어에서 1,000/1,000건을 정확히 복원했다. Motif-3 원본의 절감률은 8.59%, 28.73%, 정확 복원은 각각 999건, 994건이었다.
+- 학습·평가 코드에 PR #28의 상속 수정이 포함됐다. 본학습용 토크나이저는 승인된 SuperBPE32K다. 64K 모델은 `data-cache/tokenizers-200m/super64/tokenizer.json`, 원시 지표와 그래프는 `results/tokenizer-comparison-200m.json`, `results/tokenizer-comparison-200m.png`에 있다.
+- `.venv-tools/superbpe-python/bin/python -m tokenizer.train --documents data-cache/language-documents-200m --output data-cache/tokenizers-200m/super64 --recipe super64` · 로그 `runs/tokenizer-super64-console-n9f1txMP/console.log`.
+- `.venv-tools/vlm-python/bin/python -m tokenizer.compare --documents data-cache/language-documents-200m --bpe32 data-cache/tokenizers-200m/bpe32/tokenizer.json --super32 data-cache/tokenizers-200m/super32/tokenizer.json --super64 data-cache/tokenizers-200m/super64/tokenizer.json --motif /home/wang/.cache/huggingface/hub/models--Motif-Technologies--Motif-3/snapshots/2ed2ed5cfabffa10fdabb2fc0d0288f8e6de893a/tokenizer.json --output results/tokenizer-comparison-200m.json` · 로그 `runs/tokenizer-comparison-console-lQvzruuT/console.log`.
+- `.venv/bin/python -m analysis.tokenizer_figure --metrics results/tokenizer-comparison-200m.json --output results/tokenizer-comparison-200m.png` · 로그 `runs/tokenizer-comparison-figure-console-XUQGOSYU/console.log`.
+
+## 2026-11-28 05:26 KST — F2 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.665964, Top-1 34.72%, 최저 정기 VAL CE 2.665964. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
+- 전체 wall 0.4045시간, peak allocated 0.452 GiB. 코드 `94c9255371b783ed1960238f91f0eafe041654f0`. `bash scripts/run_logged.sh f2-full .venv/bin/python -m training.vision --variant f2 --full`. 로그 `runs/f2-full-20261127T200237Z-b2d5edfe/metrics.jsonl`, 체크포인트 `runs/f2-full-20261127T200237Z-b2d5edfe/cp-1-vision-f2.pt`, SHA-256 `6aac4e75437ce7f9cb7f3e8bf2e2bbb7c8ba3364dcdd4636f2643f74da351c11`. 최종 성능과 GPU 측정 `results/vision-full-20261128/f2.json`.
+
 ## 2026-11-28 05:15 KST — SuperBPE64K 상속 오류 복구
 
 - 이전 시도는 `runs/tokenizer-super64-console-3Jg7ckyk/console.log`에서 04:43:40 KST 종료 코드 1. 49,152개 전환 어휘의 48,888개 merge 중 두 번째 pre-tokenizer에서 공백+줄바꿈(`Ġ`+`Ċ`) 쌍이 관측되지 않아 고정 fork가 해당 규칙을 건너뛰고 48,887개만 상속했다. 최종 prefix 검사에서 이를 검출했다.

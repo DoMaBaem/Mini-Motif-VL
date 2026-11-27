@@ -1,0 +1,155 @@
+{
+  "bpe32": {
+    "sha256": "f4caae20f96214e1baa7c0c233ced54d2a59a0c16a092964e14b2b7eca933d2f",
+    "actual_vocab": 32768,
+    "vocab_without_added": 32768,
+    "tokenizers_version": "0.22.2",
+    "languages": {
+      "ko": {
+        "tokens": 761518,
+        "documents": 1000,
+        "unicode_chars": 1713092,
+        "utf8_bytes": 3919655,
+        "bytes_per_token": 5.147160014602412,
+        "tokens_per_character": 0.4445283732572448,
+        "saving": 0.0,
+        "roundtrip": 1.0,
+        "recovered_documents": 1000,
+        "encoding_seconds": 0.8217921762843616,
+        "encoding_tokens_per_second": 926655.2079421292,
+        "encoding_utf8_bytes_per_second": 4769642.633642811,
+        "manifest_sha256": "d36f9ccb3bf820de6870e7ceb4e38cd774e2d4ffd52c8fba2332a5fdb5154d4e"
+      },
+      "en": {
+        "tokens": 1034340,
+        "documents": 1000,
+        "unicode_chars": 4331356,
+        "utf8_bytes": 4352183,
+        "bytes_per_token": 4.207690894676799,
+        "tokens_per_character": 0.2388028137146889,
+        "saving": 0.0,
+        "roundtrip": 1.0,
+        "recovered_documents": 1000,
+        "encoding_seconds": 1.096420757821761,
+        "encoding_tokens_per_second": 943378.7098804151,
+        "encoding_utf8_bytes_per_second": 3969446.007795768,
+        "manifest_sha256": "ff521f9e8176415973a82c39f2f3482abe487cc2499326f82de39bb5e427ac0d"
+      }
+    }
+  },
+  "super32": {
+    "sha256": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+    "actual_vocab": 32768,
+    "vocab_without_added": 32768,
+    "tokenizers_version": "0.22.2",
+    "languages": {
+      "ko": {
+        "tokens": 722375,
+        "documents": 1000,
+        "unicode_chars": 1713092,
+        "utf8_bytes": 3919655,
+        "bytes_per_token": 5.4260667935629,
+        "tokens_per_character": 0.4216790458422548,
+        "saving": 0.05140128007479794,
+        "roundtrip": 1.0,
+        "recovered_documents": 1000,
+        "encoding_seconds": 0.6483683797996491,
+        "encoding_tokens_per_second": 1114142.8584521958,
+        "encoding_utf8_bytes_per_second": 6045413.56753271,
+        "manifest_sha256": "d36f9ccb3bf820de6870e7ceb4e38cd774e2d4ffd52c8fba2332a5fdb5154d4e"
+      },
+      "en": {
+        "tokens": 897663,
+        "documents": 1000,
+        "unicode_chars": 4331356,
+        "utf8_bytes": 4352183,
+        "bytes_per_token": 4.848348433654946,
+        "tokens_per_character": 0.20724756865979152,
+        "saving": 0.1321393352282615,
+        "roundtrip": 1.0,
+        "recovered_documents": 1000,
+        "encoding_seconds": 0.8067860003211536,
+        "encoding_tokens_per_second": 1112640.774186304,
+        "encoding_utf8_bytes_per_second": 5394470.154746794,
+        "manifest_sha256": "ff521f9e8176415973a82c39f2f3482abe487cc2499326f82de39bb5e427ac0d"
+      }
+    }
+  },
+  "super64": {
+    "sha256": "5ffedd9ef71b5a3dac7d52aa76a84a493ad6a7ba744d34411727c8384d6a146c",
+    "actual_vocab": 65536,
+    "vocab_without_added": 65536,
+    "tokenizers_version": "0.22.2",
+    "languages": {
+      "ko": {
+        "tokens": 645988,
+        "documents": 1000,
+        "unicode_chars": 1713092,
+        "utf8_bytes": 3919655,
+        "bytes_per_token": 6.067690111890624,
+        "tokens_per_character": 0.3770889129130251,
+        "saving": 0.15171013685822266,
+        "roundtrip": 1.0,
+        "recovered_documents": 1000,
+        "encoding_seconds": 0.6912608095444739,
+        "encoding_tokens_per_second": 934506.905469865,
+        "encoding_utf8_bytes_per_second": 5670298.309813005,
+        "manifest_sha256": "d36f9ccb3bf820de6870e7ceb4e38cd774e2d4ffd52c8fba2332a5fdb5154d4e"
+      },
+      "en": {
+        "tokens": 794945,
+        "documents": 1000,
+        "unicode_chars": 4331356,
+        "utf8_bytes": 4352183,
+        "bytes_per_token": 5.4748227864820835,
+        "tokens_per_character": 0.18353259348804393,
+        "saving": 0.23144710636734533,
+        "roundtrip": 1.0,
+        "recovered_documents": 1000,
+        "encoding_seconds": 0.8720251559279859,
+        "encoding_tokens_per_second": 911607.8757545025,
+        "encoding_utf8_bytes_per_second": 4990891.570517278,
+        "manifest_sha256": "ff521f9e8176415973a82c39f2f3482abe487cc2499326f82de39bb5e427ac0d"
+      }
+    }
+  },
+  "motif": {
+    "sha256": "956d8a693e0ede5283c803aba3fe1d4b46b202d9faac007f947c6f5b61ce7864",
+    "actual_vocab": 220160,
+    "vocab_without_added": 220160,
+    "tokenizers_version": "0.22.2",
+    "languages": {
+      "ko": {
+        "tokens": 696114,
+        "documents": 1000,
+        "unicode_chars": 1713092,
+        "utf8_bytes": 3919655,
+        "bytes_per_token": 5.630765937763067,
+        "tokens_per_character": 0.40634945467026873,
+        "saving": 0.08588634805743267,
+        "roundtrip": 0.999,
+        "recovered_documents": 999,
+        "encoding_seconds": 0.8269641818478703,
+        "encoding_tokens_per_second": 841770.4361082694,
+        "encoding_utf8_bytes_per_second": 4739812.299054406,
+        "manifest_sha256": "d36f9ccb3bf820de6870e7ceb4e38cd774e2d4ffd52c8fba2332a5fdb5154d4e"
+      },
+      "en": {
+        "tokens": 737172,
+        "documents": 1000,
+        "unicode_chars": 4331356,
+        "utf8_bytes": 4352183,
+        "bytes_per_token": 5.903890815169323,
+        "tokens_per_character": 0.17019427634209702,
+        "saving": 0.28730204768258016,
+        "roundtrip": 0.994,
+        "recovered_documents": 994,
+        "encoding_seconds": 1.0592801757738926,
+        "encoding_tokens_per_second": 695917.866546907,
+        "encoding_utf8_bytes_per_second": 4108623.100418515,
+        "manifest_sha256": "ff521f9e8176415973a82c39f2f3482abe487cc2499326f82de39bb5e427ac0d"
+      }
+    },
+    "model_revision": "2ed2ed5cfabffa10fdabb2fc0d0288f8e6de893a"
+  }
+}
