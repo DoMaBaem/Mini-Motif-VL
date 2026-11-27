@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "counts": {
+    "KoBEST": 4561,
+    "KMMLU": 1800,
+    "TextVQA": 1000,
+    "DocVQA": 1000,
+    "K-MMBench": 4329
+  },
+  "revisions": {
+    "skt/kobest_v1": "a5ea15e3ac77ed694b79f6204eb31889a2ba989f",
+    "HAERAE-HUB/KMMLU": "d61b3f19e552c576bf5960dd24289763edc36a88",
+    "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+    "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+  },
+  "input_metadata_sha256": "71a62f6121de2f2a2550d9017f89a8eb813d6f0216cdba486e22e5d0cf012edb",
+  "question_ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+  "selection": "Sort ID strings; Python Random(42).sample within each sampled stratum. KoBEST and K-MMBench use all rows. Source rows are zero indexed."
+}
