@@ -79,6 +79,14 @@ tail -n 40 -F runs/b0-pilot-latest.log
 bash scripts/run_logged.sh validation .venv/bin/python -m unittest discover -s tests -v
 ```
 
+### 10-epoch 본실험과 단계별 결과
+
+`bash scripts/run_vision_series.sh`는 B0·A1·F1·F2·R1·R2·DeiT-S/16을 각각 끝까지 학습하고 최종 VAL 5,000장과 CP-1이 일치하는지 확인한다. 각 모델의 로그는 `runs/<variant>-full-latest.log`, 측정 결과는 `results/vision-full-20261128/<variant>.json`이다. 비교 기준은 `configs/vision/comparison_protocol.json`에 저장되어 있다. CUDA/SDPA 환경을 확인한 Python 3.12의 `.venv`와 timm 1.0.15를 사용한다.
+
+개별 실험이 모두 끝나면 `.venv/bin/python scripts/run_vision_combinations.py`로 각 축의 후보를 선정하고 고유한 C1–C4와 G0/G*를 학습한다. 중복 구조는 기존 측정을 재사용한다. 최종 CE가 최저값의 1% 이내인 후보에서 두 Tokens@Loss 중 어느 쪽도 더 늦지 않고 적어도 한 목표에 더 일찍 도달한 후보를 우선한다. 이 기준으로 구분할 수 없는 후보는 VAL Top-1, 시간, 메모리 순으로 비교한다. 선정에는 Test를 사용하지 않는다. `selection-finalists.json`의 상위 두 후보와 B0가 Alignment 입력이다. 분석 경로에는 Matplotlib 3.10.8이 필요하다.
+
+완료한 후보는 `python -m analysis.vision_milestone --results results/vision-full-20261128 --variant b0`처럼 등록한다. CP-1 SHA-256을 기준으로 EXPERIMENT_STATUS.md에 한 번만 기록한다. 한국어/영어 원문 분할, 세 종류의 tokenizer 학습, packing 및 Motif 비교는 CPU에서 `bash scripts/run_language_data.sh`로 연속 실행한다.
+
 ## 언어 및 멀티모달 단계
 
 아래 명령은 GPU 실행용 진입점이다. 실측된 단계와 입력 준비 상태는 EXPERIMENT_STATUS.md에서 확인한다. 경로 변수는 해당 실험의 실제 파일 경로를 가리켜야 한다.
