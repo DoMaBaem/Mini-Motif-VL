@@ -6,6 +6,7 @@ from pathlib import Path
 
 import torch
 
+from data.language import BUDGETS, TRAIN_TARGETS, VALIDATION_INTERVAL
 from models.decoder import Decoder
 from training.config import TrainingConfig
 from training.language import runtime
@@ -62,8 +63,9 @@ def measure():
         "train_warmup_updates": 2, "train_timed_updates": 3, "update_seconds": elapsed,
         "validation_batch_seconds": timings, "validation_warmup_batches": 1,
         "train_target_tokens_per_second": train_rate, "validation_target_tokens_per_second": val_rate,
-        "estimated_train_100m_hours": 100e6 / train_rate / 3600,
-        "estimated_20_validations_hours": 20 * 500000 / val_rate / 3600,
+        "training_budget_targets": TRAIN_TARGETS,
+        "estimated_train_hours": TRAIN_TARGETS / train_rate / 3600,
+        "estimated_20_validations_hours": (TRAIN_TARGETS // VALIDATION_INTERVAL) * sum(BUDGETS["val"]) / val_rate / 3600,
         "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
         "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
     }

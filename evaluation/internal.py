@@ -7,7 +7,7 @@ import torch
 from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from data.imagenet100 import VisionSplit
-from data.language import BUDGETS, file_hash
+from data.language import BUDGETS, file_hash, require_final_cp1
 from models.decoder import Decoder
 from models.vision import VisionClassifier
 from training.candidates import from_checkpoint
@@ -45,8 +45,7 @@ def vision(args, saved, device):
 
 def language(args, saved, device):
     from training.language import Packed, evaluate
-    if saved["targets"] != 100_000_000 or saved["step"] != saved["provenance"]["steps"]:
-        raise ValueError("internal language Test requires the completed 100M CP-1")
+    require_final_cp1(saved)
     meta = json.loads((args.data/"dataset.json").read_text())
     if saved["provenance"]["data"] != meta:
         raise ValueError("language packing metadata differ")

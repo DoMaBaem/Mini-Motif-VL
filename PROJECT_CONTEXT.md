@@ -1,6 +1,6 @@
 # Mini-Motif-VL — 연구 및 구현 인수인계
 
-상태: 연구계획 확정, 실제 구현·학습·평가 미실행. 2026-11-27 기준.
+2026-11-28 기준으로 Ubuntu 26.04.1에서 Vision 4종 Pilot을 완료했다. 공통 LM은 200M 스케줄 검증 단계다.
 상세 명세: [최종 연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit). Work/Codex 시작 시 이 파일과 AGENTS.md, EXPERIMENT_STATUS.md 및 계획서 PDF(수식·그림 포함)를 함께 확인. 접근 불가 시 사용자에게 PDF 요청. 본 문서와 원문 충돌 시 기록하고 사용자에게 확인.
 
 ## 목적 및 범위
@@ -8,7 +8,7 @@
 - Student 전 가중치 From Scratch. 기존 Motif 가중치 사용 금지. 최종 모델에서 frozen foundation teacher의 응답 증류 효과를 추가 일반 SFT와 비교.
 - 연구 질문 중심의 통제 실험; 단순 분류는 Vision 후보 탐색용이고 최종 산출물은 이미지→자연어 VLM.
 - 기말 과제: 시각지능학습, 제출 2026-12-09 23:55 KST. 5분 발표 영상(결과 데모 포함), 발표자료(데이터 경로 및 HF system card/GitHub 링크), 소스코드 압축파일. 평가: 타당성/창의성 20, 데이터 20, 기술 이론·구현 30, 결과/활용 20, 오류·해결 10.
-- 내부 실험 완료 목표 12-01, PPT/영상 준비 별도. RTX 5070 단일 GPU 기준; 실제 VRAM/호환성/처리량 미측정. 약 80 GPU시간 추정(36 Vision, 20 Decoder, 16 Alignment/VLM/KD, 8 평가·분석), 구현/다운로드/검수 별도. 예산 초과 자동 축소 규칙 없음. Seed 42 단일 실행, 통계적 유의성 주장 금지.
+- 내부 실험 완료 목표 12-01, 예비일 12-02. RTX 5070 Laptop GPU 실측 환산과 단계별 예산 합계 69–72 GPU시간(5–8 Vision, 40 Decoder, 16 Alignment/VLM/KD, 8 평가·분석), 구현/다운로드/검수 별도. 예산 초과 자동 축소 규칙 없음. Seed 42 단일 실행, 통계적 유의성 주장 금지.
 - 모델 전체 약 150–220M 잠정 범위(약 0.19B 추정); 구현 후 실제 total/trainable/active params 구분. 규모 확대 금지.
 
 ## 아키텍처
@@ -38,7 +38,7 @@ AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제�
 
 ## 데이터 및 Tokenizer
 - ImageNet100: https://huggingface.co/datasets/clane9/imagenet-100 ; 원 Train에서 클래스당 300 train/50 val, 원 validation 5000을 최종 Test. 총 30k/5k/5k, 10 epochs. 원본 짧은 변160px 축소본. Train RandomResizedCrop224+flip, eval resize+center crop, ImageNet norm. 멀티모달은 비율 유지 resize/padding, flip/crop 제외.
-- Language: https://huggingface.co/datasets/HuggingFaceFW/fineweb-2 (kor_Hang) + https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu . Train 100M target tokens (70M KO/30M EN), VAL 및 Test 각 .5M (350K/150K). 문서/중복 그룹 분리 후 tokenize/pack, VAL/Test는 tokenizer 학습 제외.
+- Language: https://huggingface.co/datasets/HuggingFaceFW/fineweb-2 (kor_Hang) + https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu . Train 200M target tokens (140M KO/60M EN), VAL 및 Test 각 .5M (350K/150K). 문서/중복 그룹 분리 후 tokenize/pack, VAL/Test는 tokenizer 학습 제외.
 - SuperBPE32K: https://github.com/PythonNut/superbpe ; vocab32768(8 special BOS EOS PAD UNK IMAGE USER ASSISTANT SYSTEM 포함), transition24576, 원문200MiB UTF-8 bytes KO70/EN30, NFC, no lowercase, 256 byte coverage, 공백/개행/숫자 보존. 비교 BPE32K, SuperBPE32K, SuperBPE64K(transition49152), 원 Motif tokenizer(공개 vocab220160); 같은 heldout KO/EN 각1000문서. BPT, TPC, token saving vs BPE32K, roundtrip 복원률; raw CE/Tokens@Loss cross-tokenizer 비교 금지. LM은 SuperBPE32K 하나만 훈련.
 - Caption: https://huggingface.co/datasets/kms7530/ko-coco-bal (captions_ko/en 목록, GPT 통합 caption_ko 제외). 한국어 QA: https://huggingface.co/datasets/etri-vilab/Ko-LLaVA-Instruct-150K (COCO train2017 이미지 연결, 독립 first human/gpt pair). 영어 QA/OCR: https://huggingface.co/datasets/HuggingFaceM4/the_cauldron (vqav2/textvqa/docvqa).
 - Alignment 20K: KO14K/EN6K captions. Joint 10K: caption4K(KO2800/EN1200), VQA4K(KO2000/EN2000), OCR/doc2K(각1000). Instruction10K: KO QA7000, 영어 vqav2/textvqa/docvqa 각1000. 표본=1 image+1 caption 또는 독립 QA. 단계 간 train 이미지 재사용 허용. 영어 OCR 학습 한계 명시.
@@ -58,7 +58,7 @@ AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제�
 | R2 | MHA | SwiGLU | Modified mHC |
 3. C1=A*+F*, C2=A*+R*, C3=F*+R*, C4=all; 각 축 VAL 선정 대안, 중복 생략. G0=B0 Global, G*=선정 후보 Global. 내부 최대12개. DeiT-S/16 비증류 pretrained=False, 12 layers/D384/6heads/patch16, 100classes, 동일 10 epochs/data/optimizer/augmentation. 규모 차이 보고.
 4. 선정: 동일 최종 학습량 VAL CE 최저의 상대1% 이내 후보군 → 사전 고정 Tokens@Loss → VAL task score → 총 학습시간 → peak allocated VRAM. Rank/Entropy/Outlier는 진단만. Pilot에서 목표 L1*,L2* 확정 후 본 실험. Test는 선정 후.
-5. 공통 LM NTP 100M, checkpoints 10/20/50/75/100M, CP-1 Language=100M. Vision CP-1 별도.
+5. 공통 LM NTP 200M, checkpoints 10/20/50/75/100/150/200M, CP-1 Language=200M. 전체 24,480 step의 첫 1,224 step(5%) 선형 warmup 후 cosine decay. VAL 매 10M, 총 20회. 합성 GPU 처리량 환산 35.23시간, 잠정 예산 40시간. Vision CP-1 별도.
 6. 상위 Vision2 + B0(중복 제외) 동일 CP-1 LM, 동일 connector init, Vision/Decoder frozen, Connector만 학습; caption20K/VAL500 CE로 최종 하나 선정(CP-2). Frozen decoder를 통한 입력 gradient 유지.
 7. 최종 하나 Joint10K 전체 업데이트(CP-3), Instruction SFT10K 전체 업데이트(CP-4). 응답 토큰만 CE, prompt/pad/visual mask.
 8. CP-4에서 두 분기: CP-5-SFT 원천 정답 vs CP-5-KD frozen teacher 생성·검수 응답. 동일 신규 질문2K(KO ETRI1400 + 영어 각200), CP-4 SFT 미사용 및 평가 제외. Teacher https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct ; eval/no_grad, greedy max_new_tokens64, 원문 이미지·질문, 간결한 답. 원천 정답 대조, OCR/수량/객관식 정규화 일치, 자유형 사람 검수. 오답·환각·형식·길이 초과 제외/동일 과제 보충. source ID/revision/prompt/response/검수 기록. 생성 캐시 후 Teacher GPU 제거. Student SuperBPE 재토큰화, hard-label response CE(Teacher logits KL 아님). 동일 CP-4, 전체 student 업데이트, 동일 질문 순서 및 유효 target budget=min(두 데이터 1회 순회 토큰 합계), 마지막 초과 target mask; 질문 노출수·step·시간 차이 기록. KD 효과는 CP-5-SFT 대비. CP-3/4/5-SFT/5-KD VAL 비교, 데모 checkpoint VAL 선정 후 Test로 변경 금지.

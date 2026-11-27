@@ -10,7 +10,7 @@ from uuid import uuid4
 import torch
 from tokenizers import Tokenizer
 
-from data.language import file_hash
+from data.language import file_hash, require_final_cp1
 from data.multimodal import Samples
 from models.decoder import Decoder
 from models.vision import VisionClassifier
@@ -32,7 +32,8 @@ def load(path):
 def assemble(args, tokenizer_hash):
     if args.stage == "alignment":
         lm, vis = load(args.language), load(args.vision)
-        if lm["targets"] != 100_000_000 or vis["step"] != vis["full_steps"]:
+        require_final_cp1(lm)
+        if vis["step"] != vis["full_steps"]:
             raise ValueError("alignment requires completed CP-1 language and vision")
         if lm["provenance"]["data"]["tokenizer_sha256"] != tokenizer_hash:
             raise ValueError("CP-1 tokenizer mismatch")

@@ -1,0 +1,124 @@
+{
+  "scope": "Schedule audit and extrapolation from the prior disposable synthetic GPU timing probe.",
+  "train_target_tokens": 200000000,
+  "budgets": {
+    "train": [
+      140000000,
+      60000000
+    ],
+    "val": [
+      350000,
+      150000
+    ],
+    "test": [
+      350000,
+      150000
+    ]
+  },
+  "sequences": 391680,
+  "optimizer_steps": 24480,
+  "warmup_steps": 1224,
+  "lr_first": 8.169934640522876e-08,
+  "lr_peak": 0.0001,
+  "lr_final": 1e-06,
+  "checkpoints": [
+    {
+      "step": 1224,
+      "target_tokens": 10000000,
+      "by_language": {
+        "ko": 7000000,
+        "en": 3000000
+      },
+      "lr": 0.0001,
+      "scheduled_val": true
+    },
+    {
+      "step": 2448,
+      "target_tokens": 20000000,
+      "by_language": {
+        "ko": 14000000,
+        "en": 6000000
+      },
+      "lr": 9.932488451843476e-05,
+      "scheduled_val": true
+    },
+    {
+      "step": 6120,
+      "target_tokens": 50000000,
+      "by_language": {
+        "ko": 35000000,
+        "en": 15000000
+      },
+      "lr": 8.956245521512149e-05,
+      "scheduled_val": true
+    },
+    {
+      "step": 9180,
+      "target_tokens": 75000000,
+      "by_language": {
+        "ko": 52500000,
+        "en": 22500000
+      },
+      "lr": 7.405939595533515e-05,
+      "scheduled_val": false
+    },
+    {
+      "step": 12240,
+      "target_tokens": 100000000,
+      "by_language": {
+        "ko": 70000000,
+        "en": 30000000
+      },
+      "lr": 5.458767760088046e-05,
+      "scheduled_val": true
+    },
+    {
+      "step": 18360,
+      "target_tokens": 150000000,
+      "by_language": {
+        "ko": 105000000,
+        "en": 45000000
+      },
+      "lr": 1.697456220452583e-05,
+      "scheduled_val": true
+    },
+    {
+      "step": 24480,
+      "target_tokens": 200000000,
+      "by_language": {
+        "ko": 140000000,
+        "en": 60000000
+      },
+      "lr": 1e-06,
+      "scheduled_val": true
+    }
+  ],
+  "validation_targets": [
+    10000000,
+    20000000,
+    30000000,
+    40000000,
+    50000000,
+    60000000,
+    70000000,
+    80000000,
+    90000000,
+    100000000,
+    110000000,
+    120000000,
+    130000000,
+    140000000,
+    150000000,
+    160000000,
+    170000000,
+    180000000,
+    190000000,
+    200000000
+  ],
+  "timing_source": "results/decoder-runtime-20261128.json",
+  "timing_source_sha256": "2f6e7bff8dc5979782f5515a2b9381291605cc24765ba9ecd61d2299169154e1",
+  "estimated_training_hours": 35.01620008199546,
+  "estimated_validation_hours": 0.2112162076620693,
+  "estimated_total_hours": 35.227416289657526,
+  "provisional_budget_hours": 40
+}

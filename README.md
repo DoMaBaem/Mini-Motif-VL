@@ -83,6 +83,8 @@ bash scripts/run_logged.sh validation .venv/bin/python -m unittest discover -s t
 
 아래 명령은 GPU 실행용 진입점이다. 실측된 단계와 입력 준비 상태는 EXPERIMENT_STATUS.md에서 확인한다. 경로 변수는 해당 실험의 실제 파일 경로를 가리켜야 한다.
 
+- 공통 LM은 한국어 140M과 영어 60M next-token targets를 처음부터 학습한다. VAL과 Test는 각각 한국어 350K와 영어 150K, SuperBPE 학습 원문은 200 MiB, 어휘는 32K다. 24,480 optimizer step 중 처음 1,224 step은 선형 warmup, 이후는 cosine decay다. 10/20/50/75/100/150/200M에 체크포인트를 남기고 10M마다 VAL을 측정한다. 후속 단계에는 200M 체크포인트를 사용한다. GPU 진단 환산은 35.23시간이며 예산은 40시간이다.
+- 실시간 로그는 `tail -F runs/cp1-latest.log`, step별 CE·누적 토큰·LR과 체크포인트 SHA-256은 실행 디렉터리의 `metrics.jsonl`에 있다. 동일 코드·데이터·설정에서 중간 체크포인트로 재개할 때는 CP-1 실행 명령에 `--resume "$CHECKPOINT"`를 추가한다. 새 실행 디렉터리의 `run.json`에 부모 경로가 남는다. NumPy·Matplotlib 환경에서 `python -m analysis.language_curves --run "$CP1_RUN" --output "$LOSS_OUTPUT"`를 실행하면 부모 체크포인트까지의 이력을 연결한 loss.csv와 loss.png가 생성된다.
 - 언어 원문 디렉터리에는 `{train,val,test,heldout}-{ko,en}.jsonl`을 둔다. 각 행에는 `source, revision, id, group, text`가 필요하다. source는 승인된 Hugging Face 저장소 ID이고 revision은 해당 커밋이다. 외부 벤치마크 누수 검사를 마친 manifest를 입력한다. 검증기가 중복 문서 및 분할 간 그룹 충돌을 확인한다.
 - SuperBPE 학습에는 upstream submodule의 tokenizers-superbpe 커밋 `757f2a55c0820ed47064e1fe473deea39b7b611b`의 Python 바인딩을 별도 환경에 설치한다. `BPE_PYTHON`은 그 인터프리터다. 최종 tokenizer.json을 표준 tokenizers 환경에서 읽는다. 단계 전환 시 기존 merge 순서를 확인한다.
 - Routing JSON에는 `sequence_aux_weights`(11개 MoE 층 순서)와 `bias_update`를 명시한다. 본학습에는 합의한 값이 필요하다.
@@ -96,6 +98,7 @@ done
 python -m tokenizer.compare --documents "$DOCS" --bpe32 "$TOKENIZERS/bpe32/tokenizer.json" --super32 "$TOKENIZER" --super64 "$TOKENIZERS/super64/tokenizer.json" --motif "$MOTIF_JSON" --output tokenizer-results.json
 python -m data.language --documents "$DOCS" --tokenizer "$TOKENIZER" --output "$PACKED"
 bash scripts/run_logged.sh cp1 python -m training.language --data "$PACKED" --routing "$ROUTING"
+CP1_LANGUAGE="$CP1_RUN/cp-1-language-200m.pt"  # CP1_RUN은 완료된 LM 실행 디렉터리
 bash scripts/run_logged.sh cp2 python -m training.multimodal --stage alignment --steps "$ALIGN_STEPS" --vision "$CP1_VISION" --language "$CP1_LANGUAGE" --data "$MM" --tokenizer "$TOKENIZER"
 bash scripts/run_logged.sh cp3 python -m training.multimodal --stage joint --steps "$JOINT_STEPS" --parent "$CP2" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"
 bash scripts/run_logged.sh cp4 python -m training.multimodal --stage sft --steps "$SFT_STEPS" --parent "$CP3" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"

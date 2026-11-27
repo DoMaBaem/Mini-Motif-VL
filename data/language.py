@@ -13,7 +13,16 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 LANGUAGES = ("ko", "en")
-BUDGETS = {"train": (70_000_000, 30_000_000), "val": (350_000, 150_000), "test": (350_000, 150_000)}
+BUDGETS = {"train": (140_000_000, 60_000_000), "val": (350_000, 150_000), "test": (350_000, 150_000)}
+TRAIN_TARGETS = sum(BUDGETS["train"])
+VALIDATION_INTERVAL = TRAIN_TARGETS // 20
+CHECKPOINT_TARGETS = tuple(m * 1_000_000 for m in (10, 20, 50, 75, 100, 150, 200))
+def checkpoint_name(targets):
+    suffix = f"{targets // 1_000_000}m" if targets % 1_000_000 == 0 else f"{targets}t"
+    return f"cp-1-language-{suffix}.pt"
+
+
+FINAL_CHECKPOINT = checkpoint_name(TRAIN_TARGETS)
 SOURCES = {"ko": "HuggingFaceFW/fineweb-2", "en": "HuggingFaceFW/fineweb-edu"}
 
 
@@ -122,12 +131,28 @@ def blocks(quotas, seed, batch_multiple=1):
 
 
 def training_blocks():
+    # Split on the common divisor so both 5%-validation and 75M checkpoint boundaries
+    # fall at complete optimizer updates, with the original 70:30 language ratio.
+    interval_size = math.gcd(VALIDATION_INTERVAL, *CHECKPOINT_TARGETS)
+    intervals = TRAIN_TARGETS // interval_size
+    quotas = tuple(n // intervals for n in BUDGETS["train"])
+    if sum(quotas) != interval_size or CHECKPOINT_TARGETS[-1] != TRAIN_TARGETS:
+        raise ValueError("inconsistent language interval quotas or final checkpoint")
     rows = []
-    for interval in range(20):
-        for lang, start, end in blocks((3_500_000, 1_500_000), 42 + interval, 16):
-            offset = interval * (3_500_000 if lang == "ko" else 1_500_000)
+    strides = dict(zip(LANGUAGES, quotas))
+    for interval in range(intervals):
+        for lang, start, end in blocks(quotas, 42 + interval, 16):
+            offset = interval * strides[lang]
             rows.append((lang, offset + start, offset + end))
     return rows
+
+
+def require_final_cp1(checkpoint):
+    provenance = checkpoint.get("provenance", {})
+    quotas = provenance.get("data", {}).get("budgets", {}).get("train", ())
+    if (checkpoint.get("targets") != TRAIN_TARGETS or tuple(quotas) != BUDGETS["train"]
+            or not checkpoint.get("step") or checkpoint["step"] != provenance.get("steps")):
+        raise ValueError("requires the completed 200M CP-1 Language (140M Korean / 60M English)")
 
 
 if __name__ == "__main__":

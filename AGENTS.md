@@ -3,13 +3,15 @@
 Read PROJECT_CONTEXT.md and EXPERIMENT_STATUS.md before work; use linked research plan/PDF for formulas and exact settings. This is a research implementation, not a pretrained-model fine-tuning demo.
 
 ## Non-negotiable rules
-- Preserve approved architecture, dataset splits, Seed 42, 100M target tokens and CP flow. Do not silently shrink budgets, change models, add MOPD/GRPO/LoRA, use pretrained Student weights, or select on Test.
+- Preserve approved architecture, dataset splits, Seed 42, 200M next-token targets (140M KO / 60M EN) and CP flow. Do not silently shrink budgets, change models, add MOPD/GRPO/LoRA, use pretrained Student weights, or select on Test.
 - Treat estimated parameter count, GPU hours, throughput and result placeholders as estimates/unknowns. Never invent runs, scores, logs or artifacts.
 - Verify local GPU access, CUDA/PyTorch/BF16/FlashAttention support and actual VRAM before launching; Work cloud environment is not automatically the user's RTX 5070. Never claim remote execution without evidence.
 - Check official Motif commit and Differential V2 implementation for precise math; attribute reused code, review licenses and dataset terms. Record mismatches instead of silently approximating. No credentials, private datasets, raw copyrighted corpora or huge weights in git.
 - Keep fixed settings in typed configs/YAML with shared defaults and explicit ablation overrides. Separate RNG streams, reuse shared init and fixed manifests. Save actual config/hash, code revision, data revision, environment, seed, timing, and checkpoint provenance per run.
 - Pending decisions: exact stage epochs/steps and MoE auxiliary coefficients; resolve before corresponding full runs. Pilot thresholds L1*/L2* freeze before comparisons. If incompatibility or insufficient resources, report options for user decision; no automatic budget reductions.
 - Do not treat optional domain adaptation or future MOPD as approved mandatory experiment.
+
+CP-1 Language uses the 200M checkpoint. Save 10/20/50/75/100/150/200M, run VAL every 10M, and calculate the 5% linear warmup and cosine decay over the full run. Keep tokenizer training at 200 MiB / 32K vocabulary and VAL/Test at 0.5M targets each.
 
 ## Implementation order
 1. Environment check + project skeleton, reproducible dataset manifests, config validation.

@@ -1,5 +1,14 @@
 # Experiment status
 
+## 2026-11-28 03:13 KST — 공통 Decoder 200M 전환
+
+- 03:05 KST 기존 프로세스와 `runs/`를 확인했다. FineWeb 한국어 원문 캐시 작업 진행 중. LM 본학습 프로세스, CP-0/CP-1 Language 및 해당 optimizer 상태가 없어 처음부터 200M 스케줄을 사용할 수 있다. 이전 100M 처리시간 추정과 Pilot 기록은 아래에 보존한다.
+- 기준 소스 `f25b6ffa7d725ec31251190e96f716028bf82fd8`. 한국어 140M, 영어 60M의 실제 next-token 위치를 열거해 391,680개 시퀀스와 24,480개 optimizer 업데이트를 확인했다. 최초 1,224 step에서 LR이 1e-4까지 선형 증가하고 24,480 step에서 1e-6까지 cosine decay한다. SuperBPE 원문 200 MiB, vocabulary 32K, VAL/Test 각각 350K KO + 150K EN. Seed 42.
+- 10/20/50/75/100/150/200M은 각각 step 1,224 / 2,448 / 6,120 / 9,180 / 12,240 / 18,360 / 24,480. VAL은 10M마다 총 20회이며 75M에서는 체크포인트만 저장한다. 예정 파일은 `runs/cp1-language-<id>/cp-1-language-{10,20,50,75,100,150,200}m.pt`. 후속 단계는 200M만 사용한다. 각 파일에는 AdamW, scheduler를 결정하는 step·전체 설정, 언어별 cursor, 누적 CE 합계, RNG를 저장한다. step별 CE·누적 CE·target tokens·LR과 체크포인트 SHA-256은 같은 폴더의 `metrics.jsonl`에 기록한다.
+- `bash scripts/run_logged.sh language-200m-audit .venv/bin/python -m analysis.language_budget --timing results/decoder-runtime-20261128.json --output results/language-budget-200m.json`. 로그 `runs/language-200m-audit-console-cb9yQBvO/console.log`. 이전 합성 입력 RTX 5070 진단의 1,586.57 train targets/s를 적용해 35.02시간, VAL 0.21시간, 합계 35.23시간으로 환산했다. 체크포인트 I/O 등은 별도이며 Decoder 예산은 40시간이다.
+- `OMP_NUM_THREADS=2 PYTHONPATH=tests bash scripts/run_logged.sh language-200m-tests .venv/bin/python -m unittest -v test_language_budget test_language_resume test_internal_evaluation`. 관련 테스트 6개 통과. 로그 `runs/language-200m-tests-console-BgQoYSru/console.log`. 축소 CUDA 모델로 7개 파일을 저장하고 75M 상당 지점에서 재개해 마지막 가중치, AdamW 상태, RNG, 언어별 누적 토큰과 CE 합계가 연속 실행과 일치했다. 합성 테스트 파일은 임시 디렉터리에서만 사용했다.
+- 수정된 계획서 §4.1 기존 Decoder 행에 스케줄 검증 및 축소 재개 시험을 기록했다. 현재 전체 잠정 예산은 69–72 GPU시간이다. 11월 28일 03시부터 12월 1일 00시까지 약 69시간이므로 내부 목표는 준비·검수와 GPU 유휴 시간에 민감하다. 12월 2일을 예비일로 두고, 제출은 12월 9일 23:55 KST다.
+
 Previous update: 2026-11-27 (KST). Vision B0 and its Ubuntu Pilot launcher are implemented. CPU model and manifest tests passed. ImageNet-100 materialization, RTX 5070 timing, training, and benchmarks are pending.
 
 ## 2026-11-28 02:22 KST — Vision 조합 및 DeiT 진입점 검증
@@ -58,7 +67,7 @@ Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 
 | Pilot / threshold selection | Runner ready, experiment pending | `bash scripts/run_b0_pilot.sh` defaults to 100 steps. No `L1*`/`L2*` yet. |
 | Vision ablations + DeiT | Pending | — |
 | SuperBPE / tokenizer comparison | Pending | — |
-| Decoder 100M tokens | Pending | — |
+| Decoder tokens (당시 계획 100M) | 당시 대기 | 현행 200M 예산은 위 11월 28일 기록 참조 |
 | Alignment / final structure | Pending | — |
 | Joint / SFT | Pending | — |
 | Teacher generation / CP-5 comparison | Pending | — |
@@ -90,7 +99,7 @@ Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 
 |---|---|---|---|
 | CP-0 | Initial weights | — | Pending |
 | CP-1 Vision | Per-candidate classification pretraining | — | Pending |
-| CP-1 Language | Common 100M decoder | — | Pending |
+| CP-1 Language | Common 200M decoder | — | Pending |
 | CP-2 | Selected aligned VLM | — | Pending |
 | CP-3 | Joint | — | Pending |
 | CP-4 | Instruction SFT | — | Pending |
