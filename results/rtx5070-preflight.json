@@ -1,0 +1,31 @@
+{
+  "python": "3.14.4",
+  "pytorch": "2.10.0+cu128",
+  "torchvision": "0.25.0+cu128",
+  "cuda_runtime": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "vram_bytes": 8082096128,
+  "compute_capability": [
+    12,
+    0
+  ],
+  "native_bf16": true,
+  "sdpa": {
+    "FLASH_ATTENTION": {
+      "window": {
+        "passed": true
+      },
+      "global": {
+        "passed": true
+      }
+    }
+  },
+  "selected_backend": "FLASH_ATTENTION",
+  "ready_for_b0": true,
+  "purpose": "diagnostic preflight in existing environment",
+  "nvidia_smi_total_mib": 8151,
+  "driver": "595.99.02",
+  "os": "Ubuntu 26.04.1 LTS",
+  "tests_passed": 19,
+  "tests_skipped": 0
+}

@@ -142,7 +142,7 @@ class VisionTests(unittest.TestCase):
         model = VisionClassifier(config.model, config.seed, True).cuda()
         device = torch.device("cuda")
         inputs = torch.zeros(1, 3, 224, 224, device=device)
-        with sdpa_kernel(SDPBackend[env["selected_backend"]]), torch.autocast("cuda", dtype=torch.bfloat16):
+        with sdpa_kernel(getattr(SDPBackend, env["selected_backend"])), torch.autocast("cuda", dtype=torch.bfloat16):
             logits = model(inputs)
             loss = F.cross_entropy(logits, torch.zeros(1, device=device, dtype=torch.long))
         self.assertEqual(logits.dtype, torch.bfloat16)

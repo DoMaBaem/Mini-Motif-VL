@@ -122,7 +122,7 @@ def train(args: argparse.Namespace, run: Path) -> None:
     if not environment["ready_for_b0"]:
         raise RuntimeError("native CUDA BF16/SDPA forward/backward failed; see environment.json")
     device = torch.device("cuda", args.device)
-    backend = SDPBackend[environment["selected_backend"]]
+    backend = getattr(SDPBackend, environment["selected_backend"])
     torch.cuda.set_device(device)
     torch.cuda.reset_peak_memory_stats(device)
     random.seed(config.seed)
