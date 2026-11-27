@@ -68,6 +68,14 @@ class GDLA(nn.Module):
         return self.out(diff.flatten(2).to(heads.dtype) * self.gate(latent).sigmoid())
 
 
+def sequence_auxiliary(scores, indices):
+    assignments = F.one_hot(indices, scores.size(-1)).sum((1, 2))
+    fractions = assignments.float() / (indices.size(1) * indices.size(2))
+    normalized = scores / (scores.sum(-1, keepdim=True) + 1e-20)
+    loss = scores.size(-1) * (fractions * normalized.mean(1)).sum(-1).mean()
+    return loss, normalized, assignments.sum(0)
+
+
 class Experts(nn.Module):
     def __init__(self, config: DecoderConfig, layer: int, seed: int):
         super().__init__()
@@ -81,15 +89,13 @@ class Experts(nn.Module):
                               generator=seeded_generator(seed, f"{role}.router"))
         self.register_buffer("expert_bias", torch.zeros(8))
 
-    def forward(self, x: Tensor):
+    def forward(self, x: Tensor, routing_stats=False):
         with torch.autocast(device_type=x.device.type, enabled=False):
             scores = self.router(x.float()).sigmoid()
             indices = (scores + self.expert_bias).topk(2, dim=-1).indices
             selected = scores.gather(-1, indices)
             weights = 2 * selected / selected.sum(-1, keepdim=True)
-            frequencies = F.one_hot(indices, 8).float().mean((1, 2))
-            probabilities = (scores / scores.sum(-1, keepdim=True)).mean(1)
-            aux = 8 * (frequencies * probabilities).sum(-1).mean()
+            aux, normalized, counts = sequence_auxiliary(scores, indices)
         flat = x.flatten(0, 1)
         routed = torch.zeros_like(flat, dtype=torch.float32)
         for i, expert in enumerate(self.experts):
@@ -97,8 +103,11 @@ class Experts(nn.Module):
             if token.numel():
                 contribution = expert(flat[token]).float() * weights.reshape(-1, 2)[token, slot, None]
                 routed = routed.index_add(0, token, contribution)
-        counts = F.one_hot(indices, 8).sum((0, 1, 2))
-        return self.shared(x) + routed.view_as(x).to(x.dtype), aux, counts
+        out = self.shared(x) + routed.view_as(x).to(x.dtype)
+        if routing_stats:
+            p = normalized.detach()
+            return out, aux, counts, -torch.special.xlogy(p, p).sum()
+        return out, aux, counts
 
 
 class DecoderBlock(nn.Module):
@@ -112,16 +121,17 @@ class DecoderBlock(nn.Module):
         self.moe = layer != 0
         self.ffn = Experts(config, layer, seed) if self.moe else PolyNormFFN(config, layer, seed, "decoder.0.ffn")
 
-    def forward(self, x):
+    def forward(self, x, routing_stats=False):
         reduced, post, mixed = self.attn_map(x, 1.0)
         x = (mixed + post * self.attn(self.attn_norm(reduced)).unsqueeze(-2)).to(x.dtype)
         reduced, post, mixed = self.ffn_map(x, 1.0)
-        value = self.ffn(self.ffn_norm(reduced))
         if self.moe:
-            value, aux, counts = value
+            value, aux, counts, *entropy = self.ffn(self.ffn_norm(reduced), routing_stats)
         else:
+            value = self.ffn(self.ffn_norm(reduced))
             aux, counts = x.new_zeros(()), torch.zeros(8, device=x.device, dtype=torch.long)
-        return (mixed + post * value.unsqueeze(-2)).to(x.dtype), aux, counts
+            entropy = []
+        return ((mixed + post * value.unsqueeze(-2)).to(x.dtype), aux, counts, *entropy)
 
 
 class Decoder(nn.Module):
@@ -134,18 +144,20 @@ class Decoder(nn.Module):
         self.blocks = nn.ModuleList(DecoderBlock(config, layer, seed) for layer in range(12))
         self.norm = RMSNorm(config.dim, config.norm_eps)
 
-    def forward(self, embeddings):
+    def forward(self, embeddings, routing_stats=False):
         if embeddings.ndim != 3 or not 1 <= embeddings.size(1) <= self.config.context:
             raise ValueError("expected a sequence of 1 to 512 embeddings")
         x = embeddings.unsqueeze(2).expand(-1, -1, 4, -1)
-        auxiliary, routing = [], []
+        auxiliary, routing, entropies = [], [], []
         for block in self.blocks:
             if self.training and torch.is_grad_enabled():
-                x, aux, counts = checkpoint(block, x, use_reentrant=False)
+                x, aux, counts, *entropy = checkpoint(block, x, routing_stats, use_reentrant=False)
             else:
-                x, aux, counts = block(x)
+                x, aux, counts, *entropy = block(x, routing_stats)
             if block.moe:
                 auxiliary.append(aux)
                 routing.append(counts)
+                entropies.extend(entropy)
         hidden = self.norm(x.mean(2))
-        return F.linear(hidden, self.embedding.weight), torch.stack(auxiliary), torch.stack(routing)
+        result = F.linear(hidden, self.embedding.weight), torch.stack(auxiliary), torch.stack(routing)
+        return (*result, torch.stack(entropies)) if routing_stats else result

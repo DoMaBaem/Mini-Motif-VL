@@ -1,7 +1,6 @@
 """Train the shared CP-1 from scratch for exactly 200M effective next-token targets."""
 import argparse
 import json
-import math
 import random
 import time
 from dataclasses import asdict
@@ -15,25 +14,9 @@ from data.language import (BUDGETS, CHECKPOINT_TARGETS, FINAL_CHECKPOINT, LANGUA
                            TRAIN_TARGETS, VALIDATION_INTERVAL, blocks, checkpoint_name, file_hash, training_blocks)
 from models.decoder import Decoder
 from training.config import TrainingConfig
+from training.routing import ROUTING_CONFIG, RoutingMetrics, RoutingPolicy, backward_loss
 from training.targets import target_loss
 from training.vision import checkpoint, code_provenance, learning_rate, optimizer_for, record, write_json
-
-
-class RoutingPolicy:
-    def __init__(self, path, device):
-        values = json.loads(path.read_text())
-        weights = values["sequence_aux_weights"]
-        bias = values["bias_update"]
-        if len(weights) != 11 or any(not math.isfinite(w) or w < 0 for w in [bias, *weights]):
-            raise ValueError("supply the approved 11 per-layer aux weights and nonnegative bias update")
-        self.weights = torch.tensor(weights, device=device, dtype=torch.float32)
-        self.bias_rate = bias
-
-    @torch.no_grad()
-    def update(self, decoder, counts):
-        for block, count in zip(decoder.blocks[1:], counts.float()):
-            delta = self.bias_rate * (count.mean() - count).sign()
-            block.ffn.expert_bias.add_(delta - delta.mean())
 
 
 def runtime():
@@ -61,18 +44,24 @@ class Packed:
 
 
 @torch.inference_mode()
-def evaluate(model, source, split, device):
+def evaluate(model, source, split, device, policy=None):
+    diagnostics = RoutingMetrics(device) if policy else None
     totals = {lang: [0.0, 0] for lang in LANGUAGES}
     model.eval()
     for row in blocks(BUDGETS[split], 42):
         ids = source.sample(row, device)
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            logits, _, _ = model(model.embedding(ids))
+            if diagnostics:
+                logits, aux, counts, entropy = model(model.embedding(ids), routing_stats=True)
+                diagnostics.add(counts, entropy, aux * policy.weights)
+            else:
+                logits, _, _ = model(model.embedding(ids))
             ce, n = target_loss(logits, ids)
         totals[row[0]][0] += ce.item()
         totals[row[0]][1] += n.item()
     model.train()
-    return {"ce": sum(v[0] for v in totals.values()) / sum(v[1] for v in totals.values()),
+    task_ce = sum(v[0] for v in totals.values()) / sum(v[1] for v in totals.values())
+    return {"ce": task_ce, "task_ce": task_ce, **(diagnostics.report() if diagnostics else {}),
             "by_language": {k: {"ce": s/n, "targets": n} for k, (s,n) in totals.items()}}
 
 
@@ -139,35 +128,34 @@ def train(args):
         lr = learning_rate(step, steps, config)
         for group in optimizer.param_groups:
             group["lr"] = lr
-        counts = torch.zeros(11, 8, device=device, dtype=torch.long)
-        ce_sum = aux_sum = 0.0
+        diagnostics = RoutingMetrics(device)
+        ce_sum = 0.0
         for row in batch:
             ids = train_data.sample(row, device)
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                logits, aux, routed = model(model.embedding(ids))
+                logits, aux, routed, entropy = model(model.embedding(ids), routing_stats=True)
                 ce, n = target_loss(logits, ids)
                 if n.item() != row[2] - row[1]:
                     raise ValueError("loss count does not match the packed target span")
-                auxiliary = (aux * policy.weights).sum()
-                loss = (ce + n * auxiliary) / denominator
+                weighted = aux * policy.weights
+                loss = backward_loss(ce, denominator, weighted.sum(), len(batch))
             loss.backward()
             by_language[row[0]] += row[2] - row[1]
-            counts += routed
+            diagnostics.add(routed, entropy, weighted)
             ce_sum += ce.detach().item()
-            aux_sum += auxiliary.detach().item() * n.item()
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
         optimizer.step()
-        policy.update(model, counts)
+        policy.update(model, diagnostics.counts)
         targets += denominator
         total_ce_sum += ce_sum
         torch.cuda.synchronize()
         elapsed = time.perf_counter()-tick
-        record(run, "train", step=step, target_tokens=targets, ce=ce_sum/denominator, auxiliary_loss=aux_sum/denominator,
+        record(run, "train", step=step, target_tokens=targets, ce=ce_sum/denominator, task_ce=ce_sum/denominator, **diagnostics.report(),
                lr=lr, grad_norm=norm.item(), seconds=elapsed, targets_per_second=denominator/elapsed,
                step_targets=denominator, train_targets_by_language=by_language, cumulative_ce=total_ce_sum/targets,
                peak_allocated_bytes=torch.cuda.max_memory_allocated(), peak_reserved_bytes=torch.cuda.max_memory_reserved())
         if targets % VALIDATION_INTERVAL == 0:
-            record(run, "validation", step=step, target_tokens=targets, **evaluate(model, val_data, "val", device))
+            record(run, "validation", step=step, target_tokens=targets, **evaluate(model, val_data, "val", device, policy))
         if targets in CHECKPOINT_TARGETS:
             save(checkpoint_name(targets), step)
     if targets != TRAIN_TARGETS or tuple(by_language[lang] for lang in LANGUAGES) != BUDGETS["train"]:
@@ -179,7 +167,7 @@ def train(args):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--data", type=Path, required=True)
-    cli.add_argument("--routing", type=Path, required=True)
+    cli.add_argument("--routing", type=Path, default=ROUTING_CONFIG)
     cli.add_argument("--resume", type=Path)
     cli.add_argument("--runs", type=Path, default=Path("runs"))
     train(cli.parse_args())

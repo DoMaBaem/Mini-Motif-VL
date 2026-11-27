@@ -106,11 +106,8 @@ class Samples:
                 if not remaining:
                     break
             return result
-        if not steps or steps < 1:
-            raise ValueError("provide the approved optimizer step budget")
-        result = []
-        while len(result) < steps * 16:
-            order = list(range(len(self.rows)))
-            random.Random(42 + len(result) // len(self.rows)).shuffle(order)
-            result.extend((i, self.lengths[i]) for i in order[:steps * 16 - len(result)])
-        return result
+        order = list(range(len(self.rows)))
+        if steps is not None and steps != (len(order) + 15) // 16:
+            raise ValueError("the approved stage budget is exactly one epoch")
+        random.Random(42).shuffle(order)
+        return [(i, self.lengths[i]) for i in order]
