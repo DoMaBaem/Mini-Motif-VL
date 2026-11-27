@@ -126,3 +126,31 @@ Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 
 `python -m data.benchmark_questions --output data-cache/benchmark-inputs`로 KoBEST Test 5개 과제, KMMLU Test 45개 분야, TextVQA·DocVQA VAL, K-MMBench dev의 입력을 수집했다. 중복을 제거한 정규화 문구 52,233개. SHA-256 `c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6`. `results/benchmark-inputs.json`에는 버전·수량·해시만 저장했다. 로컬 원문 및 manifest는 `data-cache/benchmark-inputs/`, 실행 로그는 `runs/benchmark-inputs-console-B1DyRHuq/console.log`. CP-1 말뭉치 선별에 사용할 입력 준비 단계이다.
 
 SuperBPE fork `757f2a55`의 Python 3.12 바인딩 빌드 성공. 로컬 C++ 컴파일러 설치 후 실패한 esaxx-rs 빌드를 재시도했다. 합성 문자열에서 1단계 96개 merge를 전부 상속하고 2단계 256개 merge로 확장, NFC round-trip을 확인했다. 로그 `runs/superbpe-build-console-tNaIl314/console.log`, `runs/superbpe-curriculum-check-console-ugVxcIG8/console.log`. 연구용 32K tokenizer 학습은 지정 말뭉치에서 별도 실행한다.
+
+## 2026-11-28 02:35 KST — RTX 5070 Vision Pilot 및 Decoder 처리량
+
+Ubuntu 26.04.1 LTS, GPU·드라이버·PyTorch 기록은 각 run의 `environment.json`과 `run.json` 참조. 학습 코드 `59153fe32bf04f7e42509b659a2719e68d5f4bfc`, Seed 42, Flash SDPA BF16, microbatch 16, 이미지 224, 100 optimizer steps, 1,600 이미지 노출, 313,600 patch tokens. 각 Pilot 마지막에 VAL 5,000장 전체 평가. Test 평가는 구조 선정 후 진행.
+
+`python -m data.imagenet100 --output data-cache/imagenet100 --revision 0519dc2f402a3a18c6e57f7913db059215eee25b`. Train 30,000 / VAL 5,000 / Test 5,000, 선별 중 중복 이미지 5건 제외. 원본 revision·manifest SHA-256은 `results/vision-pilot-20261128/imagenet100-manifest.json`, 실행 로그는 `runs/imagenet100-prepare-console-rntxB8zu/console.log`.
+
+| Pilot | Train CE (100 step 평균) | 최종 VAL CE | Top-1 | 학습 img/s | 학습 peak allocated GiB | 실험 경과 s | 10 epoch 환산 h |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| B0 | 4.598457 | 4.579950 | 2.28% | 406.85 | 0.354 | 8.34 | 0.227 |
+| A1 | 4.600313 | 4.589012 | 2.38% | 310.72 | 0.396 | 10.04 | 0.293 |
+| R1 | 4.598438 | 4.580094 | 2.30% | 122.60 | 0.584 | 22.29 | 0.727 |
+| R2 | 4.598379 | 4.580103 | 2.28% | 122.73 | 0.584 | 22.32 | 0.727 |
+
+학습 처리량은 처음 10 step 제외. 10 epoch 환산은 학습 이미지 300,000장과 정기 VAL 20회 기준. 시작·체크포인트 저장 시간 제외. 실행 명령은 B0의 경우 `OMP_NUM_THREADS=2 bash scripts/run_b0_pilot.sh`, A1/R1/R2는 `OMP_NUM_THREADS=2 bash scripts/run_logged.sh <variant>-pilot .venv/bin/python -m training.vision --variant <variant> --pilot-steps 100`.
+
+- **B0** · `runs/b0-launch-YXM2IUz1/console.log` · `runs/b0-pilot-20261127T173252Z-ef18c535/step-000100.pt` · SHA-256 `a5d97e6ea16c9e51b0de6de51aa781ca2e72c7531804b240ef3b3462ce32ecb4` · step별 로그 `runs/b0-pilot-20261127T173252Z-ef18c535/metrics.jsonl`.
+- **A1** · `runs/a1-pilot-console-p2u1Lam9/console.log` · `runs/a1-pilot-20261127T173316Z-5606fe23/step-000100.pt` · SHA-256 `3636015c4a5b064d717aa01623fc544a0f79cab01b619ec138304193cd369764` · step별 로그 `runs/a1-pilot-20261127T173316Z-5606fe23/metrics.jsonl`.
+- **R1** · `runs/r1-pilot-console-k9cJI4RM/console.log` · `runs/r1-pilot-20261127T173332Z-e8d7d053/step-000100.pt` · SHA-256 `2457133ead9dbdf271b56ee45814178e3dc8b3a1909ca9a6c7282e8f85684634` · step별 로그 `runs/r1-pilot-20261127T173332Z-e8d7d053/metrics.jsonl`.
+- **R2** · `runs/r2-pilot-console-ODPqGyAv/console.log` · `runs/r2-pilot-20261127T173401Z-d4bd5d1f/step-000100.pt` · SHA-256 `03c7d0d543aa470e95f52973135d25efd734a968f559f8779ba9ed097715fd90` · step별 로그 `runs/r2-pilot-20261127T173401Z-d4bd5d1f/metrics.jsonl`.
+
+동일 체크포인트로 `python -m analysis.vision_metrics --run <run> --checkpoint <run>/step-000100.pt --profile --output results/vision-pilot-20261128/<variant>.json` 실행. GPU 상주 합성 입력, batch 16, warmup 20 + 100회. 결과 JSON에 각 CUDA event 시간과 중앙값·p95·할당/예약 메모리·체크포인트 해시 포함. `python -m analysis.vision_curves --runs <B0> <A1> <R1> <R2> --output results/vision-pilot-20261128/curves`: 4개 실험 400개 학습 step·4개 VAL의 CE 원자료·도표. Google Docs §3.1 비고 및 §3.5 순전파 측정표에 반영.
+
+`OMP_NUM_THREADS=2 .venv-tools/vlm-python/bin/python -m analysis.check_vision_flops`. 224×224 한 장에 대한 합성곱·행렬곱·QK/AV 기준 FLOPs를 PyTorch 연산 카운터와 대조했다. 내부 7종과 비증류 DeiT-S/16 모두 정수 단위 일치. `results/vision-costs/forward-flops.json`, `runs/vision-flops-console-DMkgIIha/console.log`.
+
+`OMP_NUM_THREADS=2 bash scripts/run_logged.sh decoder-runtime .venv/bin/python -m analysis.decoder_runtime --output results/decoder-runtime-20261128.json`. 합성 512-token 입력으로 무작위 초기화 Decoder의 BF16 순전파·역전파·AdamW를 실행. Microbatch 1 × 누적 16, warmup 2 / 측정 3 update. 1,586.57 target tokens/s, 최대 할당 3.102 GiB. 100M 학습 17.51 h, VAL 20회 0.21 h 환산. `runs/decoder-runtime-console-2iBrVPfu/console.log`. 진단 가중치는 폐기함. 데이터 I/O·저장·bias update 등은 실제 CP-1 실행에서 정산한다.
+
+12월 1일 내부 목표는 Vision과 Decoder의 단일 GPU 처리량 기준으로 접근 가능하다. Pilot 4종을 각각 10 epoch로 확장한 합산 추정 1.97 h, 공통 Decoder 17.72 h. 나머지 Vision 후보·정렬·Joint·SFT·Teacher 검수/KD·최종 평가 실측 전에는 전체 완료일을 확정할 수 없다. 학습 예산 유지. 본 비교 전 L1/L2 승인 대기.
