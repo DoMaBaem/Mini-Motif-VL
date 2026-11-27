@@ -2,6 +2,20 @@
 
 Previous update: 2026-11-27 (KST). Vision B0 and its Ubuntu Pilot launcher are implemented. CPU model and manifest tests passed. ImageNet-100 materialization, RTX 5070 timing, training, and benchmarks are pending.
 
+## 2026-11-28 00:46 KST — 공통 Decoder와 실행 로그
+
+코드 커밋 `31ef361c98ba75d00c8182e13d3423648c4b28ac`. 참조 소스는 Motif `f2cad411`, router 초기화는 torchtitan v0.2.0이다. SuperBPE 학습은 upstream이 사용하는 tokenizers-superbpe `757f2a55`의 merge 재개 기능을 대상으로 한다.
+
+| 단계 | 실행과 측정 | 근거 |
+|---|---|---|
+| B0 GPU Pilot 시도 | `bash scripts/run_logged.sh b0-pilot "$PY" -m training.vision --pilot-steps 100` 종료 1. CUDA 장치 접근 실패, BF16/SDPA 검증 전 종료. 실제 optimizer 0 step. | `runs/b0-pilot-console-tgBswG7U/console.log`, `runs/b0-pilot-20261127T154549Z-6dac7f35/environment.json`, 같은 디렉터리의 `error.txt`. 체크포인트 없음. |
+| 전체 CPU 검증 | `OMP_NUM_THREADS=2 bash scripts/run_logged.sh validation "$PY" -m unittest discover -s tests -v` 실행. 19개 중 18개 통과, CUDA 1개 생략, 종료 0. | `runs/validation-console-D7HtgUEL/console.log` |
+| CP-1/Alignment 구조 검증 | 실제 12-layer 모델을 사용한 CPU 합성 입력 검증. Decoder 161,542,936개, B0 VLM 177,772,184개, Alignment trainable 1,771,008개. 응답 target 2개, 54-position 문맥에서 모든 MoE 층의 routed assignment 108개. 동결 파라미터 gradient 0개, Connector clipping 전 norm 5.3880, 한 번의 가중치 갱신 확인. | `runs/decoder-check-20261128/alignment.json`, `tests/test_decoder.py` |
+| 파라미터 분석 | `"$PY" -m analysis.parameters --output results/architecture-20261128`. instantiated 모델의 고유 파라미터 수와 top-2 구조에서 사용하는 파라미터 수를 집계. | `results/architecture-20261128/parameters.csv`, `vision-parameters.png` |
+| Tokenizer, CP-1 및 CP-2~5 실행 코드 | tokenizer 학습·비교, packing, 100M target-token 학습기, 단계별 VLM 학습 및 이미지 응답 CLI 추가. CP-1의 5M 간격별 KO/EN 예산과 연속된 데이터 cursor, CP-5 동일 질문 순서·예산 검증. | 실제 말뭉치·이미지 manifest 준비, fork 기반 실제 tokenizer 학습, teacher 생성·사람 검수, GPU 학습·속도·평가 및 체크포인트 대기. |
+
+`PY=/home/wang/alkong-yakkong-baseline/.venv/bin/python`은 로컬 진단에만 사용했다. 위 실험의 작업 루트는 `/home/wang/visual/Mini-Motif-VL`이다. 실시간 출력은 `tail -n 40 -F runs/live.log`, 특정 단계는 `runs/b0-pilot-latest.log` 또는 `runs/validation-latest.log`에서 확인한다. Python은 unbuffered 모드로 실행하며 표준출력과 stderr를 합쳐 보존한다. GPU가 노출된 세션과 승인된 학습 환경이 필요하다. 12월 1일 목표는 GPU 처리량 실측 전까지 판정 보류다.
+
 ## 2026-11-28 KST — Ubuntu 호스트 사전 점검
 
 - PR #2 원본 `7a094124ac20d838df7d71bc788d3cf8d6ec583a`의 B0 소스를 GitHub blob SHA와 대조해 작업 디렉터리에 복원했다. git 실행 파일과 기존 Mini-Motif-VL 실행 로그는 확인되지 않았다.
