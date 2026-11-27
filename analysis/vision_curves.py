@@ -75,8 +75,12 @@ def chart(runs, output, thresholds):
         points.extend({"variant": variant, "phase": "pilot" if setup["pilot"] else "full",
                        "step": e["step"], "split": e["split"], "patch_tokens": e["patch_tokens"],
                        "ce": e["ce"], "val_top1": e.get("top1", "")} for e in logs)
-        line,=axes[0].plot([r["patch_tokens"]/1e6 for r in train],[r["ce"] for r in train],
-                            label=variant.upper(),alpha=0.65,lw=0.8)
+        # Raw per-step observations are retained in ce-by-step.csv.
+        window = 100 if len(runs) > 1 and not setup["pilot"] else 1
+        batches = [train[i:i+window] for i in range(0, len(train), window)]
+        line,=axes[0].plot([batch[-1]["patch_tokens"]/1e6 for batch in batches],
+                           [sum(r["ce"] for r in batch)/len(batch) for batch in batches],
+                           label=variant.upper(),alpha=0.85,lw=1)
         axes[1].plot([r["patch_tokens"]/1e6 for r in val],[r["ce"] for r in val],
                      label=variant.upper(),color=line.get_color(),marker="o",ms=4)
         row=dict(variant=variant,run=run.name,phase="pilot" if setup["pilot"] else "full",
@@ -96,7 +100,7 @@ def chart(runs, output, thresholds):
                 value=row[f"patch_tokens_at_L{i}"]
                 ref=baseline[f"patch_tokens_at_L{i}"] if baseline else None
                 row[f"saving_L{i}"]=1-value/ref if ref and value is not None else None
-    axes[0].set_ylabel("Train CE (raw)")
+    axes[0].set_ylabel("Train CE (raw)" if window == 1 else f"Train CE ({window}-step mean)")
     axes[1].set(xlabel="Cumulative patch tokens (millions)",ylabel="Validation CE")
     for ax in axes:
         ax.grid(axis="y",alpha=0.2)
