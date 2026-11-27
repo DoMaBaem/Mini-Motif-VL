@@ -1,14 +1,14 @@
-# RTX 5070 Ubuntu 서버 작업 인수인계
+# RTX 5070 Ubuntu 서버 실험 인수인계
 
-## 최초 목표
+## 최종 목표
 
-2026년 11월 28일 KST 기준. RTX 5070이 장착된 Ubuntu 22.04 노트북에서 Mini-Motif-VL의 **B0 Pilot 100 step을 실제로 실행**하고 결과와 재현 정보를 기록한다.
+RTX 5070이 장착된 Ubuntu 22.04 노트북에서 **Mini-Motif-VL 연구계획서에 포함된 전체 실험 코드를 완성하고 실제 실행한다.** 데이터 준비, 학습, 평가와 분석을 끝까지 수행하고, 실측 결과를 표·그래프로 정리해 최종 VLM 데모와 재현 가능한 소스까지 준비한다. B0 Pilot은 첫 GPU 검증 단계다. 이를 완료하면 결과를 기록하고 독립적으로 진행할 수 있는 후속 구현과 실험을 이어간다.
 
-- [연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md)를 읽고 실험 조건을 유지한다.
-- B0 코드와 최신 실험 상태는 `vision-b0-pilot`의 [Draft PR #2](https://github.com/DoMaBaem/Mini-Motif-VL/pull/2)에 있다. 초기 구현 커밋은 `7a09412`다. CPU 단위 테스트 9개 통과, CUDA 테스트 1개 건너뜀까지 확인했다. 실제 GPU 실행, 데이터 준비와 Pilot은 당시 미검증이었다.
-- 내부 목표는 12월 1일이고 과제 제출은 12월 9일 23:55 KST다. 일정 판단에는 실측값을 사용한다.
+- [연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md)를 먼저 읽는다. 현재 구현·실측 상태는 작업 브랜치의 `EXPERIMENT_STATUS.md`와 실제 실행 로그에서 확인한다.
+- 11월 28일 KST 인수인계 기준으로 B0와 Ubuntu Pilot 스크립트는 `vision-b0-pilot`의 [Draft PR #2](https://github.com/DoMaBaem/Mini-Motif-VL/pull/2)에 있다. 초기 구현 커밋은 `7a09412`다. CPU 테스트 9개 통과, CUDA 테스트 1개 건너뜀까지 확인했다. RTX 5070 실행, 실제 데이터 준비, Pilot 성능은 당시 미확인이다.
+- 내부 실험 목표는 2026년 12월 1일이고 최종 과제 제출은 12월 9일 23:55 KST다. Pilot과 첫 실험의 시간·VRAM·처리량을 근거로 남은 일정과 병목을 다시 계산한다.
 
-## 체크아웃과 실행
+## 체크아웃과 첫 GPU Pilot
 
 1. 저장소 루트에서 `git status --short --branch`와 `git remote -v`로 위치와 로컬 변경을 확인하고 `git fetch origin`으로 최신 참조를 가져온다. 기존 체크아웃과 로그를 우선 활용한다. 작업 중인 변경이 다른 브랜치에 있을 경우 그대로 보존하고 필요하면 별도 worktree를 사용한다.
 2. PR #2가 아직 열려 있으면 `vision-b0-pilot` 브랜치로 이동한다. 로컬 브랜치가 없으면 `git switch --track origin/vision-b0-pilot`로 만든다. 이후 이미 코드가 병합됐다면 최신 `main`에서 실행한다. 현재 브랜치의 `EXPERIMENT_STATUS.md`와 `README.md`를 읽는다. 작업 브랜치에서도 인수인계 문서는 `git show origin/main:SERVER_HANDOFF.md`로 읽을 수 있다.
@@ -16,7 +16,7 @@
 4. 여기서 `bash scripts/run_b0_pilot.sh`를 실행한다. 기본 100 step이며 저장소의 `.venv`에서 의존성 설치, CUDA BF16 및 Window/Global SDPA 점검, 테스트, ImageNet-100 준비, 학습과 VAL 평가를 순서대로 진행한다. 데이터 준비와 장시간 작업은 로그를 확인하며 완료까지 진행한다.
 5. 실패 시 `runs/b0-launch-*/console.log`, `environment.json`, 학습의 `error.txt`에서 실패 지점을 확인한다. 기존 캐시와 체크포인트를 보존한다. 재개 가능한 체크포인트가 있으면 README의 `--resume` 절차를 따른다. 호환성이나 코드의 재현 가능한 오류는 근거를 남기고 수정·재검증한다.
 
-## 완료 증거
+## 첫 Pilot에서 남길 증거
 
 | 확인 항목 | 기록할 내용 |
 | --- | --- |
@@ -25,4 +25,23 @@
 | Pilot | `runs/b0-pilot-*/summary.json`, `metrics.jsonl`, 체크포인트의 정확한 경로와 코드 커밋. 완료 step, img/s, GPU 메모리 피크, Train/VAL 시간과 VAL CE 및 Top-1 |
 | 다음 결정 | 실측값을 근거로 B0 본학습 소요를 추정하고, 다른 Variant와 나머지 파이프라인의 미측정 비용을 밝혀 12월 1일 목표 가능성을 판단 |
 
-검증 증거와 해결한 오류를 현재 작업 브랜치의 `EXPERIMENT_STATUS.md`에 반영한다. 이 100 step은 본학습 스케줄의 warmup 구간이므로 목표 loss나 구조를 확정하는 데 사용하지 않는다. 누수가 없도록 고정 분할을 유지하고 Test는 최종 평가까지 보류한다. 일정 문제로 아키텍처, 배치, 데이터 또는 예산 조정이 필요하면 변경 전에 근거와 선택지를 사용자에게 전달한다. 원본 데이터, 전체 학습 로그, 체크포인트, 인증 정보는 리포지터리에 올리지 않는다.
+## 전체 실행 범위
+
+| 단계 | 작업과 완료 조건 |
+| --- | --- |
+| 공통 환경과 데이터 | 고정 YAML, 공통 학습·평가 코드와 재개 기능을 완성한다. Vision·언어·멀티모달·벤치마크 데이터를 준비하고 소스 revision, 분할 ID·해시와 중복 제거·누수 검사 결과를 기록한다. |
+| Vision Pilot과 통제 실험 | B0·A1·R1·R2 Pilot을 실행한다. 모듈별 shape, forward/backward, 수치 안정성과 커널 폴백을 검증한다. 계획서 기준으로 목표 Loss `L1*`, `L2*`를 고정한 뒤 B0/A1/F1/F2/R1/R2, VAL에서 정해지는 조합 C1–C4와 Global G0/G*, 비증류 DeiT-S/16을 승인된 예산으로 학습·비교한다. |
+| Tokenizer와 Language CP-1 | SuperBPE 32K를 학습하고 정해진 비교군에 대해 동일 held-out 문서에서 압축·복원 지표를 계산한다. 공통 GDLA/MoE Decoder를 Random Init부터 학습하고 10/20/50/75/100M target token 체크포인트를 저장한다. |
+| Multimodal Alignment CP-2 | Vision 상위 2개와 B0에 동일 CP-1 Language 및 Connector 초기화를 적용한다. Vision·Decoder 동결, Connector 학습과 입력 gradient 경로를 검증하고, 지정한 VAL 기준으로 최종 구조를 고른다. |
+| Joint CP-3와 Instruction SFT CP-4 | 최종 구조로 계획서 데이터·예산의 Joint Training과 Instruction SFT를 실제 실행한다. 응답 Loss 마스크와 학습량을 검증하고 두 체크포인트를 저장한다. |
+| 추가 SFT와 Knowledge Distillation CP-5 | 동일 CP-4 및 신규 질문 2K로 원천 정답 학습(CP-5-SFT)과 Qwen3-VL-2B-Instruct 응답 학습(CP-5-KD)을 비교한다. Teacher 응답을 생성·검수하고 자유형의 사람 검수 등 필요한 확인을 진행한다. 동일 유효 target-token 예산과 검수 기록을 보존한다. |
+| 최종 평가 | 구조와 데모 체크포인트를 VAL에서 확정한 후, 고정 ID로 ImageNet-100 및 내부 LM/VLM Test와 KoBEST, KMMLU, TextVQA, DocVQA, K-MMBench 평가를 실행한다. 공식 채점 방식, 비교 모델, 실패·누락 처리 규칙은 계획서를 따른다. |
+| 분석과 최종 산출물 | 실제 로그를 바탕으로 계획서 3장의 표·그래프를 생성한다. Loss·토큰 효율, Rank·Entropy, Landscape·Outlier, GPU 비용 등 승인 지표를 분석하고 실측값과 미측정 항목을 표시한다. 최종 VLM 데모, 실행 명령이 포함된 README, 소스·데이터 경로, 체크포인트와 결과물 위치를 정리한다. |
+
+## 실행과 기록 기준
+
+- 승인된 아키텍처·데이터 분할·Seed 42·100M target tokens·체크포인트 체계를 유지한다. Student는 From Scratch로 학습한다. MOPD와 선택적 자체 도메인 확장은 현재 실험 범위에서 제외한다.
+- B0 100 step은 warmup 구간이다. 전체 Vision Pilot에서 계획서의 조건을 충족한 근거로 `L1*`, `L2*`를 고정한다. Test는 최종 선택 후 정해진 평가에만 사용한다.
+- 실험은 완료까지 로그와 상태를 확인하고, 실패하면 원인을 파악해 안전하게 재개한다. 동일 설정으로 정상 완료한 실행과 검증된 캐시·체크포인트를 재사용한다. 단계마다 `EXPERIMENT_STATUS.md`에 코드 커밋, 설정과 데이터 해시, 실제 처리량·시간·VRAM, 체크포인트·로그 경로, 이슈 및 다음 단계를 남긴다.
+- 확정되지 않은 Alignment/Joint/SFT step·epoch 예산과 MoE auxiliary coefficient는 Pilot 또는 공식 구현 근거와 함께 해당 본실험 전에 사용자와 확정한다. 일정이나 호환성 때문에 승인 조건을 바꿔야 할 때도 변경 전에 확인한다. 답변 대기 중에는 의존하지 않는 작업을 계속한다.
+- 원본 데이터, 전체 학습 로그, 대용량 체크포인트와 인증 정보는 리포지터리에 올리지 않는다. 구현과 재현에 필요한 변경은 브랜치와 PR로 관리하고 검증 증거가 있는 변경을 병합한다.
