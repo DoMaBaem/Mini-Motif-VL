@@ -1,0 +1,180 @@
+"""Train CP-2 through CP-5 from verified precursor checkpoints."""
+import argparse
+import json
+import math
+import time
+from dataclasses import replace
+from pathlib import Path
+from uuid import uuid4
+
+import torch
+from tokenizers import Tokenizer
+
+from data.language import file_hash
+from data.multimodal import Samples
+from models.decoder import Decoder
+from models.vision import VisionClassifier
+from models.vlm import Student
+from training.config import VISION_VARIANTS, TrainingConfig
+from training.language import RoutingPolicy, runtime
+from training.targets import cap_targets, target_loss
+from training.vision import checkpoint, code_provenance, learning_rate, optimizer_for, record, write_json
+
+CP = {"alignment": "cp-2", "joint": "cp-3", "sft": "cp-4", "extra_sft": "cp-5-sft", "kd": "cp-5-kd"}
+PARENT = {"joint": "alignment", "sft": "joint", "extra_sft": "sft", "kd": "sft"}
+
+
+def load(path):
+    return torch.load(path, map_location="cpu", weights_only=False, mmap=True)
+
+
+def assemble(args, tokenizer_hash):
+    if args.stage == "alignment":
+        lm, vis = load(args.language), load(args.vision)
+        if lm["targets"] != 100_000_000 or vis["step"] != vis["full_steps"]:
+            raise ValueError("alignment requires completed CP-1 language and vision")
+        if lm["provenance"]["data"]["tokenizer_sha256"] != tokenizer_hash:
+            raise ValueError("CP-1 tokenizer mismatch")
+        spec = vis["provenance"]["config"]["model"]
+        variant = next(k for k,v in VISION_VARIANTS.items() if vars(v) == spec)
+        vision = VisionClassifier(VISION_VARIANTS[variant], 42, True)
+        vision.load_state_dict(vis["model"])
+        vision.encoder.post_multiplier = vis.get("post_multiplier", 2.0)
+        language = Decoder()
+        language.load_state_dict(lm["model"])
+        student = Student(vision.encoder, language)
+        parent = {"vision": file_hash(args.vision), "language": file_hash(args.language)}
+    else:
+        prev = load(args.parent)
+        if prev["stage"] != PARENT[args.stage] or not prev["complete"] or prev["tokenizer"] != tokenizer_hash:
+            raise ValueError("incompatible stage parent")
+        variant = prev["variant"]
+        vision = VisionClassifier(VISION_VARIANTS[variant], 42, True)
+        student = Student(vision.encoder, Decoder())
+        student.vision.post_multiplier = prev["post_multiplier"]
+        student.load_state_dict(prev["model"])
+        parent = {"parent": file_hash(args.parent)}
+    return student, variant, parent
+
+
+@torch.inference_mode()
+def evaluate(model, data, device):
+    groups = {}
+    model.eval()
+    for i,row in enumerate(data.rows):
+        image, before, after, labels = data.batch(i, device)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            logits, _, _ = model(image, before, after)
+            ce, n = target_loss(logits, labels)
+        group = groups.setdefault(row["task"], [0.0, 0])
+        group[0] += ce.item()
+        group[1] += n.item()
+    return {"ce": sum(x[0] for x in groups.values()) / sum(x[1] for x in groups.values()),
+            "by_task": {k: {"ce": s/n, "targets":n} for k,(s,n) in groups.items()}}
+
+
+def train(args):
+    device = torch.device("cuda")
+    env = runtime()
+    torch.manual_seed(42)
+    stage = args.stage
+    tokenizer = Tokenizer.from_file(str(args.tokenizer))
+    digest = file_hash(args.tokenizer)
+    model, variant, parent = assemble(args, digest)
+    source = Samples(args.data, stage, "train", tokenizer)
+    val = Samples(args.data, stage, "val", tokenizer)
+    if source.groups & val.groups or source.ids & val.ids:
+        raise ValueError("train/VAL overlap")
+    if source.paired:
+        sft = Samples(args.data, "sft", "train", tokenizer)
+        if sft.keys & source.keys or sft.ids & source.ids:
+            raise ValueError("CP-4 questions reused in CP-5")
+    schedule = source.schedule(args.steps)
+    steps = math.ceil(len(schedule)/16)
+    if source.paired and args.steps is not None:
+        raise ValueError("CP-5 step count is derived from matched target budget")
+    cfg = replace(TrainingConfig(), microbatch=1, accumulation=16, peak_lr=1e-5 if source.paired else 1e-4)
+    val_steps = {math.ceil(steps * i / 20) for i in range(1,21)}
+    policy = None if stage == "alignment" else RoutingPolicy(args.routing, device)
+    model.to(device).set_stage(stage)
+    optimizer = optimizer_for(model, cfg)
+    run = args.runs / f"{CP[stage]}-{uuid4().hex[:12]}"
+    run.mkdir(parents=True)
+    info = dict(stage=stage, variant=variant, tokenizer=digest, parent=parent, environment=env,
+                train=source.digest, val=val.digest, code=code_provenance(), steps=steps, seed=42,
+                routing=json.loads(args.routing.read_text()) if policy else None)
+    write_json(run / "run.json",info)
+    print(run, flush=True)
+    start = targets = texts = 0
+    if args.resume:
+        saved = load(args.resume)
+        if saved["info"] != info or saved["complete"]:
+            raise ValueError("incompatible resume checkpoint")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        start, targets, texts = saved["step"], saved["targets"], saved["texts"]
+        torch.set_rng_state(saved["rng"])
+        torch.cuda.set_rng_state(saved["cuda_rng"])
+    for step in range(start+1,steps+1):
+        batch = schedule[(step-1)*16:step*16]
+        denominator = sum(n for _,n in batch)
+        counts = torch.zeros(11,8,device=device,dtype=torch.long)
+        optimizer.zero_grad(set_to_none=True)
+        lr = learning_rate(step,steps,cfg)
+        for g in optimizer.param_groups:
+            g["lr"] = lr
+        tick = time.perf_counter()
+        ce_sum = aux_sum = 0.0
+        for index, effective in batch:
+            image, before, after, labels = source.batch(index,device)
+            labels = cap_targets(labels,effective)
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                logits, aux, routed = model(image,before,after)
+                ce, n = target_loss(logits,labels)
+                if n.item() != effective:
+                    raise RuntimeError("target accounting mismatch")
+                auxiliary = (aux * policy.weights).sum() if policy else ce.new_zeros(())
+                loss = (ce + n * auxiliary) / denominator
+            loss.backward()
+            ce_sum += ce.detach().item()
+            aux_sum += auxiliary.detach().item() * effective
+            counts += routed
+            texts += before.numel()+after.numel()
+        norm = torch.nn.utils.clip_grad_norm_(model.parameters(),1.0,error_if_nonfinite=True)
+        optimizer.step()
+        if policy:
+            policy.update(model.language,counts)
+        targets += denominator
+        torch.cuda.synchronize()
+        elapsed = time.perf_counter()-tick
+        exposures = min(step*16,len(schedule))
+        record(run,"train",step=step,ce=ce_sum/denominator,auxiliary_loss=aux_sum/denominator,
+               lr=lr,grad_norm=norm.item(),question_exposures=exposures,patch_tokens=196*exposures,
+               merged_tokens=49*exposures,text_tokens=texts,target_tokens=targets,seconds=elapsed,
+               targets_per_second=denominator/elapsed,peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+               peak_reserved_bytes=torch.cuda.max_memory_reserved())
+        if step in val_steps:
+            record(run,"validation",step=step,target_tokens=targets,**evaluate(model,val,device))
+            model.set_stage(stage)
+            complete = step == steps
+            name = CP[stage] if complete else f"step-{step:06d}"
+            checkpoint(run / (name+".pt"),dict(info=info, complete=complete, model=model.state_dict(),
+                       optimizer=optimizer.state_dict(), variant=variant, post_multiplier=model.vision.post_multiplier,
+                       stage=stage,tokenizer=digest,targets=targets,texts=texts,step=step,
+                       rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state()))
+    write_json(run / "summary.json",dict(steps=steps,target_tokens=targets,exposures=len(schedule),checkpoint=CP[stage]+".pt"))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--stage",required=True,choices=CP)
+    for arg in ("data","tokenizer","vision","language","parent","routing","resume"):
+        p.add_argument("--"+arg,type=Path,required=arg in ("data","tokenizer"))
+    p.add_argument("--steps",type=int)
+    p.add_argument("--runs",type=Path,default=Path("runs"))
+    args = p.parse_args()
+    if args.stage == "alignment" and not (args.vision and args.language):
+        p.error("alignment requires --vision and --language")
+    if args.stage != "alignment" and not (args.routing and args.parent):
+        p.error("this stage requires --routing and --parent")
+    train(args)

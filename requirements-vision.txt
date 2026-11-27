@@ -1,0 +1,3 @@
+# Install torch and torchvision as a matching pair first (see README).
+PyYAML==6.0.3
+datasets==3.6.0

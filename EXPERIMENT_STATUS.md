@@ -1,16 +1,53 @@
 # Experiment status
 
-Updated: 2026-11-27 (KST). Initial handoff only; no implementation, data download, training or benchmark run has been verified. All performance values are unmeasured.
+Previous update: 2026-11-27 (KST). Vision B0 and its Ubuntu Pilot launcher are implemented. CPU model and manifest tests passed. ImageNet-100 materialization, RTX 5070 timing, training, and benchmarks are pending.
 
-## Current state
+## 2026-11-28 02:08 KST — RTX 5070 진단 통과
+
+Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 열렸으며 기존 진단 환경(Torch 2.10.0+cu128)에서 native BF16 및 Window/Global Flash SDPA의 forward/backward가 통과했다. `nvidia-smi` 총 VRAM은 8,151 MiB이며 PyTorch가 보고한 가용 장치 용량은 8,082,096,128 bytes이다. GPU 진입 시 발견된 `SDPBackend` 문자열 인덱싱 TypeError를 속성 조회로 수정하고 테스트 19개 전체 통과, 생략 0개를 확인했다. 이 행은 진단 환경 측정이다.
+
+- 기준 커밋 `e4f18a9`, 백엔드 수정 및 진단 요약은 이 변경 커밋에 포함. `results/rtx5070-preflight.json`.
+- 명령 `bash scripts/run_logged.sh gpu-check ... -m training.environment`, `OMP_NUM_THREADS=2 bash scripts/run_logged.sh cuda-validation "$PY" -m unittest discover -s tests -v`. 환경과 재검증 로그는 `runs/gpu-check-console-7ZjZgrHM/environment.json`, `runs/cuda-validation-console-z92sNN8g/console.log`.
+- 본 Pilot의 고정 Python 3.12 / Torch 2.7.1+cu128 환경 설치 및 ImageNet-100 revision `0519dc2f402a3a18c6e57f7913db059215eee25b` 준비 시작. `runs/python-setup-latest.log`, `runs/imagenet100-prepare-latest.log`. 아직 Pilot 체크포인트 없음.
+- 연구계획서 3장의 기존 표에 7개 Vision 변형 파라미터 및 측정 GPU/VRAM 기록.
+
+## 2026-11-28 00:46 KST — 공통 Decoder와 실행 로그
+
+코드 커밋 `31ef361c98ba75d00c8182e13d3423648c4b28ac`. 참조 소스는 Motif `f2cad411`, router 초기화는 torchtitan v0.2.0이다. SuperBPE 학습은 upstream이 사용하는 tokenizers-superbpe `757f2a55`의 merge 재개 기능을 대상으로 한다.
+
+| 단계 | 실행과 측정 | 근거 |
+|---|---|---|
+| B0 GPU Pilot 시도 | `bash scripts/run_logged.sh b0-pilot "$PY" -m training.vision --pilot-steps 100` 종료 1. CUDA 장치 접근 실패, BF16/SDPA 검증 전 종료. 실제 optimizer 0 step. | `runs/b0-pilot-console-tgBswG7U/console.log`, `runs/b0-pilot-20261127T154549Z-6dac7f35/environment.json`, 같은 디렉터리의 `error.txt`. 체크포인트 없음. |
+| 전체 CPU 검증 | `OMP_NUM_THREADS=2 bash scripts/run_logged.sh validation "$PY" -m unittest discover -s tests -v` 실행. 19개 중 18개 통과, CUDA 1개 생략, 종료 0. | `runs/validation-console-D7HtgUEL/console.log` |
+| CP-1/Alignment 구조 검증 | 실제 12-layer 모델을 사용한 CPU 합성 입력 검증. Decoder 161,542,936개, B0 VLM 177,772,184개, Alignment trainable 1,771,008개. 응답 target 2개, 54-position 문맥에서 모든 MoE 층의 routed assignment 108개. 동결 파라미터 gradient 0개, Connector clipping 전 norm 5.3880, 한 번의 가중치 갱신 확인. | `runs/decoder-check-20261128/alignment.json`, `tests/test_decoder.py` |
+| 파라미터 분석 | `"$PY" -m analysis.parameters --output results/architecture-20261128`. instantiated 모델의 고유 파라미터 수와 top-2 구조에서 사용하는 파라미터 수를 집계. | `results/architecture-20261128/parameters.csv`, `vision-parameters.png` |
+| Tokenizer, CP-1 및 CP-2~5 실행 코드 | tokenizer 학습·비교, packing, 100M target-token 학습기, 단계별 VLM 학습 및 이미지 응답 CLI 추가. CP-1의 5M 간격별 KO/EN 예산과 연속된 데이터 cursor, CP-5 동일 질문 순서·예산 검증. | 실제 말뭉치·이미지 manifest 준비, fork 기반 실제 tokenizer 학습, teacher 생성·사람 검수, GPU 학습·속도·평가 및 체크포인트 대기. |
+
+`PY=/home/wang/alkong-yakkong-baseline/.venv/bin/python`은 로컬 진단에만 사용했다. 위 실험의 작업 루트는 `/home/wang/visual/Mini-Motif-VL`이다. 실시간 출력은 `tail -n 40 -F runs/live.log`, 특정 단계는 `runs/b0-pilot-latest.log` 또는 `runs/validation-latest.log`에서 확인한다. Python은 unbuffered 모드로 실행하며 표준출력과 stderr를 합쳐 보존한다. GPU가 노출된 세션과 승인된 학습 환경이 필요하다. 12월 1일 목표는 GPU 처리량 실측 전까지 판정 보류다.
+
+## 2026-11-28 KST — Ubuntu 호스트 사전 점검
+
+- PR #2 원본 `7a094124ac20d838df7d71bc788d3cf8d6ec583a`의 B0 소스를 GitHub blob SHA와 대조해 작업 디렉터리에 복원했다. git 실행 파일과 기존 Mini-Motif-VL 실행 로그는 확인되지 않았다.
+- `cat /etc/os-release`, `lspci -nn`, `cat /proc/driver/nvidia/version`, `nvidia-smi`, `df -h .` 실행. Ubuntu 26.04.1, RTX 5070 Laptop GPU (PCI 04:00.0), NVIDIA 커널 모듈 595.99.02, 여유 공간 약 113 GiB. 현재 셸에서 GPU 장치 파일이 보이지 않고 nvidia-smi 종료 코드 9.
+- 진단용 기존 인터프리터 `PY=/home/wang/alkong-yakkong-baseline/.venv/bin/python`. `"$PY" -m training.environment --output runs/preflight-20261128-managed/environment.json` 종료 코드 1. Python 3.14.4, Torch 2.10.0+cu128, torchvision 0.25.0+cu128, CUDA available false. 호스트 증거는 같은 디렉터리의 `host.log`.
+- GPU 실행 환경 후보는 Ubuntu 26.04의 프로젝트 전용 Python 3.12와 고정 PyTorch 2.7.1+cu128 / torchvision 0.22.1+cu128. GPU가 노출된 세션에서 OS 사용 확인 및 패키지 설치 후 `PYTHON_BIN=python3.12 bash scripts/run_b0_pilot.sh`로 재검증할 수 있다.
+- 실험 단계는 환경 사전 점검에서 정지. 학습 0 step, 데이터 manifest·체크포인트·실험 CE·시간·VRAM·처리량 미측정. 12월 1일은 Pilot 근거로 판단 보류. 연구계획의 약 80 GPU시간은 사전 추정이며 데이터 준비와 검수는 별도다.
+
+## 2026-11-28 KST — Vision 단일 축 비교 구현
+
+- 코드 커밋 `ba57fb2c1b08f509642db4e1047aec36d79e7850`. B0 YAML SHA-256 `ff33560314bf0d5026583e521271dc5a723f213fbd26ffe0384fca81d907c12c`. A1/F1/F2/R1/R2/G0 고정 override와 후보별 실행 디렉터리·CP-1 경로를 공통 학습기에 추가. 실행 예시는 `python -m training.vision --variant a1 --pilot-steps 100`.
+- `OMP_NUM_THREADS=2 "$PY" -m unittest discover -s tests -v` 실행. 12개 통과, CUDA 1개 건너뜀. 로그 `runs/preflight-20261128-managed/tests.log`. R1/R2 초기 테스트에서 post mapping의 stream 축 broadcast 오류를 발견하고 sublayer 출력을 명시적으로 확장한 뒤 전 비교군의 CPU forward/backward 통과.
+- 동일 K/V pairing, mHC mapping과 초기값을 CPU에서 점검했다. 실제 GPU 커널·안정성·처리량, 복수 후보 Pilot, L1*/L2*, 나머지 실험과 제출 산출물은 대기 중이다.
+
+## Prior state (2026-11-27)
 | Milestone | Status | Evidence |
 |---|---|---|
-| Research specification | Complete | PROJECT_CONTEXT.md + linked Google Docs plan |
-| GitHub handoff | Documentation prepared | This PR / commit history |
-| GPU/environment verification | Pending | — |
-| Dataset manifests / splits | Pending | — |
-| Vision baseline + unit tests | Pending | — |
-| Pilot / threshold selection | Pending | — |
+| Research specification | Reviewed | Three main branch handoff files at `916565d` and the 51-page PDF exported from the linked Google Doc. Inspected architecture figures, initialization and metrics equations. |
+| GitHub handoff | B0 implementation staged for review | `vision-b0-pilot` branch / PR history |
+| GPU/environment verification | RTX 5070 pending | Windows Python 3.10.22, Torch 2.14.1+cpu / torchvision 0.29.2+cpu, CUDA unavailable. Run `python -m training.environment` on Ubuntu. |
+| Dataset manifests / splits | Preparation implemented | `data/imagenet100.py` verifies immutable source revision, class quotas and decoded-RGB overlaps. Actual data counts and hashes pending. |
+| Vision baseline + unit tests | CPU verified | `python -m unittest discover -s tests -v`: 9 pass, 1 CUDA test skipped. B0/classifier forward, backward, tiles, RoPE, explicit attention equivalence, checkpointed gradients and resume primitives. |
+| Pilot / threshold selection | Runner ready, experiment pending | `bash scripts/run_b0_pilot.sh` defaults to 100 steps. No `L1*`/`L2*` yet. |
 | Vision ablations + DeiT | Pending | — |
 | SuperBPE / tokenizer comparison | Pending | — |
 | Decoder 100M tokens | Pending | — |
@@ -22,15 +59,15 @@ Updated: 2026-11-27 (KST). Initial handoff only; no implementation, data downloa
 | MOPD follow-up | Deferred, not approved core scope | PROJECT_CONTEXT.md |
 
 ## Next action
-- Confirm actual execution environment (RTX 5070 Ubuntu or explicitly approved alternative), GPU VRAM, driver/CUDA/PyTorch versions, disk and dataset access.
-- Create config-driven project skeleton and B0 module/unit tests; prepare fixed ImageNet100 manifests.
+- On the RTX 5070 run `bash scripts/run_b0_pilot.sh`. Archive environment, dataset manifest hashes, metrics, summary and checkpoint IDs from the first run.
+- Verify measured training/VAL cost and GPU utilization before estimating the schedule. Implement A1/F1/F2/R1/R2 and run the planned multi-candidate pilot before freezing loss targets.
 - Prepare tokenizer/corpus work independently; verify official code and licenses.
 - Pilot before full experiments; resolve pending stage step budgets and MoE auxiliary settings.
 
 ## Pending decisions / measurements
 | Item | Value |
 |---|---|
-| Actual total / trainable / active params | — |
+| Actual total / trainable / active params | B0 + classification head 14,496,740 (total/trainable, counted from instantiated model). Full VLM pending. |
 | GPU VRAM / BF16 / backend | — |
 | Pilot tokens/s and images/s | — |
 | Target loss L1*, L2* | — |
@@ -61,7 +98,11 @@ Updated: 2026-11-27 (KST). Initial handoff only; no implementation, data downloa
 ## Error and decision log
 | Date | Component | Symptom / error | Cause | Fix | Verification |
 |---|---|---|---|---|---|
-| — | — | No experiment errors recorded yet | — | — | — |
+| 11/27 | Ubuntu SSH | TCP connection to SSH port returned permission denied in the managed Windows session, before login | Remote socket unavailable in this session | Ubuntu launcher and local CPU checks | RTX 5070 preflight remains pending |
+| 11/27 | Git clone | Windows HTTPS clone failed during host resolution | Local networking unavailable | Worked from the verified main tree and used GitHub for branch and PR | Source changes isolated to the feature branch |
+| 11/27 | Windows Bash | Git Bash reported NT object access denied | Shell could not start in the managed session | Ubuntu launcher retained for execution on the laptop | Shell launch remains pending on Ubuntu |
+| 11/27 | Vision default details | Fields unspecified by plan | B0 requires concrete numeric and layout choices | RoPE θ=10,000 with disjoint row/column halves and full-grid coordinates, unshifted non-overlapping 7×7 tiles, RMS eps 1e-6, separate head-width Q/K RMS scales shared across heads, bias-free transformer projections, biased patch/head, no extra final norm | CPU RoPE/window/reference attention and initialization tests pass |
+| 11/27 | Source review | Upstream targets B200 and has distributed custom kernels | Reference platform differs from the target laptop | Reviewed Motif report, MIT code at `f2cad411` and Microsoft V2. B0 uses native PyTorch; role-wise init follows plan §2.4. | Upstream GDLA/mHC/PolyNorm implementation remains pending | — |
 
 ## Schedule (original target, not a guarantee)
 11/27 data/tokenizer/code/pilot; 11/28 individual Vision and DeiT; 11/29 combinations/global and common Decoder; 11/30 alignment/joint/SFT/teacher generation; 12/01 CP-5 comparison, evaluation, analysis and result preparation. 12/09 23:55 course deadline. Actual timings must be updated from measurements. No automatic budget reduction policy.

@@ -1,9 +1,106 @@
 # Mini-Motif-VL
 
-A research project exploring compact vision-language architectures inspired by Motif-3, from-scratch student training, and response distillation under limited compute.
+시각지능학습 기말 프로젝트. Motif-3 기반 소형 비전·언어 모델의 구조와 학습 효율 비교 및 응답 증류 실험.
 
-**Status:** Research plan finalized; implementation and experiments pending. No measured performance is claimed.
+## RTX 5070 Ubuntu에서 B0 Pilot 실행
 
-## Development handoff
+저장소의 `vision-b0-pilot` 브랜치를 받은 뒤 Ubuntu 22.04에서 실행한다. 기존 체크아웃은 해당 브랜치를 먼저 가져온다.
 
-The repository will use `PROJECT_CONTEXT.md` for the experiment specification, `AGENTS.md` for implementation rules, and `EXPERIMENT_STATUS.md` for the execution ledger.
+```bash
+git clone --branch vision-b0-pilot https://github.com/DoMaBaem/Mini-Motif-VL.git
+cd Mini-Motif-VL
+bash scripts/run_b0_pilot.sh
+```
+
+- 비공개 저장소이므로 Ubuntu에서 GitHub 인증이 필요할 수 있다.
+- `python3 -m venv`에 필요한 패키지가 없으면 Ubuntu에서 `sudo apt install python3-venv`를 실행한다.
+- 첫 실행에서 전용 `.venv`에 PyTorch 2.7.1·torchvision 0.22.1 CUDA 12.8 휠을 설치한다. NVIDIA 드라이버는 사전 설치가 필요하다. 이 경로에서는 별도 CUDA Toolkit 없이 PyTorch 휠의 CUDA 런타임을 사용한다.
+- Launcher가 실제 CUDA BF16과 Window/Global SDPA의 forward·backward를 확인하고 단위 테스트를 실행한다. PyTorch 내장 FlashAttention을 우선 확인하며, 유효한 SDPA 경로와 실패 이유를 기록한다.
+- ImageNet-100을 처음 받으려면 인터넷과 로컬 캐시 공간이 필요하다. 소스 revision을 고정하고 원본 순서의 행 ID와 디코딩 RGB 해시를 기록한다. 사용 조건은 [ImageNet-100 데이터셋 카드](https://huggingface.co/datasets/clane9/imagenet-100)의 Licensing Information을 따른다.
+
+## 실행 기록
+
+| 경로 | 내용 |
+|---|---|
+| `runs/b0-launch-*/environment.json`, `console.log` | GPU·VRAM·CUDA·PyTorch·BF16·SDPA 결과, 다운로드와 테스트 로그 |
+| `data-cache/imagenet100/dataset.json` | 원천 revision, 클래스별 고정 30K/5K/5K 분할을 식별하는 manifest 해시 |
+| `runs/b0-pilot-*/run.json`, `metrics.jsonl` | 설정·코드·데이터 버전, Train/VAL CE, VAL Top-1, 누적 patch tokens, 시간·VRAM |
+| `runs/b0-pilot-*/summary.json` | 실제 처리량·메모리·학습 경과 시간, 단일 B0 본학습 시간 추정 |
+| `runs/b0-pilot-*/*.pt` | CP-0 및 50 step 단위와 마지막 Pilot 체크포인트 |
+| `runs/b0-pilot-*/error.txt` | Python 실행 오류와 traceback |
+
+기본 Pilot은 100 optimizer steps이며 `PILOT_STEPS=200 bash scripts/run_b0_pilot.sh`로 200 steps를 진단할 수 있다. Pilot에서도 마이크로배치 16과 본학습의 LR 스케줄을 사용하므로 100–200 steps는 warmup 구간이다. 마지막 Pilot VAL은 진단용이다. 구조 선정과 목표 loss 고정에는 별도 비교 VAL 근거가 필요하다. `summary.json`의 본학습 시간 추정은 B0의 실측 img/s와 VAL 시간을 바탕으로 하며 초기 설정·다운로드·체크포인트 저장 시간은 빠진다.
+
+같은 환경과 설정에서 기존 Pilot 체크포인트로 재개할 수 있다. 재개 실행은 새 디렉터리에 기록한다.
+
+```bash
+.venv/bin/python -m training.vision --pilot-steps 100 --resume runs/<pilot-run>/step-000050.pt
+```
+
+## 연구 명세
+
+- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) 실험 명세
+- [AGENTS.md](AGENTS.md) 구현·실험 기록 규칙
+- [EXPERIMENT_STATUS.md](EXPERIMENT_STATUS.md) 검증 증거와 단계별 진행 상황
+- [연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit)
+- [Motif 3 기술보고서](https://arxiv.org/abs/2608.09119), [Motif 공식 구현 기준 커밋](https://github.com/MotifTechnologies/motif3-training-example/tree/f2cad4115bde073bc61dead4dce8db9711db0ab6), [Microsoft Differential Transformer V2](https://huggingface.co/blog/microsoft/diff-attn-v2)
+
+## 현재 Ubuntu에서 Python 선택
+
+기본 Python 3.14에는 고정된 PyTorch 2.7.1+cu128 휠이 없다. GPU가 보이는 셸에서 Python 3.12가 설치되어 있다면 새 프로젝트 환경을 다음과 같이 만들고 실행할 수 있다. 기존 `.venv`가 있으면 launcher는 그 환경을 재사용한다.
+
+```bash
+nvidia-smi -L
+PYTHON_BIN=python3.12 bash scripts/run_b0_pilot.sh
+```
+
+## Vision 비교군
+
+B0 환경과 ImageNet-100 manifest를 준비한 뒤 동일 학습기에서 비교군을 선택한다. `--variant`가 공통 B0 YAML에 적용하는 고정 구조는 `training/config.py`에 있다. 실행 시 적용된 전체 설정은 `run.json`에 기록한다.
+
+```bash
+.venv/bin/python -m training.vision --variant a1 --pilot-steps 100
+```
+
+지원 구조는 B0, A1, F1, F2, R1, R2, G0이다. mHC와 PolyNorm은 Motif의 [고정 소스](https://github.com/MotifTechnologies/motif3-training-example/tree/f2cad4115bde073bc61dead4dce8db9711db0ab6)를 참고한 PyTorch 연산을 사용한다. A1은 [Differential V2](https://huggingface.co/blog/microsoft/diff-attn-v2)의 동일 K/V head pairing을 두 번의 SDPA로 계산한다. CUDA 비용은 각 구조에서 실측한다.
+
+### 실시간 콘솔 로그
+
+`bash scripts/run_b0_pilot.sh`는 표준출력과 오류, 종료 코드를 실행별 파일에 보존한다. 다음 명령은 새 실행이 시작되어도 해당 로그를 계속 표시한다.
+
+```bash
+tail -n 40 -F runs/live.log
+tail -n 40 -F runs/b0-pilot-latest.log
+```
+
+다른 단계도 같은 방식으로 실행할 수 있다. 단계별 최신 파일은 `runs/<이름>-latest.log`이며, 실행 디렉터리의 `console.log`에는 해당 실행 기록만 남는다. 학습 중에는 step별 JSONL 지표도 콘솔에 출력된다.
+
+```bash
+bash scripts/run_logged.sh validation .venv/bin/python -m unittest discover -s tests -v
+```
+
+## 언어 및 멀티모달 단계
+
+아래 명령은 GPU 실행용 진입점이다. 실측된 단계와 입력 준비 상태는 EXPERIMENT_STATUS.md에서 확인한다. 경로 변수는 해당 실험의 실제 파일 경로를 가리켜야 한다.
+
+- 언어 원문 디렉터리에는 `{train,val,test,heldout}-{ko,en}.jsonl`을 둔다. 각 행에는 `source, revision, id, group, text`가 필요하다. source는 승인된 Hugging Face 저장소 ID이고 revision은 해당 커밋이다. 외부 벤치마크 누수 검사를 마친 manifest를 입력한다. 검증기가 중복 문서 및 분할 간 그룹 충돌을 확인한다.
+- SuperBPE 학습에는 upstream submodule의 tokenizers-superbpe 커밋 `757f2a55c0820ed47064e1fe473deea39b7b611b`의 Python 바인딩을 별도 환경에 설치한다. `BPE_PYTHON`은 그 인터프리터다. 최종 tokenizer.json을 표준 tokenizers 환경에서 읽는다. 단계 전환 시 기존 merge 순서를 확인한다.
+- Routing JSON에는 `sequence_aux_weights`(11개 MoE 층 순서)와 `bias_update`를 명시한다. 본학습에는 합의한 값이 필요하다.
+- 멀티모달 디렉터리에는 alignment/joint/sft/paired/val JSONL manifest와 상대 경로의 이미지를 둔다. 공통 필드는 id, revision, image, image_group, image_sha256, task, prompt, answer이다. image_sha256은 `data.imagenet100.image_hash`로 계산한다. paired에는 teacher_answer, teacher_revision, review가 추가된다. 검수 완료 건의 review 값은 accepted이다. 생성한 예측의 신뢰도와 자유형 사람 검수는 별도로 기록한다.
+- Alignment/Joint/SFT는 `--steps`로 단계별 승인된 optimizer step 수를 받는다. CP-5는 두 응답 집합의 유효 토큰 합계 중 작은 값으로 예산을 계산한다. `--resume`은 같은 설정으로 저장한 중간 체크포인트를 받는다.
+
+```bash
+for recipe in bpe32 super32 super64; do
+  bash scripts/run_logged.sh "$recipe" "$BPE_PYTHON" -m tokenizer.train --recipe "$recipe" --documents "$DOCS" --output "$TOKENIZERS/$recipe" || break
+done
+python -m tokenizer.compare --documents "$DOCS" --bpe32 "$TOKENIZERS/bpe32/tokenizer.json" --super32 "$TOKENIZER" --super64 "$TOKENIZERS/super64/tokenizer.json" --motif "$MOTIF_JSON" --output tokenizer-results.json
+python -m data.language --documents "$DOCS" --tokenizer "$TOKENIZER" --output "$PACKED"
+bash scripts/run_logged.sh cp1 python -m training.language --data "$PACKED" --routing "$ROUTING"
+bash scripts/run_logged.sh cp2 python -m training.multimodal --stage alignment --steps "$ALIGN_STEPS" --vision "$CP1_VISION" --language "$CP1_LANGUAGE" --data "$MM" --tokenizer "$TOKENIZER"
+bash scripts/run_logged.sh cp3 python -m training.multimodal --stage joint --steps "$JOINT_STEPS" --parent "$CP2" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"
+bash scripts/run_logged.sh cp4 python -m training.multimodal --stage sft --steps "$SFT_STEPS" --parent "$CP3" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"
+for stage in extra_sft kd; do
+  bash scripts/run_logged.sh "$stage" python -m training.multimodal --stage "$stage" --parent "$CP4" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER" || break
+done
+python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER" --image "$IMAGE" --prompt "$PROMPT"
+```
