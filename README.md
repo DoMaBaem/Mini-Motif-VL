@@ -106,3 +106,15 @@ python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER"
 ```
 
 C1–C4는 개별 축 VAL 선정 후 실행한다. `--variant c1` 등의 옵션과 함께 `--selection`으로 선정 기록 JSON을 지정한다. 파일에는 `attention`(b0/a1), `ffn`(b0/f1/f2), `residual`(b0/r1/r2)을 기록하고 G*에서는 `global_source`에 선정된 Hybrid ID를 넣는다. 이미 학습한 구성과 같으면 학습기가 재사용할 ID를 출력한다. 비증류 DeiT 대조군은 `python -m pip install timm==1.0.15` 후 동일 데이터와 학습 옵션으로 `--variant deit-s16 --full`을 사용한다.
+
+### Teacher 응답 생성과 검수
+
+Teacher 환경에는 PyTorch 2.7.1+cu128과 transformers 4.57.1이 필요하다. 원천·평가 간 누수 검사를 통과한 후보 manifest에는 paired 행의 공통 필드와 `review_mode`(`ocr`, `count`, `choice`, `freeform`)를 둔다. 동일 task의 보충 후보도 포함한다. `$MM`에 기존 sft/val/test manifest가 있어야 한다.
+
+```bash
+python -m data.teacher generate --root "$MM" --source "$CANDIDATES" --cache "$CACHE_DB"
+python -m data.teacher export-review --root "$MM" --source "$CANDIDATES" --cache "$CACHE_DB" --output "$REVIEW_FILE"
+python -m data.teacher finalize --root "$MM" --source "$CANDIDATES" --cache "$CACHE_DB" --reviews "$REVIEW_FILE" --output "$MM/paired.jsonl"
+```
+
+자유형 응답은 사람이 원본 이미지·질문·원천 정답과 대조하고 `decision`(accepted/rejected), `reviewer`를 입력한다. 마지막 명령은 검수 결과에 해당하는 응답 키와 과제별 수량을 확인한다. 생성 캐시는 SQLite에 질문별로 저장해 재개할 수 있다.
