@@ -114,3 +114,9 @@ Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 
 
 ## Schedule (original target, not a guarantee)
 11/27 data/tokenizer/code/pilot; 11/28 individual Vision and DeiT; 11/29 combinations/global and common Decoder; 11/30 alignment/joint/SFT/teacher generation; 12/01 CP-5 comparison, evaluation, analysis and result preparation. 12/09 23:55 course deadline. Actual timings must be updated from measurements. No automatic budget reduction policy.
+
+## 2026-11-28 02:28 KST — Teacher 경로·고정 GPU 환경 검증
+
+- `86a79fa` 기준 구현. Qwen3-VL-2B-Instruct revision `89644892e4d85e24eaac8bacfd4f463576704203`, BF16 native processor, greedy max_new_tokens 64. 캐시 재개, 형식별 원천 정답 대조, 자유형 사람 검수, 동일 과제 보충 및 두 CP-5 분기 공통 manifest 작성 경로 추가. Teacher 실제 응답 생성은 후보 이미지·질문 준비 후 실행.
+- `python -m unittest discover -s tests -p test_teacher.py -v` 합성 검수 2개 통과. `runs/vlm-tools-console-ZjvFeIsf/console.log`에서 Transformers 4.57.1 및 Qwen3VL 클래스 import와 PyTorch 2.7.1+cu128 확인.
+- 고정 Python 3.12.16 / PyTorch 2.7.1+cu128 / torchvision 0.22.1+cu128에서 native BF16 Flash SDPA의 window·global forward/backward 통과. `OMP_NUM_THREADS=2 .venv/bin/python -m unittest discover -s tests -v`의 당시 19개 전체 통과. `runs/pinned-gpu-check-console-JPENtEoD/console.log`, 같은 디렉터리 `environment.json`.
