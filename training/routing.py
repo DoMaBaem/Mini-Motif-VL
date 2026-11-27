@@ -15,6 +15,9 @@ class RoutingPolicy:
         self.bias_rate = values["bias_update"]
         if len(weights) != 11 or any(not math.isfinite(x) or x < 0 for x in (*weights, self.bias_rate)):
             raise ValueError("expected 11 nonnegative finite MoE layer weights and a finite nonnegative bias rate")
+        canonical = json.loads(ROUTING_CONFIG.read_text())
+        if weights != canonical["sequence_aux_weights"] or self.bias_rate != canonical["bias_update"]:
+            raise ValueError("routing policy differs from the approved student layer weights or bias update")
         self.weights = torch.tensor(weights, device=device, dtype=torch.float32)
 
     @torch.no_grad()

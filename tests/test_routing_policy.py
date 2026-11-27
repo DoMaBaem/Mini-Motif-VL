@@ -1,5 +1,7 @@
 import json
 import math
+import tempfile
+from pathlib import Path
 import unittest
 from types import SimpleNamespace
 
@@ -19,6 +21,15 @@ class RoutingTest(unittest.TestCase):
         counts = torch.tensor([[14,2,0,0,0,0,0,0]]*11)
         RoutingPolicy(ROUTING_CONFIG,"cpu").update(SimpleNamespace(blocks=blocks),counts)
         torch.testing.assert_close(blocks[1].ffn.expert_bias,torch.tensor([-0.001,0]+[0.001]*6))
+
+    def test_accidental_one_layer_shift_is_rejected(self):
+        cfg = json.loads(ROUTING_CONFIG.read_text())
+        cfg["sequence_aux_weights"][:2] = reversed(cfg["sequence_aux_weights"][:2])
+        with tempfile.TemporaryDirectory() as directory:
+            wrong = Path(directory) / "routing.json"
+            wrong.write_text(json.dumps(cfg))
+            with self.assertRaisesRegex(ValueError, "approved student layer"):
+                RoutingPolicy(wrong, "cpu")
 
     def test_routes_entropy_and_imbalance_track_all_input_positions(self):
         moe = Experts(DecoderConfig(),1,42)

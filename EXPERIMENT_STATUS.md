@@ -1,5 +1,11 @@
 # Experiment status
 
+## 2026-11-28 04:35 KST — B0 전체 곡선과 후속 평가 진입점
+
+- `python -m analysis.vision_curves --runs runs/b0-full-20261127T191253Z-cbf37dd3 --output runs/b0-full-curve-20261128 --thresholds 4.50 4.00`. 18,750 train step 및 20개 정기 VAL을 확인하고 실측 곡선과 요약 CSV를 생성했다. 결과 `results/vision-full-20261128/curves/b0-ce.png`, `b0-summary.csv`, 전체 step별 값 `runs/b0-full-curve-20261128/ce-by-step.csv`. 로그 `runs/b0-full-curve-console-oXl1ARLr/console.log`.
+- B0 CP-1의 코드·측정값은 PR #22, 200M packing 및 CP-2~5 연속 실행 코드는 PR #23에 기록했다. 승인된 MoE 계수 배열이 한 층씩 밀린 파일을 거부하는 테스트 통과. `runs/routing-config-guard-console-hHc9kMR8/console.log`.
+- `mini-motif-final-20261128`은 Teacher 응답과 실제 사람 검수 산출물 준비 후 CP-5 두 분기, 최종 벤치마크와 VAL 선정 데모를 실행하도록 대기한다. 최종 성능표는 실제 평가 완료 후 채운다.
+
 ## 2026-11-28 04:33 KST — LM 실제 학습 입력 완성
 
 - 04:27:06 SuperBPE 32K 학습 정상 종료. Train 한국어 146,800,640 bytes, 영어 62,914,560 bytes, 8 special tokens, 24,576에서 전환, 최종 vocab 32,768. 학습 명령과 로그 `runs/tokenizer-super32-console-8SAza5Dh/console.log`, 실제 tokenizer `data-cache/tokenizers-200m/super32/tokenizer.json`. SHA-256 및 train manifest는 `results/superbpe32-200m.json`. 04:32:23 BPE32K 비교군 학습도 정상 종료. SuperBPE64K 및 동일 held-out 4종 비교 진행.

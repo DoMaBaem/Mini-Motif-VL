@@ -122,6 +122,8 @@ C1–C4는 개별 축 VAL 선정 후 실행한다. `--variant c1` 등의 옵션�
 
 단계별 연속 실행에는 `bash scripts/run_common_decoder.sh`와 `bash scripts/run_alignment_to_teacher.sh`를 사용한다. 기본 VLM 실행 위치는 `runs/vlm-series-20261128`이며 `VLM_RUNS`로 체크포인트 저장 경로를 지정할 수 있다. 후자는 모든 Alignment 후보의 동일한 표본 순서·학습량·scheduler를 확인한 뒤 마지막 Caption VAL CE로 선정하고 CP-3·4와 Teacher 응답 생성으로 이어간다. 사람 검수를 완료해 `paired.jsonl`을 확정한 뒤 `.venv-tools/vlm-python/bin/python scripts/run_vlm_series.py --phase cp5`를 실행한다. 각 분기는 같은 CP-4에서 출발하며, 최종 VAL을 기준으로 데모 체크포인트를 기록한다.
 
+Teacher 검수 파일은 기본적으로 `runs/vlm-series-20261128/teacher/review-requests.jsonl`에 생성된다. 검수 결정 파일 `review-decisions.jsonl` 또는 확정된 `paired.jsonl`이 준비되면 `bash scripts/run_reviewed_cp5_and_evaluation.sh`로 CP-5와 최종 평가를 이어간다. `scripts/run_final_evaluation.py`는 VAL 선정 결과·체크포인트 해시를 확인한 뒤 ImageNet-100, 내부 LM/VLM, KoBEST·KMMLU, TextVQA·DocVQA·K-MMBench를 평가한다. 고정 VAL manifest의 과제별 첫 표본에서 실제 데모 응답을 생성한다.
+
 ### Teacher 응답 생성과 검수
 
 Teacher 환경에는 PyTorch 2.7.1+cu128과 transformers 4.57.1이 필요하다. 원천·평가 간 누수 검사를 통과한 후보 manifest에는 paired 행의 공통 필드와 `review_mode`(`ocr`, `count`, `choice`, `freeform`)를 둔다. 동일 task의 보충 후보도 포함한다. `$MM`에 기존 sft/val/test manifest가 있어야 한다.
