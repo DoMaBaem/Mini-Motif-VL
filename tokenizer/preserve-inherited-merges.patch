@@ -1,0 +1,24 @@
+--- a/tokenizers/src/models/bpe/trainer.rs
++++ b/tokenizers/src/models/bpe/trainer.rs
+@@ -582,13 +582,14 @@
+             let right_id = word_to_id.get(right).unwrap();
+             let override_pair = (*left_id, *right_id);
+ 
+-            if !queue.contains_key(&override_pair) {
+-                println!("{} + {} not found in queue", left, right);
+-                continue;
+-            }
+-            
+-            let mut top: Merge = queue.remove(&override_pair).unwrap();
+-            top.count = pair_counts[&top.pair] as u64;
++            // An inherited pair can have zero occurrences under the second pre-tokenizer.
++            // Retain its vocabulary ID and merge rank while applying no corpus changes.
++            let mut top = queue.remove(&override_pair).unwrap_or_else(|| Merge {
++                pair: override_pair,
++                count: 0,
++                pos: HashSet::new(),
++            });
++            top.count = pair_counts.get(&top.pair).copied().unwrap_or(0) as u64;
+ 
+             let part_a = &id_to_word[top.pair.0 as usize];
+             let mut part_b = id_to_word[top.pair.1 as usize].to_owned();
