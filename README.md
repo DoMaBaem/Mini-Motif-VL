@@ -104,3 +104,5 @@ for stage in extra_sft kd; do
 done
 python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER" --image "$IMAGE" --prompt "$PROMPT"
 ```
+
+C1–C4는 개별 축 VAL 선정 후 실행한다. `--variant c1` 등의 옵션과 함께 `--selection`으로 선정 기록 JSON을 지정한다. 파일에는 `attention`(b0/a1), `ffn`(b0/f1/f2), `residual`(b0/r1/r2)을 기록하고 G*에서는 `global_source`에 선정된 Hybrid ID를 넣는다. 이미 학습한 구성과 같으면 학습기가 재사용할 ID를 출력한다. 비증류 DeiT 대조군은 `python -m pip install timm==1.0.15` 후 동일 데이터와 학습 옵션으로 `--variant deit-s16 --full`을 사용한다.

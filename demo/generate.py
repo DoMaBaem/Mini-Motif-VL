@@ -11,6 +11,7 @@ from data.multimodal import pixels
 from models.decoder import Decoder
 from models.vision import VisionEncoder
 from models.vlm import Student
+from training.candidates import from_checkpoint
 from training.config import VISION_VARIANTS
 from training.multimodal import load
 
@@ -27,7 +28,8 @@ class Generator:
             raise ValueError("expected completed CP-3/4/5 with matching tokenizer")
         self.device = torch.device(device)
         self.tokenizer = Tokenizer.from_file(str(tokenizer))
-        self.model = Student(VisionEncoder(VISION_VARIANTS[saved["variant"]],42,False),Decoder())
+        config = from_checkpoint(saved["vision_config"]) if "vision_config" in saved else VISION_VARIANTS[saved["variant"]]
+        self.model = Student(VisionEncoder(config,42,False),Decoder())
         self.model.vision.post_multiplier = saved["post_multiplier"]
         self.model.load_state_dict(saved["model"])
         self.model.to(self.device).eval()
