@@ -1,0 +1,47 @@
+{
+  "scope": "Synthetic red square, CUDA inference smoke test",
+  "image_wh": [
+    256,
+    192
+  ],
+  "prompt": "What color is the square? Answer briefly.",
+  "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 64
+  },
+  "results": [
+    {
+      "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+      "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "response": " Red.",
+      "input_positions": 879,
+      "visual_positions": 832,
+      "native_context": 8192,
+      "frames": 13,
+      "processor_image_hw": [
+        512,
+        512
+      ],
+      "original_wh": [
+        256,
+        192
+      ],
+      "generated_positions": 3,
+      "parameters": 256484928,
+      "peak_allocated_bytes": 900769792
+    },
+    {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+      "response": " red",
+      "generated_positions": 2,
+      "generated_eos": true,
+      "parameters": 2127532032,
+      "peak_allocated_bytes": 4282674176
+    }
+  ],
+  "torch": "2.7.1+cu128",
+  "transformers": "4.57.1",
+  "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+}
