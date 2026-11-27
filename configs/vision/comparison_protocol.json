@@ -1,0 +1,20 @@
+{
+  "recorded_utc": "2026-11-27T19:12:52.282574+00:00",
+  "seed": 42,
+  "epochs": 10,
+  "thresholds": [
+    4.5,
+    4.0
+  ],
+  "rule": "First of two consecutive scheduled VAL checks at or below the threshold",
+  "variants": [
+    "b0",
+    "a1",
+    "f1",
+    "f2",
+    "r1",
+    "r2",
+    "deit-s16"
+  ],
+  "training_commit": "471bd8f98a215f364a3660fff8bcd82fd8a4aed2"
+}
