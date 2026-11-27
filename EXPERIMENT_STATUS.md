@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-11-28 06:54 KST — R2 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.827024, Top-1 32.02%, 최저 정기 VAL CE 2.811118. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.
+- 전체 wall 0.7228시간, peak allocated 0.584 GiB. 코드 `f739ec1c2c14d93c7dd8a5ead858675052f8b3d3`. `bash scripts/run_logged.sh r2-full .venv/bin/python -m training.vision --variant r2 --full`. 로그 `runs/r2-full-20261127T211040Z-369570d0/metrics.jsonl`, 체크포인트 `runs/r2-full-20261127T211040Z-369570d0/cp-1-vision-r2.pt`, SHA-256 `6900731134029a0d9d7e3de968fa8f71f266a5dbb3d0819d8e99a80f4b56ea7e`. 최종 성능과 GPU 측정 `results/vision-full-20261128/r2.json`.
+- 여섯 개별 후보의 VAL은 각 20회, Train CE는 각 18,750 step을 검증했다. 여섯 후보 중 A1이 가장 낮은 최종 VAL CE(2.648012)와 가장 높은 Top-1(35.60%)을 기록했다. B0 대비 A1과 F2의 두 번째 목표(CE 4.00) 도달 토큰은 8,821,568에서 5,880,000으로 33.35% 줄었다.
+- 그래프는 Train CE의 겹치지 않는 100-step 구간 평균과 정기 VAL 원시값을 표시한다. `results/vision-full-20261128/curves/individual-ce.png`와 `individual-summary.csv`, 원시값 112,620행은 `runs/vision-six-mean-curves-20261128/ce-by-step.csv`. 재현 명령 `.venv/bin/python -m analysis.vision_curves --runs runs/{b0,a1,f1,f2,r1,r2}-full-2* --thresholds 4.50 4.00 --output runs/vision-six-mean-curves-20261128`, 로그 `runs/vision-six-mean-curves-console-mtk75xj7/console.log`.
+
 ## 2026-11-28 06:10 KST — R1 10-epoch 본학습 완료
 
 - Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.738755, Top-1 33.74%, 최저 정기 VAL CE 2.738755. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.
