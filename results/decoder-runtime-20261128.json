@@ -1,0 +1,57 @@
+{
+  "scope": "Synthetic timing only. Discarded weights, graph includes zero-weight sequence auxiliary loss; no routing bias updates, dataset read, model selection, checkpoint writes or transfers to storage.",
+  "code": {
+    "commit": "59153fe32bf04f7e42509b659a2719e68d5f4bfc",
+    "source_sha256": {
+      "data/__init__.py": "1db47d4508416757ec861a31121caec5b07b2927667f8d859609fc3283960418",
+      "data/benchmark_questions.py": "e4974151e11e737fe00f4c3412a17345aa70c2f16810b23c169d0878384f30ed",
+      "data/imagenet100.py": "4f6f803acf693333998d98b39372fea6ca3276100dad8c2104c542e6106bbdb7",
+      "data/language.py": "5e7d9b7377f26a062e4fe112b98b0a04008052bb466cb76eb236b351d6374a22",
+      "data/multimodal.py": "a62eb6b2e2481f13aee662b52f366d30ded55012fd6616aa23d13ee99cd13e9e",
+      "data/teacher.py": "761587defd3ae111a013c9d0af11c5fcbcbced25119763060e02de9584553564",
+      "models/__init__.py": "82324a0dc827b5c55b5bce61d3a4bd48c2dab858db1943396b3f5cde3e6b65e8",
+      "models/decoder.py": "f06c0cc2a58313bbbcc584f1fdd419f19f55074a52339e7e0502f8710f93af24",
+      "models/vision.py": "3379b6c9f383208d9f290d6ffd333af89652635289fd6681df152927b031315f",
+      "models/vlm.py": "3a4657d4d09d0a921a9f0d865ffbd448b2d09dfb87dc2dbe98fe9c411194e74f",
+      "training/__init__.py": "b817a50a455c90ffab86ea63a83f579c6c43594722ef3b172571b3a9e0d5371e",
+      "training/candidates.py": "50de67d8ae63f27b4040139bfa0e8b793b47f59fa059eb62167a34fcd4d87550",
+      "training/config.py": "64e5fdb368da73e7b2649956edf794835e5aa5779bb921d9d1165f267de882d5",
+      "training/environment.py": "9a679c6041a0d82535a3becd82ef61fd2b59230fe6e4c2c7923e82512f818de1",
+      "training/language.py": "dc855c75416af30756b80103a9bcabf82465b30ace50f2aec5deac260c37ecb7",
+      "training/multimodal.py": "59277a308afe8c223ce39ef4f41e8166e87c02774c5cf54ee2494900567a8fc4",
+      "training/targets.py": "eb70734b317b64bd75dc6ea2307a97fe4af96ebccb8b772bc705b3fcf76f005a",
+      "training/vision.py": "5bf66f4f2c39336f0bc088b3239323916f7c48b1cd738dad7f942a26833af0de"
+    }
+  },
+  "environment": {
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "vram": 8082096128
+  },
+  "seed": 42,
+  "microbatch": 1,
+  "accumulation": 16,
+  "sequence_length": 512,
+  "targets_per_update": 8176,
+  "train_warmup_updates": 2,
+  "train_timed_updates": 3,
+  "update_seconds": [
+    5.412924816948362,
+    5.299765508971177,
+    5.166934754990507,
+    5.1197544210008346,
+    5.1731032250099815
+  ],
+  "validation_batch_seconds": [
+    0.62919101503212,
+    0.6216853369842283
+  ],
+  "validation_warmup_batches": 1,
+  "train_target_tokens_per_second": 1586.5672296098448,
+  "validation_target_tokens_per_second": 13151.347657098464,
+  "estimated_train_100m_hours": 17.50810004099773,
+  "estimated_20_validations_hours": 0.2112162076620693,
+  "peak_allocated_bytes": 3331212288,
+  "peak_reserved_bytes": 3911188480
+}
