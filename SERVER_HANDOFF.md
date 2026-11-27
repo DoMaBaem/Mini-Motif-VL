@@ -2,7 +2,7 @@
 
 ## 최종 목표
 
-RTX 5070이 장착된 Ubuntu 22.04 노트북에서 **Mini-Motif-VL 연구계획서에 포함된 전체 실험 코드를 완성하고 실제 실행한다.** 데이터 준비, 학습, 평가와 분석을 끝까지 수행하고, 실측 결과를 표·그래프로 정리해 최종 VLM 데모와 재현 가능한 소스까지 준비한다. B0 Pilot은 첫 GPU 검증 단계다. 이를 완료하면 결과를 기록하고 독립적으로 진행할 수 있는 후속 구현과 실험을 이어간다.
+RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구계획서에 포함된 전체 실험 코드를 완성하고 실제 실행한다.** 데이터 준비, 학습, 평가와 분석을 끝까지 수행하고, 실측 결과를 표·그래프로 정리해 최종 VLM 데모와 재현 가능한 소스까지 준비한다. B0 Pilot은 첫 GPU 검증 단계다. 이를 완료하면 결과를 기록하고 독립적으로 진행할 수 있는 후속 구현과 실험을 이어간다.
 
 - [연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md)를 먼저 읽는다. 현재 구현·실측 상태는 작업 브랜치의 `EXPERIMENT_STATUS.md`와 실제 실행 로그에서 확인한다.
 - 11월 28일 KST 인수인계 기준으로 B0와 Ubuntu Pilot 스크립트는 `vision-b0-pilot`의 [Draft PR #2](https://github.com/DoMaBaem/Mini-Motif-VL/pull/2)에 있다. 초기 구현 커밋은 `7a09412`다. CPU 테스트 9개 통과, CUDA 테스트 1개 건너뜀까지 확인했다. RTX 5070 실행, 실제 데이터 준비, Pilot 성능은 당시 미확인이다.
@@ -11,9 +11,9 @@ RTX 5070이 장착된 Ubuntu 22.04 노트북에서 **Mini-Motif-VL 연구계획�
 ## 체크아웃과 첫 GPU Pilot
 
 1. 저장소 루트에서 `git status --short --branch`와 `git remote -v`로 위치와 로컬 변경을 확인하고 `git fetch origin`으로 최신 참조를 가져온다. 기존 체크아웃과 로그를 우선 활용한다. 작업 중인 변경이 다른 브랜치에 있을 경우 그대로 보존하고 필요하면 별도 worktree를 사용한다.
-2. PR #2가 아직 열려 있으면 `vision-b0-pilot` 브랜치로 이동한다. 로컬 브랜치가 없으면 `git switch --track origin/vision-b0-pilot`로 만든다. 이후 이미 코드가 병합됐다면 최신 `main`에서 실행한다. 현재 브랜치의 `EXPERIMENT_STATUS.md`와 `README.md`를 읽는다. 작업 브랜치에서도 인수인계 문서는 `git show origin/main:SERVER_HANDOFF.md`로 읽을 수 있다.
+2. PR #2는 `56d4ba5`에서 병합됐다. 최신 `main`의 `EXPERIMENT_STATUS.md`와 `README.md`를 읽는다.
 3. `cat /etc/os-release`, `nvidia-smi`, `python3 --version`, `df -h .`로 실제 Ubuntu 호스트, GPU 모델·VRAM·드라이버, Python, 여유 공간을 확인한다. 기존 `runs/`에서 이 실험 설정의 성공 결과나 진행 중인 실행을 먼저 확인하고 중복으로 실행하지 않는다.
-4. 여기서 `bash scripts/run_b0_pilot.sh`를 실행한다. 기본 100 step이며 저장소의 `.venv`에서 의존성 설치, CUDA BF16 및 Window/Global SDPA 점검, 테스트, ImageNet-100 준비, 학습과 VAL 평가를 순서대로 진행한다. 데이터 준비와 장시간 작업은 로그를 확인하며 완료까지 진행한다.
+4. 프로젝트용 Python 3.12 환경에서 `PYTHON_BIN=python3.12 bash scripts/run_b0_pilot.sh`를 실행한다. 기본 100 step이며 저장소의 `.venv`에서 의존성 설치, CUDA BF16 및 Window/Global SDPA 점검, 테스트, ImageNet-100 준비, 학습과 VAL 평가를 순서대로 진행한다. 데이터 준비와 장시간 작업은 로그를 확인하며 완료까지 진행한다.
 5. 실패 시 `runs/b0-launch-*/console.log`, `environment.json`, 학습의 `error.txt`에서 실패 지점을 확인한다. 기존 캐시와 체크포인트를 보존한다. 재개 가능한 체크포인트가 있으면 README의 `--resume` 절차를 따른다. 호환성이나 코드의 재현 가능한 오류는 근거를 남기고 수정·재검증한다.
 
 ## 첫 Pilot에서 남길 증거
