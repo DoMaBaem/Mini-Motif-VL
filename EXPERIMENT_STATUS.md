@@ -1,5 +1,11 @@
 # Experiment status
 
+## 2026-11-28 04:33 KST — LM 실제 학습 입력 완성
+
+- 04:27:06 SuperBPE 32K 학습 정상 종료. Train 한국어 146,800,640 bytes, 영어 62,914,560 bytes, 8 special tokens, 24,576에서 전환, 최종 vocab 32,768. 학습 명령과 로그 `runs/tokenizer-super32-console-8SAza5Dh/console.log`, 실제 tokenizer `data-cache/tokenizers-200m/super32/tokenizer.json`. SHA-256 및 train manifest는 `results/superbpe32-200m.json`. 04:32:23 BPE32K 비교군 학습도 정상 종료. SuperBPE64K 및 동일 held-out 4종 비교 진행.
+- 04:30:39 `.venv-tools/vlm-python/bin/python -m data.language --documents data-cache/language-documents-200m --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --output data-cache/language-packed-200m` 정상 종료. 6개 실제 파일 길이와 SHA-256을 다시 확인했다. 한국어/영어 Train 140,000,000/60,000,000, VAL 및 Test 각각 350,000/150,000 유효 targets. 로그 `runs/language-packing-console-EWacG5Zi/console.log`, 데이터 해시 `results/language-packed-200m.json`. 연구계획서 Tokenizer 및 학습 단계 표에 반영했다.
+- MoE·단계 예산 코드 `dbac633ee241ffaf18ce5fc0fd2aafb4a27e03f7`는 PR #21로, 완료 B0 실측은 PR #22로 병합했다. `mini-motif-decoder-200m-20261128`은 Vision 선정 완료 후 공통 LM을 시작하고, `mini-motif-vlm-20261128`은 공통 LM 및 멀티모달 manifest 완료 후 정렬 후보 학습을 시작한다. 합성 재진입 테스트에서 완료된 Alignment의 원본 CP-1과 tokenizer 검증, 다른 parent 거부를 확인했다. `runs/vlm-series-tests-latest.log`.
+
 ## 2026-11-28 04:28 KST — B0 10-epoch 본학습 완료
 
 - Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.763667, Top-1 33.14%, 최저 정기 VAL CE 2.763602. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.

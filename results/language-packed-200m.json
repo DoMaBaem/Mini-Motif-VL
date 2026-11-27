@@ -1,0 +1,49 @@
+{
+  "files": {
+    "train-ko.bin": "e9fe779d5f58a79ad0b629668c6c209199f1edf23f148624e7736bc0bba489ba",
+    "train-en.bin": "d62908994e133c5ec305f1de99ce70b15a2aa3e383312298e884a6acf4d5324d",
+    "val-ko.bin": "7c66d3c31a4040131eca98361fd655359d835651331e9e9be9c6bf8ac1d3ecab",
+    "val-en.bin": "1a638f2708141017609d80f110e258c355c6abd48ede96304b5e87eb6f67e4d0",
+    "test-ko.bin": "801be11becb12f939a46dd4633c6a99e895a2fae83d4907baeeecdc60c8050c9",
+    "test-en.bin": "de5f5e38c3504d6af073100c926f7915f0815e7fc5115f1950f280e707098125"
+  },
+  "tokenizer_sha256": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "revisions": {
+    "ko": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+    "en": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+  },
+  "doc_counts": {
+    "train-ko": 313572,
+    "train-en": 105225,
+    "val-ko": 730,
+    "val-en": 269,
+    "test-ko": 774,
+    "test-en": 251,
+    "heldout-ko": 1000,
+    "heldout-en": 1000
+  },
+  "budgets": {
+    "train": [
+      140000000,
+      60000000
+    ],
+    "val": [
+      350000,
+      150000
+    ],
+    "test": [
+      350000,
+      150000
+    ]
+  },
+  "manifest_sha256": {
+    "heldout-en.jsonl": "ff521f9e8176415973a82c39f2f3482abe487cc2499326f82de39bb5e427ac0d",
+    "heldout-ko.jsonl": "d36f9ccb3bf820de6870e7ceb4e38cd774e2d4ffd52c8fba2332a5fdb5154d4e",
+    "test-en.jsonl": "30938c967640bdea5f1f18b5b2a01a7041085fdfe94d134cc6b7228db4f84979",
+    "test-ko.jsonl": "53f0c765ec2e73901f906d8c799286da7ffe7aa93a3811a15ce3a107daf2d046",
+    "train-en.jsonl": "2a078ff073c395f13e640a47a00e53bc188e2c344d9a217d77d101dbba0ab51e",
+    "train-ko.jsonl": "ec415152f7591e2e785cfec1a25e787fac7d6ce4ad2a367d03bcc1d9d13780ac",
+    "val-en.jsonl": "0846d754f4b08bf7cf7af776201ff555656a58d4f918edf87328ea1237ab522e",
+    "val-ko.jsonl": "1be3eb8ecf41aeb00b17ab8cadaaa96a4258a57973fc4dfc86f421e92c7fa0f0"
+  }
+}
