@@ -1,0 +1,2 @@
+variant,run,phase,steps,patch_tokens,val_ce,val_top1,train_ce_mean,train_wall_hours,peak_allocated_gib,threshold_1,patch_tokens_at_L1,threshold_2,patch_tokens_at_L2,saving_L1,saving_L2
+b0,b0-full-20261127T191253Z-cbf37dd3,full,18750,58800000,2.7636671875,0.3314,3.219667292435964,0.2666024557188858,0.3543281555175781,4.5,2941568,4.0,8821568,0.0,0.0

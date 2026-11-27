@@ -51,7 +51,7 @@ class ResumeTest(unittest.TestCase):
                     hashes[path.name] = lm.file_hash(path)
             (root / "dataset.json").write_text(json.dumps(dict(budgets=budgets, files=hashes)))
             routing = root / "routing.json"
-            routing.write_text(json.dumps(dict(sequence_aux_weights=[0.] * 11, bias_update=0.)))
+            routing.write_text(lm.ROUTING_CONFIG.read_text())
             stack.enter_context(patch.multiple(lm, Decoder=TinyDecoder, BUDGETS=budgets, TRAIN_TARGETS=640,
                                 CHECKPOINT_TARGETS=saves, VALIDATION_INTERVAL=32, FINAL_CHECKPOINT=lm.checkpoint_name(640)))
             stack.enter_context(patch.object(lm, "training_blocks", return_value=plan))
