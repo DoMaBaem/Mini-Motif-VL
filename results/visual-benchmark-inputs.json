@@ -1,0 +1,22 @@
+{
+  "revisions": {
+    "lmms-lab/textvqa": "9c0699cd19768ac5ab97568f6b3cbac4c0062884",
+    "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+    "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+  },
+  "ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+  "eligible_rows": {
+    "TextVQA": 5000,
+    "DocVQA": 5349,
+    "K-MMBench": 4329
+  },
+  "scoring_rows": {
+    "TextVQA": 1000,
+    "DocVQA": 1000,
+    "K-MMBench": 4329
+  },
+  "distinct_holdout_group_hash_pairs": 5616,
+  "stored_images": 2725,
+  "questions_sha256": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+  "holdout_groups_sha256": "ca9948c0ee4e4ce2731f279b7200f334a8ec36cdd59926bd03764cd9d24e8ddb"
+}
