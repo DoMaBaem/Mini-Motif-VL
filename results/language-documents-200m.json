@@ -1,0 +1,72 @@
+{
+  "seed": 42,
+  "revisions": {
+    "ko": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+    "en": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+  },
+  "budgets": {
+    "train": [
+      140000000,
+      60000000
+    ],
+    "val": [
+      350000,
+      150000
+    ],
+    "test": [
+      350000,
+      150000
+    ]
+  },
+  "deduplication": "source ID, exact URL and NFC text; global exact text and URL",
+  "benchmark_sha256": "c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6",
+  "reports": {
+    "ko": {
+      "documents": {
+        "heldout": 1000,
+        "train": 313572,
+        "val": 730,
+        "test": 774
+      },
+      "bytes": {
+        "heldout": 3919655,
+        "train": 1120001134,
+        "val": 2802488,
+        "test": 2800105
+      },
+      "skipped": {
+        "benchmark_overlap": 13956,
+        "duplicate": 465
+      }
+    },
+    "en": {
+      "documents": {
+        "heldout": 1000,
+        "train": 105225,
+        "val": 269,
+        "test": 251
+      },
+      "bytes": {
+        "heldout": 4352183,
+        "train": 480000340,
+        "val": 1205125,
+        "test": 1236261
+      },
+      "skipped": {
+        "benchmark_overlap": 64
+      }
+    }
+  },
+  "candidate_pool_bytes_per_target": 8,
+  "files": {
+    "heldout-en.jsonl": "ff521f9e8176415973a82c39f2f3482abe487cc2499326f82de39bb5e427ac0d",
+    "heldout-ko.jsonl": "d36f9ccb3bf820de6870e7ceb4e38cd774e2d4ffd52c8fba2332a5fdb5154d4e",
+    "test-en.jsonl": "30938c967640bdea5f1f18b5b2a01a7041085fdfe94d134cc6b7228db4f84979",
+    "test-ko.jsonl": "53f0c765ec2e73901f906d8c799286da7ffe7aa93a3811a15ce3a107daf2d046",
+    "train-en.jsonl": "2a078ff073c395f13e640a47a00e53bc188e2c344d9a217d77d101dbba0ab51e",
+    "train-ko.jsonl": "ec415152f7591e2e785cfec1a25e787fac7d6ce4ad2a367d03bcc1d9d13780ac",
+    "val-en.jsonl": "0846d754f4b08bf7cf7af776201ff555656a58d4f918edf87328ea1237ab522e",
+    "val-ko.jsonl": "1be3eb8ecf41aeb00b17ab8cadaaa96a4258a57973fc4dfc86f421e92c7fa0f0"
+  },
+  "manifest_sha256": "665591a4e999c2c9a29cc78e424c56ea27a51c70187d06c55c9a5d95fa1476ae"
+}

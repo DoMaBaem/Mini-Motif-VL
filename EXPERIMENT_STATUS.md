@@ -1,5 +1,14 @@
 # Experiment status
 
+## 2026-11-28 04:13 KST — 계획서 §4.2 Vision 본학습과 LM 원문 준비 시작
+
+- 04:12:52 KST, 본학습 첫 업데이트 전 L₁*=4.50, L₂*=4.00을 `runs/vision-series-20261128/protocol.json`에 기록했다. 같은 값은 `configs/vision/comparison_protocol.json`과 계획서 §3.2에 있다. Seed 42, 30,000장 × 10 epochs, 유효 batch 16, 18,750 step, 후보당 58.8M patch tokens. 두 번 연속 도달한 정기 VAL의 첫 지점으로 Tokens@Loss를 집계한다.
+- 학습 커밋 `471bd8f98a215f364a3660fff8bcd82fd8a4aed2`. `bash scripts/run_logged.sh b0-full .venv/bin/python -m training.vision --variant b0 --full`. 실행 `runs/b0-full-20261127T191253Z-cbf37dd3`, 콘솔 `runs/b0-full-latest.log`. 첫 938 step에서 VAL 5,000장 CE 4.283786, Top-1 5.60%, 누적 15,008장, 2,941,568 patch tokens. `step-000938.pt` 저장. 최종 성능은 18,750 step에서 기록한다.
+- 지속 실행 단위 `mini-motif-vision-20261128`는 B0, A1, F1, F2, R1, R2, DeiT-S/16 순으로 각각 10 epochs를 학습한다. 매번 마지막 VAL과 CP-1을 `analysis.vision_metrics`로 확인하고 `results/vision-full-20261128/<variant>.json`에 기록한 뒤 다음 후보를 시작한다. 재현 명령 `bash scripts/run_vision_series.sh`, 전체 순차 로그 `runs/vision-series-20261128/queue.log`.
+- CPU 단위 `mini-motif-language-data-20261128`에서 고정 FineWeb revision과 기존 문서 분할 코드를 사용한다. 문서 ID, NFC 본문, URL을 기준으로 중복을 제외하고 외부 벤치마크 문항을 필터링한다. 재현 명령 `bash scripts/run_language_data.sh`, 단계 로그 `runs/language-documents-latest.log`, 전체 `runs/vision-series-20261128/language-data.log`. SuperBPE 32K(동일 Train 원문 200 MiB), 200M packing, BPE32K·SuperBPE64K 및 고정 Motif 비교로 이어진다.
+
+- 04:15:11 KST 원문 분할 검증 완료. 한국어 Train 313,572, VAL 730, Test 774문서. 영어 Train 105,225, VAL 269, Test 251문서. Tokenizer 비교용 held-out은 언어마다 1,000문서다. 분할별 원문 SHA-256과 제외 집계는 `results/language-documents-200m.json`. 같은 시각 SuperBPE32K 실제 학습을 시작했다. 로그 `runs/tokenizer-super32-console-8SAza5Dh/console.log`.
+
 ## 2026-11-28 03:49 KST — 한국어 QA용 COCO 이미지 캐시 완료
 
 - 03:41:08 KST 정상 종료. `.venv-tools/vlm-python/bin/python -m data.etri_images --output data-cache/coco2017 --count 10700`. 로그 `runs/etri-coco-images-console-3oWs0mfN/console.log`. 다운로드 코드와 원천 revision은 각각 `data/etri_images.py`와 ETRI `4c0bdb2f3172a7fe4b458510ffd91accb2ed779b`에 고정되어 있다. 검증 시점 main `0b8e46bcb9cd812a35795d2d28792a058cab98c4`.
