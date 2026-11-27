@@ -1,0 +1,16 @@
+{
+  "language": "en",
+  "repository": "HuggingFaceFW/fineweb-edu",
+  "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+  "shard": "data/CC-MAIN-2017-26/train-00011-of-00017.parquet",
+  "shard_sha256": "564668f8d4161a4a5f13656ace0650878f59007a240fe55ac0f49e4603ab62f5",
+  "bytes": 2298386349,
+  "source_shards": 2410,
+  "rows": 818958,
+  "row_groups": 819,
+  "document_columns": [
+    "id",
+    "url",
+    "text"
+  ]
+}
