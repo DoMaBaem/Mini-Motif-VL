@@ -63,3 +63,44 @@ B0 환경과 ImageNet-100 manifest를 준비한 뒤 동일 학습기에서 비�
 ```
 
 지원 구조는 B0, A1, F1, F2, R1, R2, G0이다. mHC와 PolyNorm은 Motif의 [고정 소스](https://github.com/MotifTechnologies/motif3-training-example/tree/f2cad4115bde073bc61dead4dce8db9711db0ab6)를 참고한 PyTorch 연산을 사용한다. A1은 [Differential V2](https://huggingface.co/blog/microsoft/diff-attn-v2)의 동일 K/V head pairing을 두 번의 SDPA로 계산한다. CUDA 비용은 각 구조에서 실측한다.
+
+### 실시간 콘솔 로그
+
+`bash scripts/run_b0_pilot.sh`는 표준출력과 오류, 종료 코드를 실행별 파일에 보존한다. 다음 명령은 새 실행이 시작되어도 해당 로그를 계속 표시한다.
+
+```bash
+tail -n 40 -F runs/live.log
+tail -n 40 -F runs/b0-pilot-latest.log
+```
+
+다른 단계도 같은 방식으로 실행할 수 있다. 단계별 최신 파일은 `runs/<이름>-latest.log`이며, 실행 디렉터리의 `console.log`에는 해당 실행 기록만 남는다. 학습 중에는 step별 JSONL 지표도 콘솔에 출력된다.
+
+```bash
+bash scripts/run_logged.sh validation .venv/bin/python -m unittest discover -s tests -v
+```
+
+## 언어 및 멀티모달 단계
+
+아래 명령은 GPU 실행용 진입점이다. 실측된 단계와 입력 준비 상태는 EXPERIMENT_STATUS.md에서 확인한다. 경로 변수는 해당 실험의 실제 파일 경로를 가리켜야 한다.
+
+- 언어 원문 디렉터리에는 `{train,val,test,heldout}-{ko,en}.jsonl`을 둔다. 각 행에는 `source, revision, id, group, text`가 필요하다. source는 승인된 Hugging Face 저장소 ID이고 revision은 해당 커밋이다. 외부 벤치마크 누수 검사를 마친 manifest를 입력한다. 검증기가 중복 문서 및 분할 간 그룹 충돌을 확인한다.
+- SuperBPE 학습에는 upstream submodule의 tokenizers-superbpe 커밋 `757f2a55c0820ed47064e1fe473deea39b7b611b`의 Python 바인딩을 별도 환경에 설치한다. `BPE_PYTHON`은 그 인터프리터다. 최종 tokenizer.json을 표준 tokenizers 환경에서 읽는다. 단계 전환 시 기존 merge 순서를 확인한다.
+- Routing JSON에는 `sequence_aux_weights`(11개 MoE 층 순서)와 `bias_update`를 명시한다. 본학습에는 합의한 값이 필요하다.
+- 멀티모달 디렉터리에는 alignment/joint/sft/paired/val JSONL manifest와 상대 경로의 이미지를 둔다. 공통 필드는 id, revision, image, image_group, image_sha256, task, prompt, answer이다. image_sha256은 `data.imagenet100.image_hash`로 계산한다. paired에는 teacher_answer, teacher_revision, review가 추가된다. 검수 완료 건의 review 값은 accepted이다. 생성한 예측의 신뢰도와 자유형 사람 검수는 별도로 기록한다.
+- Alignment/Joint/SFT는 `--steps`로 단계별 승인된 optimizer step 수를 받는다. CP-5는 두 응답 집합의 유효 토큰 합계 중 작은 값으로 예산을 계산한다. `--resume`은 같은 설정으로 저장한 중간 체크포인트를 받는다.
+
+```bash
+for recipe in bpe32 super32 super64; do
+  bash scripts/run_logged.sh "$recipe" "$BPE_PYTHON" -m tokenizer.train --recipe "$recipe" --documents "$DOCS" --output "$TOKENIZERS/$recipe" || break
+done
+python -m tokenizer.compare --documents "$DOCS" --bpe32 "$TOKENIZERS/bpe32/tokenizer.json" --super32 "$TOKENIZER" --super64 "$TOKENIZERS/super64/tokenizer.json" --motif "$MOTIF_JSON" --output tokenizer-results.json
+python -m data.language --documents "$DOCS" --tokenizer "$TOKENIZER" --output "$PACKED"
+bash scripts/run_logged.sh cp1 python -m training.language --data "$PACKED" --routing "$ROUTING"
+bash scripts/run_logged.sh cp2 python -m training.multimodal --stage alignment --steps "$ALIGN_STEPS" --vision "$CP1_VISION" --language "$CP1_LANGUAGE" --data "$MM" --tokenizer "$TOKENIZER"
+bash scripts/run_logged.sh cp3 python -m training.multimodal --stage joint --steps "$JOINT_STEPS" --parent "$CP2" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"
+bash scripts/run_logged.sh cp4 python -m training.multimodal --stage sft --steps "$SFT_STEPS" --parent "$CP3" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"
+for stage in extra_sft kd; do
+  bash scripts/run_logged.sh "$stage" python -m training.multimodal --stage "$stage" --parent "$CP4" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER" || break
+done
+python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER" --image "$IMAGE" --prompt "$PROMPT"
+```

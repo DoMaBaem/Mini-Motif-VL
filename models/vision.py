@@ -131,15 +131,16 @@ class VisionAttention(nn.Module):
 
 
 class SwiGLU(nn.Module):
-    def __init__(self, config: VisionConfig, layer: int, seed: int):
+    def __init__(self, config: VisionConfig, layer: int, seed: int, role: str | None = None):
         super().__init__()
+        role = role or f"vision.{layer}"
         self.gate = nn.Linear(config.dim, config.ffn_hidden, bias=False)
         self.up = nn.Linear(config.dim, config.ffn_hidden, bias=False)
         self.down = nn.Linear(config.ffn_hidden, config.dim, bias=False)
         depth_std = 0.02 / math.sqrt(2 * (layer + 1))
-        init_linear(self.gate, 0.02, seed, f"vision.{layer}.gate")
-        init_linear(self.up, depth_std, seed, f"vision.{layer}.up")
-        init_linear(self.down, depth_std, seed, f"vision.{layer}.down")
+        init_linear(self.gate, 0.02, seed, f"{role}.gate")
+        init_linear(self.up, depth_std, seed, f"{role}.up")
+        init_linear(self.down, depth_std, seed, f"{role}.down")
 
     def forward(self, x: Tensor) -> Tensor:
         return self.down(F.silu(self.gate(x)) * self.up(x))
@@ -148,8 +149,8 @@ class SwiGLU(nn.Module):
 class PolyNormFFN(SwiGLU):
     """Motif gate with separately RMS-normalized cubic, square and linear terms."""
 
-    def __init__(self, config: VisionConfig, layer: int, seed: int):
-        super().__init__(config, layer, seed)
+    def __init__(self, config: VisionConfig, layer: int, seed: int, role: str | None = None):
+        super().__init__(config, layer, seed, role)
         self.raw_coeff = nn.Parameter(torch.full((3,), 1 / 3))
         self.bias = nn.Parameter(torch.zeros(1))
         self.eps = config.norm_eps

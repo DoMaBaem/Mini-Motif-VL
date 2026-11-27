@@ -2,9 +2,10 @@
 set -Eeuo pipefail
 cd "$(dirname "$0")/.."
 
-mkdir -p runs
-run_log="$(mktemp -d "$PWD/runs/b0-launch-XXXXXXXX")"
-exec > >(tee -a "$run_log/console.log") 2>&1
+if [[ ${MINI_MOTIF_LOG_STAGE:-} != b0-pilot || -z ${MINI_MOTIF_LOG_DIR:-} ]]; then
+    exec bash scripts/run_logged.sh b0-pilot bash scripts/run_b0_pilot.sh "$@"
+fi
+run_log="$MINI_MOTIF_LOG_DIR"
 trap 'echo "B0 runner failed at line $LINENO (exit $?). Logs: $run_log" >&2' ERR
 echo "Runner logs: $run_log"
 

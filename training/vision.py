@@ -41,9 +41,12 @@ def code_provenance() -> dict:
 
 
 def record(run: Path, event: str, **metrics) -> None:
+    line = json.dumps({"event": event, "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+                       **metrics}, allow_nan=False)
     with (run / "metrics.jsonl").open("a", encoding="utf-8") as out:
-        out.write(json.dumps({"event": event, "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-                              **metrics}, allow_nan=False) + "\n")
+        out.write(line + "\n")
+    if os.environ.get("MINI_MOTIF_LOG_DIR"):
+        print(line, flush=True)
 
 
 def write_json(path: Path, data: dict) -> None:
