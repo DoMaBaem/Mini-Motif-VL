@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-11-28 03:18 KST — Vision Pilot Loss Landscape
+
+- FineWeb 원문 검증 및 200M 문서 준비 경로는 [PR #16](https://github.com/DoMaBaem/Mini-Motif-VL/pull/16)에서 병합했다. 코드 `6fedabdbc448f6d331fedf148af0e3ca492ca817`. 연구계획서의 Language 데이터 행에 필터 전 원문 행 수와 해시 검증을 기록했다.
+- 기존 B0/R1/R2의 step 100 가중치를 읽어 연구계획 §3.4의 21×21 격자(±0.1)를 측정했다. 고정 VAL 목록의 같은 첫 16장, 총 1,323개 CE. 확률적 방향은 Seed 42와 모듈 이름·축으로 고정했다. Conv2d/Linear 출력 filter별로 원래 norm에 맞추고 bias·norm·기타 제어 파라미터는 고정했다. 원점과 원본 checkpoint의 CE가 각 모델에서 일치했다. 중심 CE는 B0 4.585392, R1 4.585602, R2 4.585776. 이 수치는 16장 진단이며, Pilot의 5,000장 VAL CE는 별도다.
+- `.venv/bin/python -m analysis.vision_landscape --checkpoint <pilot-run>/step-000100.pt --data data-cache/imagenet100 --sample-manifest results/representation-pilot-20261128/val-ids.txt --output results/landscape-pilot-20261128/<variant>`. 원본 checkpoint 경로·SHA, 16개 ID, 격자 CSV 해시는 변형별 `summary.json`. 전 지점 실측은 `surface.csv`. 단계별 로그 `runs/{b0,r1,r2}-pilot-landscape-latest.log`.
+- `python -m analysis.landscape_figure --root results/landscape-pilot-20261128`. 중심 대비 CE 차이를 공통 색 범위로 시각화한 `landscape.png`, 로그 `runs/landscape-pilot-figure-console-FJxpYh9y/console.log`. 연구계획 §3.4의 기존 표 세 행에 Pilot 근거와 그림 경로를 반영했다.
+
 ## 2026-11-28 03:16 KST — FineWeb 원문 준비
 
 - 200M 변경 코드 `7f77b41fce34bb18577bc3b7024bd05ca78b8523`, [PR #15](https://github.com/DoMaBaem/Mini-Motif-VL/pull/15) 병합 `2594cb0613b0fff9bfbf3c27fea1732d005c4eac`.
