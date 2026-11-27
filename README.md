@@ -4,12 +4,12 @@
 
 ## RTX 5070 Ubuntu에서 B0 Pilot 실행
 
-저장소의 `vision-b0-pilot` 브랜치를 받은 뒤 Ubuntu 22.04에서 실행한다. 기존 체크아웃은 해당 브랜치를 먼저 가져온다.
+실험 호스트는 Ubuntu 26.04.1 LTS이며 프로젝트는 Python 3.12를 사용한다. PR #2가 병합된 `main`에서 실행한다.
 
 ```bash
-git clone --branch vision-b0-pilot https://github.com/DoMaBaem/Mini-Motif-VL.git
+git clone --branch main https://github.com/DoMaBaem/Mini-Motif-VL.git
 cd Mini-Motif-VL
-bash scripts/run_b0_pilot.sh
+PYTHON_BIN=python3.12 bash scripts/run_b0_pilot.sh
 ```
 
 - 비공개 저장소이므로 Ubuntu에서 GitHub 인증이 필요할 수 있다.
