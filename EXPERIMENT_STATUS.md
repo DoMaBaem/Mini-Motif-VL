@@ -1,5 +1,11 @@
 # Experiment status
 
+## 2026-11-28 05:15 KST — SuperBPE64K 상속 오류 복구
+
+- 이전 시도는 `runs/tokenizer-super64-console-3Jg7ckyk/console.log`에서 04:43:40 KST 종료 코드 1. 49,152개 전환 어휘의 48,888개 merge 중 두 번째 pre-tokenizer에서 공백+줄바꿈(`Ġ`+`Ċ`) 쌍이 관측되지 않아 고정 fork가 해당 규칙을 건너뛰고 48,887개만 상속했다. 최종 prefix 검사에서 이를 검출했다.
+- `tokenizer/preserve-inherited-merges.patch`는 빈도가 0인 기존 쌍에 빈 위치 집합을 사용해 어휘 ID와 merge 순위를 유지한다. 원천 commit `757f2a55c0820ed47064e1fe473deea39b7b611b`. 빌드 로그 `runs/superbpe-inheritance-build-console-TZrF1dPJ/console.log`. `TEST_SUPERBPE_FORK=1 PYTHONPATH=tests .venv-tools/superbpe-python/bin/python -m unittest -v test_superbpe_inheritance`에서 관측되지 않는 기존 쌍과 새 쌍의 순위·ID·어휘 크기 검증 통과. 로그 `runs/superbpe-inheritance-test-console-RTjDQtKo/console.log`.
+- 05:15:44 KST 같은 corpus·전환점·최종 어휘로 실패한 64K 비교군을 재시작했다. 재시도 콘솔 `runs/tokenizer-super64-console-n9f1txMP/console.log`. 본학습용 SuperBPE32K·200M packing·BPE32K의 기존 완료 자료를 재사용했다. A1 및 F1 최종 검증은 연구계획서 결과표와 GitHub PR #26·#27에 반영했다.
+
 ## 2026-11-28 05:02 KST — F1 10-epoch 본학습 완료
 
 - Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.926014, Top-1 29.66%, 최저 정기 VAL CE 2.926014. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.
