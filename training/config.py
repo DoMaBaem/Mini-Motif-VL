@@ -1,5 +1,5 @@
 """Typed configuration for the approved Vision B0 run."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
@@ -32,6 +32,17 @@ class VisionConfig:
         return self.grid ** 2
 
 
+VISION_VARIANTS = {
+    "b0": VisionConfig(),
+    "a1": replace(VisionConfig(), attention="differential_v2"),
+    "f1": replace(VisionConfig(), ffn="gelu", ffn_hidden=1536),
+    "f2": replace(VisionConfig(), ffn="gated_polynorm"),
+    "r1": replace(VisionConfig(), residual="mhc"),
+    "r2": replace(VisionConfig(), residual="modified_mhc"),
+    "g0": replace(VisionConfig(), attention_pattern=("global",) * 8),
+}
+
+
 @dataclass(frozen=True)
 class TrainingConfig:
     epochs: int = 10
@@ -56,7 +67,7 @@ class ExperimentConfig:
     seed: int
 
 
-def load_config(path: Path) -> ExperimentConfig:
+def load_config(path: Path, variant: str = "b0") -> ExperimentConfig:
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict) or set(raw) != {"seed", "model", "training"}:
         raise ValueError("expected seed, model and training sections")
@@ -71,4 +82,4 @@ def load_config(path: Path) -> ExperimentConfig:
         or type(training.gradient_checkpointing) is not bool
     ):
         raise ValueError("this entry point is for the fixed B0 architecture and training settings")
-    return ExperimentConfig(model, training, raw["seed"])
+    return ExperimentConfig(VISION_VARIANTS[variant], training, raw["seed"])

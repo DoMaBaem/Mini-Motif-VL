@@ -7,7 +7,7 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 
-from training.config import VisionConfig
+from training.config import VISION_VARIANTS, VisionConfig
 
 
 def seeded_generator(seed: int, role: str) -> torch.Generator:
@@ -89,6 +89,12 @@ class VisionAttention(nn.Module):
         self.grid = config.grid
         self.window = config.window_size if config.attention_pattern[layer] == "window" else None
         self.q = nn.Linear(config.dim, config.dim, bias=False)
+        self.noise_q = None
+        if config.attention == "differential_v2":
+            self.noise_q = nn.Linear(config.dim, config.dim, bias=False)
+            self.lambda_proj = nn.Linear(config.dim, config.heads, bias=False)
+            init_linear(self.noise_q, 0.02, seed, f"vision.{layer}.noise_q")
+            nn.init.zeros_(self.lambda_proj.weight)
         self.k = nn.Linear(config.dim, config.dim, bias=False)
         self.v = nn.Linear(config.dim, config.dim, bias=False)
         self.out = nn.Linear(config.dim, config.dim, bias=False)
@@ -110,6 +116,15 @@ class VisionAttention(nn.Module):
         if self.window is not None:
             q, k, v = (tile_windows(t, self.grid, self.window) for t in (q, k, v))
         attended = F.scaled_dot_product_attention(q, k, v, dropout_p=0.0, is_causal=False)
+        if self.noise_q is not None:
+            noise_q = Rotary2D.rotate(self.q_norm(self.to_heads(self.noise_q(x))), cos, sin)
+            with torch.autocast(device_type=x.device.type, enabled=False):
+                weight = self.lambda_proj(x.float()).sigmoid().transpose(1, 2).unsqueeze(-1)
+            if self.window is not None:
+                noise_q = tile_windows(noise_q, self.grid, self.window)
+                weight = tile_windows(weight, self.grid, self.window)
+            noise = F.scaled_dot_product_attention(noise_q, k, v, dropout_p=0.0, is_causal=False)
+            attended = (attended.float() - weight * noise.float()).to(attended.dtype)
         if self.window is not None:
             attended = untile_windows(attended, self.grid, self.window)
         return self.out(attended.transpose(1, 2).flatten(-2))
@@ -130,15 +145,89 @@ class SwiGLU(nn.Module):
         return self.down(F.silu(self.gate(x)) * self.up(x))
 
 
+class PolyNormFFN(SwiGLU):
+    """Motif gate with separately RMS-normalized cubic, square and linear terms."""
+
+    def __init__(self, config: VisionConfig, layer: int, seed: int):
+        super().__init__(config, layer, seed)
+        self.raw_coeff = nn.Parameter(torch.full((3,), 1 / 3))
+        self.bias = nn.Parameter(torch.zeros(1))
+        self.eps = config.norm_eps
+
+    def forward(self, x: Tensor) -> Tensor:
+        g = self.gate(x)
+        value = g.float()
+        coeff = self.raw_coeff.sigmoid()
+        gate = self.bias
+        for weight, power in zip(coeff, (value.pow(3), value.square(), value)):
+            rms_inv = (power.square().mean(-1, keepdim=True) + self.eps).rsqrt()
+            gate = gate + weight * power * rms_inv
+        return self.down((gate * 0.5).to(g.dtype) * self.up(x))
+
+
+class StreamMapping(nn.Module):
+    """Four-stream random mapping from the pinned Motif mHC reference."""
+
+    def __init__(self, config: VisionConfig, seed: int, role: str):
+        super().__init__()
+        self.norm = RMSNorm(config.dim * 4, config.norm_eps)
+        self.project = nn.Linear(config.dim * 4, 24, bias=False)
+        self.alpha = nn.Parameter(torch.empty(3))
+        self.pre_bias = nn.Parameter(torch.zeros(4))
+        self.post_bias = nn.Parameter(torch.zeros(4))
+        self.res_bias = nn.Parameter(torch.empty(4, 4))
+        gen = seeded_generator(seed, role)
+        nn.init.xavier_uniform_(self.project.weight, generator=gen)
+        nn.init.normal_(self.alpha, std=0.1, generator=gen)
+        nn.init.normal_(self.res_bias, std=0.1, generator=gen)
+
+    def forward(self, x: Tensor, multiplier: float):
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            values = self.project(self.norm(x.float().flatten(-2)))
+            a, b, r = values.split((4, 4, 16), dim=-1)
+            pre = (a * self.alpha[0] + self.pre_bias).clamp(-10, 10).sigmoid()
+            post = (b * self.alpha[1] + self.post_bias).clamp(-10, 10).sigmoid() * multiplier
+            residual = (r.unflatten(-1, (4, 4)) * self.alpha[2] + self.res_bias).clamp(-20, 20).exp()
+            for _ in range(20):
+                residual = residual / residual.sum(-1, keepdim=True).clamp_min(1e-8)
+                residual = residual / residual.sum(-2, keepdim=True).clamp_min(1e-8)
+            mixed = residual @ x.float()
+            reduced = (x * pre.unsqueeze(-1)).sum(-2)
+        return reduced.to(x.dtype), post.unsqueeze(-1), mixed
+
+
+class GeluFFN(nn.Module):
+    def __init__(self, config: VisionConfig, layer: int, seed: int):
+        super().__init__()
+        self.up = nn.Linear(config.dim, config.ffn_hidden, bias=False)
+        self.down = nn.Linear(config.ffn_hidden, config.dim, bias=False)
+        init_linear(self.up, 0.02 / math.sqrt(2 * (layer + 1)), seed, f"vision.{layer}.gelu_up")
+        init_linear(self.down, 0.02 / math.sqrt(2 * (layer + 1)), seed, f"vision.{layer}.down")
+
+    def forward(self, x: Tensor) -> Tensor:
+        return self.down(F.gelu(self.up(x)))
+
+
 class VisionBlock(nn.Module):
     def __init__(self, config: VisionConfig, layer: int, seed: int):
         super().__init__()
         self.attn_norm = RMSNorm(config.dim, config.norm_eps)
         self.ffn_norm = RMSNorm(config.dim, config.norm_eps)
         self.attention = VisionAttention(config, layer, seed)
-        self.ffn = SwiGLU(config, layer, seed)
+        ffn_type = {"gelu": GeluFFN, "swiglu": SwiGLU, "gated_polynorm": PolyNormFFN}[config.ffn]
+        self.ffn = ffn_type(config, layer, seed)
 
-    def forward(self, x: Tensor, cos: Tensor, sin: Tensor) -> Tensor:
+        self.uses_streams = config.residual != "addition"
+        if self.uses_streams:
+            self.attn_map = StreamMapping(config, seed, f"vision.{layer}.mhc_attn")
+            self.ffn_map = StreamMapping(config, seed, f"vision.{layer}.mhc_ffn")
+
+    def forward(self, x: Tensor, cos: Tensor, sin: Tensor, multiplier: float = 2.0) -> Tensor:
+        if self.uses_streams:
+            reduced, post, mixed = self.attn_map(x, multiplier)
+            x = (mixed + post * self.attention(self.attn_norm(reduced), cos, sin).unsqueeze(-2)).to(x.dtype)
+            reduced, post, mixed = self.ffn_map(x, multiplier)
+            return (mixed + post * self.ffn(self.ffn_norm(reduced)).unsqueeze(-2)).to(x.dtype)
         x = x + self.attention(self.attn_norm(x), cos, sin)
         return x + self.ffn(self.ffn_norm(x))
 
@@ -148,9 +237,10 @@ class VisionEncoder(nn.Module):
 
     def __init__(self, config: VisionConfig, seed: int, gradient_checkpointing: bool):
         super().__init__()
-        if config != VisionConfig():
-            raise ValueError("only Vision B0 is implemented")
+        if config not in VISION_VARIANTS.values():
+            raise ValueError("unsupported Vision configuration")
         self.config = config
+        self.post_multiplier = 2.0
         self.gradient_checkpointing = gradient_checkpointing
         self.patch = nn.Conv2d(
             config.in_channels, config.dim, kernel_size=config.patch_size, stride=config.patch_size
@@ -168,12 +258,14 @@ class VisionEncoder(nn.Module):
             raise ValueError("expected RGB input [batch, 3, 224, 224]")
         tokens = self.patch(images).flatten(2).transpose(1, 2)
         cos, sin = self.rope(tokens.device)
+        if config.residual != "addition":
+            tokens = tokens.unsqueeze(-2).expand(-1, -1, 4, -1)
         for block in self.blocks:
             if self.training and self.gradient_checkpointing and torch.is_grad_enabled():
-                tokens = checkpoint(block, tokens, cos, sin, use_reentrant=False)
+                tokens = checkpoint(block, tokens, cos, sin, self.post_multiplier, use_reentrant=False)
             else:
-                tokens = block(tokens, cos, sin)
-        return tokens
+                tokens = block(tokens, cos, sin, self.post_multiplier)
+        return tokens.mean(-2) if config.residual != "addition" else tokens
 
 
 class VisionClassifier(nn.Module):

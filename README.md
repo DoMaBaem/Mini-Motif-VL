@@ -44,3 +44,22 @@ bash scripts/run_b0_pilot.sh
 - [EXPERIMENT_STATUS.md](EXPERIMENT_STATUS.md) 검증 증거와 단계별 진행 상황
 - [연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit)
 - [Motif 3 기술보고서](https://arxiv.org/abs/2608.09119), [Motif 공식 구현 기준 커밋](https://github.com/MotifTechnologies/motif3-training-example/tree/f2cad4115bde073bc61dead4dce8db9711db0ab6), [Microsoft Differential Transformer V2](https://huggingface.co/blog/microsoft/diff-attn-v2)
+
+## 현재 Ubuntu에서 Python 선택
+
+기본 Python 3.14에는 고정된 PyTorch 2.7.1+cu128 휠이 없다. GPU가 보이는 셸에서 Python 3.12가 설치되어 있다면 새 프로젝트 환경을 다음과 같이 만들고 실행할 수 있다. 기존 `.venv`가 있으면 launcher는 그 환경을 재사용한다.
+
+```bash
+nvidia-smi -L
+PYTHON_BIN=python3.12 bash scripts/run_b0_pilot.sh
+```
+
+## Vision 비교군
+
+B0 환경과 ImageNet-100 manifest를 준비한 뒤 동일 학습기에서 비교군을 선택한다. `--variant`가 공통 B0 YAML에 적용하는 고정 구조는 `training/config.py`에 있다. 실행 시 적용된 전체 설정은 `run.json`에 기록한다.
+
+```bash
+.venv/bin/python -m training.vision --variant a1 --pilot-steps 100
+```
+
+지원 구조는 B0, A1, F1, F2, R1, R2, G0이다. mHC와 PolyNorm은 Motif의 [고정 소스](https://github.com/MotifTechnologies/motif3-training-example/tree/f2cad4115bde073bc61dead4dce8db9711db0ab6)를 참고한 PyTorch 연산을 사용한다. A1은 [Differential V2](https://huggingface.co/blog/microsoft/diff-attn-v2)의 동일 K/V head pairing을 두 번의 SDPA로 계산한다. CUDA 비용은 각 구조에서 실측한다.

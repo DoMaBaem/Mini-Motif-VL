@@ -20,7 +20,7 @@ from torch.utils.data import DataLoader
 
 from data.imagenet100 import VisionSplit, verify_splits
 from models.vision import VisionClassifier, seeded_generator
-from training.config import TrainingConfig, load_config
+from training.config import VISION_VARIANTS, TrainingConfig, load_config
 from training.environment import inspect_environment
 
 
@@ -60,8 +60,9 @@ def checkpoint(path: Path, data: dict) -> None:
 
 def optimizer_for(model: VisionClassifier, config: TrainingConfig) -> torch.optim.AdamW:
     decay, no_decay = [], []
-    for parameter in model.parameters():
-        (decay if parameter.ndim >= 2 else no_decay).append(parameter)
+    for name, parameter in model.named_parameters():
+        use_decay = parameter.ndim >= 2 and not name.endswith("bias")
+        (decay if use_decay else no_decay).append(parameter)
     return torch.optim.AdamW(
         [{"params": decay, "weight_decay": config.weight_decay},
          {"params": no_decay, "weight_decay": 0.0}],
@@ -110,7 +111,7 @@ def validate(model: VisionClassifier, loader: DataLoader, device: torch.device) 
 
 
 def train(args: argparse.Namespace, run: Path) -> None:
-    config = load_config(args.config)
+    config = load_config(args.config, args.variant)
     hparams = config.training
     warmup_timing_steps = 10
     environment = inspect_environment(config, args.device)
@@ -170,10 +171,11 @@ def train(args: argparse.Namespace, run: Path) -> None:
     def save(step: int) -> None:
         filename = "cp-0.pt" if step == 0 else f"step-{step:06d}.pt"
         if step == full_steps:
-            filename = "cp-1-vision-b0.pt"
+            filename = f"cp-1-vision-{args.variant}.pt"
         checkpoint(run / filename, {
             "provenance": provenance, "full_steps": full_steps, "step": step, "images_seen": images_seen,
             "training_wall_seconds": carried_seconds + time.perf_counter() - started,
+            "post_multiplier": model.encoder.post_multiplier,
             "model": model.state_dict(), "optimizer": optimizer.state_dict(),
             "python_rng": random.getstate(), "torch_cpu_rng": torch.get_rng_state(),
             "torch_cuda_rng": torch.cuda.get_rng_state(device),
@@ -199,6 +201,8 @@ def train(args: argparse.Namespace, run: Path) -> None:
                 images = images.to(device, non_blocking=True)
                 labels = labels.to(device, non_blocking=True)
                 step += 1
+                if config.model.residual == "modified_mhc":
+                    model.encoder.post_multiplier = 2.0 - (step - 1) / (full_steps - 1)
                 lr = learning_rate(step, full_steps, hparams)
                 for group in optimizer.param_groups:
                     group["lr"] = lr
@@ -253,7 +257,7 @@ def train(args: argparse.Namespace, run: Path) -> None:
         "training_images_per_second_excluding_first_10_steps_of_session": throughput,
         "measured_training_images": totals["images"], "measured_training_step_seconds": totals["seconds"],
         "session_validation_seconds": validation_seconds,
-        "estimated_full_b0_wall_hours_excluding_checkpoints_and_startup": estimated_hours,
+        f"estimated_full_{args.variant}_wall_hours_excluding_checkpoints_and_startup": estimated_hours,
         "peak_allocated_bytes": torch.cuda.max_memory_allocated(device),
         "peak_reserved_bytes": torch.cuda.max_memory_reserved(device), "backend": backend.name,
     })
@@ -262,6 +266,7 @@ def train(args: argparse.Namespace, run: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variant", choices=tuple(VISION_VARIANTS), default="b0")
     parser.add_argument("--config", type=Path, default=Path("configs/vision/b0.yaml"))
     parser.add_argument("--data", type=Path, default=Path("data-cache/imagenet100"))
     parser.add_argument("--runs", type=Path, default=Path("runs"))
@@ -278,7 +283,7 @@ def main() -> None:
         parser.error("--pilot-steps must be in [100, 200]")
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     mode = "pilot" if args.pilot_steps is not None else "full"
-    run = args.runs / f"b0-{mode}-{now}-{uuid4().hex[:8]}"
+    run = args.runs / f"{args.variant}-{mode}-{now}-{uuid4().hex[:8]}"
     run.mkdir(parents=True)
     print(f"Run directory: {run}", flush=True)
     try:

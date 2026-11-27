@@ -11,7 +11,7 @@ echo "Runner logs: $run_log"
 pilot_steps="${PILOT_STEPS:-100}"
 dataset="${IMAGENET100_DIR:-data-cache/imagenet100}"
 if [[ ! -x .venv/bin/python ]]; then
-    python3 -m venv .venv
+    "${PYTHON_BIN:-python3}" -m venv .venv
 fi
 python_exec=.venv/bin/python
 
