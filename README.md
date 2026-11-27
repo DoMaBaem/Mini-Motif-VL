@@ -120,6 +120,8 @@ python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER"
 
 C1–C4는 개별 축 VAL 선정 후 실행한다. `--variant c1` 등의 옵션과 함께 `--selection`으로 선정 기록 JSON을 지정한다. 파일에는 `attention`(b0/a1), `ffn`(b0/f1/f2), `residual`(b0/r1/r2)을 기록하고 G*에서는 `global_source`에 선정된 Hybrid ID를 넣는다. 이미 학습한 구성과 같으면 학습기가 재사용할 ID를 출력한다. 비증류 DeiT 대조군은 `python -m pip install timm==1.0.15` 후 동일 데이터와 학습 옵션으로 `--variant deit-s16 --full`을 사용한다.
 
+단계별 연속 실행에는 `bash scripts/run_common_decoder.sh`와 `bash scripts/run_alignment_to_teacher.sh`를 사용한다. 기본 VLM 실행 위치는 `runs/vlm-series-20261128`이며 `VLM_RUNS`로 체크포인트 저장 경로를 지정할 수 있다. 후자는 모든 Alignment 후보의 동일한 표본 순서·학습량·scheduler를 확인한 뒤 마지막 Caption VAL CE로 선정하고 CP-3·4와 Teacher 응답 생성으로 이어간다. 사람 검수를 완료해 `paired.jsonl`을 확정한 뒤 `.venv-tools/vlm-python/bin/python scripts/run_vlm_series.py --phase cp5`를 실행한다. 각 분기는 같은 CP-4에서 출발하며, 최종 VAL을 기준으로 데모 체크포인트를 기록한다.
+
 ### Teacher 응답 생성과 검수
 
 Teacher 환경에는 PyTorch 2.7.1+cu128과 transformers 4.57.1이 필요하다. 원천·평가 간 누수 검사를 통과한 후보 manifest에는 paired 행의 공통 필드와 `review_mode`(`ocr`, `count`, `choice`, `freeform`)를 둔다. 동일 task의 보충 후보도 포함한다. `$MM`에 기존 sft/val/test manifest가 있어야 한다.

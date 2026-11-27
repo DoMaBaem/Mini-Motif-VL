@@ -1,0 +1,21 @@
+{
+  "transition": 24576,
+  "vocab_size": 32768,
+  "bytes_ko": 146800640,
+  "bytes_en": 62914560,
+  "special": [
+    "<BOS>",
+    "<EOS>",
+    "<PAD>",
+    "<UNK>",
+    "<IMAGE>",
+    "<USER>",
+    "<ASSISTANT>",
+    "<SYSTEM>"
+  ],
+  "sha256": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "train_manifest_sha256": {
+    "ko": "ec415152f7591e2e785cfec1a25e787fac7d6ce4ad2a367d03bcc1d9d13780ac",
+    "en": "2a078ff073c395f13e640a47a00e53bc188e2c344d9a217d77d101dbba0ab51e"
+  }
+}
