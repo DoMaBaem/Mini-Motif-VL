@@ -130,9 +130,11 @@ def prepare(output: Path, requested_revision: str) -> None:
 
 class VisionSplit:
     """Training only loads train/VAL manifests. Test remains available for final evaluation."""
+    allowed_splits = ("train", "val")
+
     def __init__(self, root: Path, split: str, image_size: int, seed: int = SEED):
-        if split not in ("train", "val"):
-            raise ValueError("the training loader accepts only train and val")
+        if split not in self.allowed_splits:
+            raise ValueError(f"allowed image splits: {self.allowed_splits}")
         from torchvision import transforms
 
         self.root = root

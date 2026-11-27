@@ -1,0 +1,12 @@
+{
+  "repository": "Motif-Technologies/Motif-3",
+  "revision": "2ed2ed5cfabffa10fdabb2fc0d0288f8e6de893a",
+  "tokenizer_sha256": "956d8a693e0ede5283c803aba3fe1d4b46b202d9faac007f947c6f5b61ce7864",
+  "config_vocab": 220160,
+  "actual_vocab": 220160,
+  "vocab_without_added": 220160,
+  "roundtrip_checks": [
+    true,
+    true
+  ]
+}
