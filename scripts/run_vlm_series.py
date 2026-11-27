@@ -59,7 +59,9 @@ def stage_run(args, stage, variant, *inputs):
         raise FileNotFoundError(ckpt)
     result = dict(run=str(run),stage=stage,variant=variant,parent=parent,seed=setup["seed"],
                   tokenizer=setup["tokenizer"],train_manifest=setup["train"],val_manifest=setup["val"],
-                  scheduler=setup["scheduler"],checkpoint=str(ckpt),checkpoint_sha256=file_hash(ckpt),
+                  scheduler=setup["scheduler"],lr_schedule_sha256=setup["lr_schedule_sha256"],
+                  exposures_sha256=setup["ordered_exposures_sha256"],initial_connector_sha256=setup["initial_connector_sha256"],
+                  checkpoint=str(ckpt),checkpoint_sha256=file_hash(ckpt),
                   code=setup["code"]["commit"],exposures=summary["exposures"],steps=summary["steps"],
                   target_tokens=summary["target_tokens"],final_val_ce=end["ce"],by_task=end["by_task"])
     keep(args.results/(label+".json"),result)
@@ -84,7 +86,8 @@ def run(args):
             if (rec["exposures"],rec["steps"]) != (20000,1250):
                 raise ValueError("incorrect alignment budget")
             if any(rec[k] != aligned[0][k] for k in ("seed","tokenizer","train_manifest","val_manifest",
-                                                        "target_tokens","scheduler")):
+                                                        "target_tokens","scheduler","lr_schedule_sha256",
+                                                        "exposures_sha256","initial_connector_sha256")):
                 raise ValueError("unmatched alignment candidates")
         winner=min(aligned,key=lambda r:r["final_val_ce"])
         if sum(r["final_val_ce"]==winner["final_val_ce"] for r in aligned) != 1:

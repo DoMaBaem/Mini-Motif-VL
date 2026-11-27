@@ -22,7 +22,8 @@ class SeriesTest(unittest.TestCase):
             parent={"language":file_hash(language),"vision":file_hash(vision)}
             info=dict(stage="alignment",variant="b0",parent=parent,steps=1250,seed=42,
                       code={"commit":"fixture"},scheduler={"warmup_fraction":0.05},tokenizer=file_hash(tokenizer),
-                      train="train hash",val="val hash")
+                      train="train hash",val="val hash",lr_schedule_sha256="lr hash",
+                      ordered_exposures_sha256="order hash", initial_connector_sha256="connector hash")
             (run/"run.json").write_text(json.dumps(info))
             (run/"cp-2.pt").write_bytes(b"fixture")
             (run/"summary.json").write_text(json.dumps(dict(checkpoint="cp-2.pt",steps=1250,

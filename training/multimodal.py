@@ -1,5 +1,6 @@
 """Train CP-2 through CP-5 from verified precursor checkpoints."""
 import argparse
+import hashlib
 import json
 import math
 import time
@@ -119,7 +120,23 @@ def train(args):
     optimizer = optimizer_for(model, cfg)
     run = args.runs / f"{CP[stage]}-{uuid4().hex[:12]}"
     run.mkdir(parents=True)
+    schedule_hash = hashlib.sha256()
+    for index, count in schedule:
+        record_id = json.dumps([source.rows[index]["id"], count], ensure_ascii=False)
+        schedule_hash.update((record_id+"\n").encode())
+    lr_hash = hashlib.sha256()
+    for update in range(1,steps+1):
+        lr_hash.update((learning_rate(update,steps,cfg).hex()+"\n").encode())
+    connector_hash = None
+    if stage == "alignment":
+        initial = hashlib.sha256()
+        for name, tensor in sorted(model.connector.state_dict().items()):
+            initial.update(name.encode() + b"\x00")
+            initial.update(tensor.detach().cpu().contiguous().numpy().tobytes())
+        connector_hash = initial.hexdigest()
     info = dict(stage=stage, variant=variant, tokenizer=digest, parent=parent, environment=env,
+                ordered_exposures_sha256=schedule_hash.hexdigest(), lr_schedule_sha256=lr_hash.hexdigest(),
+                initial_connector_sha256=connector_hash,
                 train=source.digest, val=val.digest, code=code_provenance(), steps=steps, seed=42,
                 routing=json.loads(args.routing.read_text()), stage_budget=budget,
                 scheduler=asdict(cfg), optimize_aux=optimize_aux)
