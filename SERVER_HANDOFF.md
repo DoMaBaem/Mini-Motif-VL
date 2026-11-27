@@ -6,7 +6,7 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 
 - [연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md)를 먼저 읽는다. 현재 구현·실측 상태는 작업 브랜치의 `EXPERIMENT_STATUS.md`와 실제 실행 로그에서 확인한다.
 - 11월 28일 KST 인수인계 기준으로 B0와 Ubuntu Pilot 스크립트는 `vision-b0-pilot`의 [Draft PR #2](https://github.com/DoMaBaem/Mini-Motif-VL/pull/2)에 있다. 초기 구현 커밋은 `7a09412`다. CPU 테스트 9개 통과, CUDA 테스트 1개 건너뜀까지 확인했다. RTX 5070 실행, 실제 데이터 준비, Pilot 성능은 당시 미확인이다.
-- 내부 실험 목표는 2026년 12월 1일이고 최종 과제 제출은 12월 9일 23:55 KST다. Pilot과 첫 실험의 시간·VRAM·처리량을 근거로 남은 일정과 병목을 다시 계산한다.
+- 내부 실험 목표는 2026년 12월 1일, 예비 일정은 12월 2일이고 최종 과제 제출은 12월 9일 23:55 KST다. Pilot과 첫 실험의 시간·VRAM·처리량을 근거로 남은 일정과 병목을 다시 계산한다.
 
 ## 체크아웃과 첫 GPU Pilot
 
@@ -23,7 +23,7 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 | 실행 환경 | `runs/b0-launch-*/environment.json`의 GPU·VRAM, CUDA·PyTorch, BF16 점검, 선택된 SDPA 백엔드 및 폴백 여부 |
 | 데이터 | `data-cache/imagenet100/dataset.json`의 소스 revision, 30,000/5,000/5,000 분할 개수와 manifest 해시 |
 | Pilot | `runs/b0-pilot-*/summary.json`, `metrics.jsonl`, 체크포인트의 정확한 경로와 코드 커밋. 완료 step, img/s, GPU 메모리 피크, Train/VAL 시간과 VAL CE 및 Top-1 |
-| 다음 결정 | 실측값을 근거로 B0 본학습 소요를 추정하고, 다른 Variant와 나머지 파이프라인의 미측정 비용을 밝혀 12월 1일 목표 가능성을 판단 |
+| 다음 결정 | 실측값을 근거로 B0 본학습 소요를 추정하고, 다른 Variant와 나머지 파이프라인의 미측정 비용을 밝혀 12월 1일 목표와 12월 2일 예비 일정을 판단 |
 
 ## 전체 실행 범위
 
@@ -31,7 +31,7 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 | --- | --- |
 | 공통 환경과 데이터 | 고정 YAML, 공통 학습·평가 코드와 재개 기능을 완성한다. Vision·언어·멀티모달·벤치마크 데이터를 준비하고 소스 revision, 분할 ID·해시와 중복 제거·누수 검사 결과를 기록한다. |
 | Vision Pilot과 통제 실험 | B0·A1·R1·R2 Pilot을 실행한다. 모듈별 shape, forward/backward, 수치 안정성과 커널 폴백을 검증한다. 계획서 기준으로 목표 Loss `L1*`, `L2*`를 고정한 뒤 B0/A1/F1/F2/R1/R2, VAL에서 정해지는 조합 C1–C4와 Global G0/G*, 비증류 DeiT-S/16을 승인된 예산으로 학습·비교한다. |
-| Tokenizer와 Language CP-1 | SuperBPE 32K를 학습하고 정해진 비교군에 대해 동일 held-out 문서에서 압축·복원 지표를 계산한다. 공통 GDLA/MoE Decoder를 Random Init부터 학습하고 10/20/50/75/100M target token 체크포인트를 저장한다. |
+| Tokenizer와 Language CP-1 | SuperBPE 32K를 학습하고 정해진 비교군에 대해 동일 held-out 문서에서 압축·복원 지표를 계산한다. 공통 GDLA/MoE Decoder를 Random Init부터 학습하고 140M 한국어와 60M 영어 target tokens를 학습한다. 전체 200M 기준 5% 선형 warmup과 cosine decay, 10M 간격 VAL, 10/20/50/75/100/150/200M 체크포인트를 사용한다. 마지막 200M이 CP-1이다. 환산 35.23시간, 예산 40시간. |
 | Multimodal Alignment CP-2 | Vision 상위 2개와 B0에 동일 CP-1 Language 및 Connector 초기화를 적용한다. Vision·Decoder 동결, Connector 학습과 입력 gradient 경로를 검증하고, 지정한 VAL 기준으로 최종 구조를 고른다. |
 | Joint CP-3와 Instruction SFT CP-4 | 최종 구조로 계획서 데이터·예산의 Joint Training과 Instruction SFT를 실제 실행한다. 응답 Loss 마스크와 학습량을 검증하고 두 체크포인트를 저장한다. |
 | 추가 SFT와 Knowledge Distillation CP-5 | 동일 CP-4 및 신규 질문 2K로 원천 정답 학습(CP-5-SFT)과 Qwen3-VL-2B-Instruct 응답 학습(CP-5-KD)을 비교한다. Teacher 응답을 생성·검수하고 자유형의 사람 검수 등 필요한 확인을 진행한다. 동일 유효 target-token 예산과 검수 기록을 보존한다. |
@@ -40,7 +40,7 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 
 ## 실행과 기록 기준
 
-- 승인된 아키텍처·데이터 분할·Seed 42·100M target tokens·체크포인트 체계를 유지한다. Student는 From Scratch로 학습한다. MOPD와 선택적 자체 도메인 확장은 현재 실험 범위에서 제외한다.
+- 승인된 아키텍처·데이터 분할·Seed 42·200M target tokens·체크포인트 체계를 유지한다. Student는 From Scratch로 학습한다. MOPD와 선택적 자체 도메인 확장은 현재 실험 범위에서 제외한다.
 - B0 100 step은 warmup 구간이다. 전체 Vision Pilot에서 계획서의 조건을 충족한 근거로 `L1*`, `L2*`를 고정한다. Test는 최종 선택 후 정해진 평가에만 사용한다.
 - 실험은 완료까지 로그와 상태를 확인하고, 실패하면 원인을 파악해 안전하게 재개한다. 동일 설정으로 정상 완료한 실행과 검증된 캐시·체크포인트를 재사용한다. 단계마다 `EXPERIMENT_STATUS.md`에 코드 커밋, 설정과 데이터 해시, 실제 처리량·시간·VRAM, 체크포인트·로그 경로, 이슈 및 다음 단계를 남긴다.
 - 확정되지 않은 Alignment/Joint/SFT step·epoch 예산과 MoE auxiliary coefficient는 Pilot 또는 공식 구현 근거와 함께 해당 본실험 전에 사용자와 확정한다. 일정이나 호환성 때문에 승인 조건을 바꿔야 할 때도 변경 전에 확인한다. 답변 대기 중에는 의존하지 않는 작업을 계속한다.

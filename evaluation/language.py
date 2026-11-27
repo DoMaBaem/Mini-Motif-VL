@@ -9,7 +9,7 @@ from pathlib import Path
 
 import torch
 
-from data.language import file_hash
+from data.language import file_hash, require_final_cp1
 from models.decoder import Decoder
 
 HARNESS_REVISION = "d6de81643928d653435c431bae19945d41d32520"
@@ -110,9 +110,9 @@ def score(args):
             or file_hash(args.inputs / "metadata.json") != selection["input_metadata_sha256"]):
         raise ValueError("evaluation inputs have changed")
     checkpoint = torch.load(args.checkpoint, mmap=True, weights_only=False, map_location="cpu")
-    if (checkpoint["targets"] != 100_000_000 or checkpoint["step"] != checkpoint["provenance"]["steps"]
-            or checkpoint["provenance"]["data"]["tokenizer_sha256"] != file_hash(args.tokenizer)):
-        raise ValueError("requires the completed 100M CP-1 and its matching tokenizer")
+    require_final_cp1(checkpoint)
+    if checkpoint["provenance"]["data"]["tokenizer_sha256"] != file_hash(args.tokenizer):
+        raise ValueError("CP-1 tokenizer mismatch")
     device = torch.device(args.device)
     decoder = Decoder()
     decoder.load_state_dict(checkpoint["model"])

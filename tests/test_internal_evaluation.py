@@ -19,5 +19,5 @@ class InternalEvaluation(unittest.TestCase):
         args = SimpleNamespace(data=Path("unused"))
         with self.assertRaisesRegex(ValueError, "10-epoch"):
             vision(args, {"provenance":{}, "step":100, "full_steps":18750}, None)
-        with self.assertRaisesRegex(ValueError, "100M"):
+        with self.assertRaisesRegex(ValueError, "200M"):
             language(args, {"targets":75_000_000}, None)
