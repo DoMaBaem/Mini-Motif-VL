@@ -1,5 +1,10 @@
 # Experiment status
 
+## 2026-11-28 04:28 KST — B0 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.763667, Top-1 33.14%, 최저 정기 VAL CE 2.763602. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.
+- 전체 wall 0.2666시간, peak allocated 0.354 GiB. 코드 `471bd8f98a215f364a3660fff8bcd82fd8a4aed2`. `bash scripts/run_logged.sh b0-full .venv/bin/python -m training.vision --variant b0 --full`. 로그 `runs/b0-full-20261127T191253Z-cbf37dd3/metrics.jsonl`, 체크포인트 `runs/b0-full-20261127T191253Z-cbf37dd3/cp-1-vision-b0.pt`, SHA-256 `970dcb6b41b8886713e81e257e26af39cf06fb74fafc7315906b533714707e4f`. 최종 성능과 GPU 측정 `results/vision-full-20261128/b0.json`.
+
 ## 2026-11-28 04:26 KST — MoE reduction 검증과 CP-2~5 예산 확정
 
 - 사용자 지정 Student 층 번호(1부터)로 Dense 1층 제외, 2층 2.4e-4, 3–5층 2e-4, 6–12층 1e-4를 적용한다. Bias는 expert별 `1e-3 × sign(mean_count − expert_count)`를 더한다. 원본 Motif는 0부터 센 layer_id를 사용한다. Student 매핑과 reduction 근거를 구분해 기록한다. 설정은 `configs/language/motif-routing.json`, 단계 예산은 `configs/multimodal/stages.json`.
