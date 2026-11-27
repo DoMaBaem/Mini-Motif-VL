@@ -1,0 +1,18 @@
+{
+  "normalized_phrases": 52233,
+  "revisions": {
+    "skt/kobest_v1": "a5ea15e3ac77ed694b79f6204eb31889a2ba989f",
+    "HAERAE-HUB/KMMLU": "d61b3f19e552c576bf5960dd24289763edc36a88",
+    "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+    "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+  },
+  "sha256": "c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6",
+  "input_rows_by_benchmark": {
+    "KoBEST": 4561,
+    "KMMLU": 35030,
+    "TextVQA": 5000,
+    "DocVQA": 5349,
+    "K-MMBench": 4329
+  },
+  "purpose": "Leakage screening of language corpus; no model predictions or evaluation scores."
+}
