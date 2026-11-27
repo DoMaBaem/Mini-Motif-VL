@@ -1,5 +1,13 @@
 # Experiment status
 
+## 2026-11-28 03:16 KST — FineWeb 원문 준비
+
+- 200M 변경 코드 `7f77b41fce34bb18577bc3b7024bd05ca78b8523`, [PR #15](https://github.com/DoMaBaem/Mini-Motif-VL/pull/15) 병합 `2594cb0613b0fff9bfbf3c27fea1732d005c4eac`.
+- `.venv-tools/vlm-python/bin/python -m data.fineweb_source --language <ko|en> --output results/fineweb-<ko|en>-source.json`. 고정 revision 첫 원문 shard의 크기·SHA-256을 Hugging Face LFS 원본과 대조하고 Parquet의 id/url/text 스키마를 확인했다. 로그 `runs/fineweb-ko-source-console-WUr8hCYt/console.log`, `runs/fineweb-en-source-console-J16pN1WE/console.log`.
+- ko 원문 파일 4,843,447,983 bytes, 2,772,000행. 파일명·revision·해시는 `results/fineweb-ko-source.json`.
+- en 원문 파일 2,298,386,349 bytes, 818,958행. 파일명·revision·해시는 `results/fineweb-en-source.json`.
+- 문서 분할 후보 생성기는 고정 토큰 예산에서 VAL/Test 비율을 산출한다. 제외 인덱스 SHA-256 및 문항 문자열 52,233개 확인. 관련 합성 테스트 2개 통과, `runs/fineweb-pool-tests-console-PYSmfyD6/console.log`. 원문 행 수는 필터·분할 전 집계다. 실제 tokenizer·packing은 확정한 중복 처리 기준으로 분할한 뒤 진행한다.
+
 ## 2026-11-28 03:13 KST — 공통 Decoder 200M 전환
 
 - 03:05 KST 기존 프로세스와 `runs/`를 확인했다. FineWeb 한국어 원문 캐시 작업 진행 중. LM 본학습 프로세스, CP-0/CP-1 Language 및 해당 optimizer 상태가 없어 처음부터 200M 스케줄을 사용할 수 있다. 이전 100M 처리시간 추정과 Pilot 기록은 아래에 보존한다.

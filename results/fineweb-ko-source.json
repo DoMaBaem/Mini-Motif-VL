@@ -1,0 +1,16 @@
+{
+  "language": "ko",
+  "repository": "HuggingFaceFW/fineweb-2",
+  "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+  "shard": "data/kor_Hang/train/003_00001.parquet",
+  "shard_sha256": "5d8da94e8593b9d06098c8fd252f300ad29e057a7bc1d7387eb101bc4aea32ca",
+  "bytes": 4843447983,
+  "source_shards": 25,
+  "rows": 2772000,
+  "row_groups": 2772,
+  "document_columns": [
+    "id",
+    "url",
+    "text"
+  ]
+}
