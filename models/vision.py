@@ -7,7 +7,8 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 
-from training.config import VISION_VARIANTS, VisionConfig
+from training.candidates import validate_architecture
+from training.config import VisionConfig
 
 
 def seeded_generator(seed: int, role: str) -> torch.Generator:
@@ -238,8 +239,7 @@ class VisionEncoder(nn.Module):
 
     def __init__(self, config: VisionConfig, seed: int, gradient_checkpointing: bool):
         super().__init__()
-        if config not in VISION_VARIANTS.values():
-            raise ValueError("unsupported Vision configuration")
+        validate_architecture(config)
         self.config = config
         self.post_multiplier = 2.0
         self.gradient_checkpointing = gradient_checkpointing

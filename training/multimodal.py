@@ -3,7 +3,7 @@ import argparse
 import json
 import math
 import time
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from uuid import uuid4
 
@@ -15,6 +15,7 @@ from data.multimodal import Samples
 from models.decoder import Decoder
 from models.vision import VisionClassifier
 from models.vlm import Student
+from training.candidates import from_checkpoint
 from training.config import VISION_VARIANTS, TrainingConfig
 from training.language import RoutingPolicy, runtime
 from training.targets import cap_targets, target_loss
@@ -36,8 +37,9 @@ def assemble(args, tokenizer_hash):
         if lm["provenance"]["data"]["tokenizer_sha256"] != tokenizer_hash:
             raise ValueError("CP-1 tokenizer mismatch")
         spec = vis["provenance"]["config"]["model"]
-        variant = next(k for k,v in VISION_VARIANTS.items() if vars(v) == spec)
-        vision = VisionClassifier(VISION_VARIANTS[variant], 42, True)
+        config = from_checkpoint(spec)
+        variant = vis["provenance"].get("variant") or next(k for k,v in VISION_VARIANTS.items() if v == config)
+        vision = VisionClassifier(config, 42, True)
         vision.load_state_dict(vis["model"])
         vision.encoder.post_multiplier = vis.get("post_multiplier", 2.0)
         language = Decoder()
@@ -49,7 +51,8 @@ def assemble(args, tokenizer_hash):
         if prev["stage"] != PARENT[args.stage] or not prev["complete"] or prev["tokenizer"] != tokenizer_hash:
             raise ValueError("incompatible stage parent")
         variant = prev["variant"]
-        vision = VisionClassifier(VISION_VARIANTS[variant], 42, True)
+        config = from_checkpoint(prev["vision_config"]) if "vision_config" in prev else VISION_VARIANTS[variant]
+        vision = VisionClassifier(config, 42, True)
         student = Student(vision.encoder, Decoder())
         student.vision.post_multiplier = prev["post_multiplier"]
         student.load_state_dict(prev["model"])
@@ -159,7 +162,7 @@ def train(args):
             complete = step == steps
             name = CP[stage] if complete else f"step-{step:06d}"
             checkpoint(run / (name+".pt"),dict(info=info, complete=complete, model=model.state_dict(),
-                       optimizer=optimizer.state_dict(), variant=variant, post_multiplier=model.vision.post_multiplier,
+                       optimizer=optimizer.state_dict(), variant=variant, vision_config=asdict(model.vision.config), post_multiplier=model.vision.post_multiplier,
                        stage=stage,tokenizer=digest,targets=targets,texts=texts,step=step,
                        rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state()))
     write_json(run / "summary.json",dict(steps=steps,target_tokens=targets,exposures=len(schedule),checkpoint=CP[stage]+".pt"))

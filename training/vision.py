@@ -8,7 +8,7 @@ import random
 import subprocess
 import time
 import traceback
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -20,6 +20,7 @@ from torch.utils.data import DataLoader
 
 from data.imagenet100 import VisionSplit, verify_splits
 from models.vision import VisionClassifier, seeded_generator
+from training.candidates import COMBINATIONS, resolve
 from training.config import VISION_VARIANTS, TrainingConfig, load_config
 from training.environment import inspect_environment
 
@@ -114,7 +115,10 @@ def validate(model: VisionClassifier, loader: DataLoader, device: torch.device) 
 
 
 def train(args: argparse.Namespace, run: Path) -> None:
-    config = load_config(args.config, args.variant)
+    config = load_config(args.config)
+    selection = json.loads(args.selection.read_text()) if args.selection else {}
+    if args.variant != "deit-s16":
+        config = replace(config, model=resolve(args.variant, selection))
     hparams = config.training
     warmup_timing_steps = 10
     environment = inspect_environment(config, args.device)
@@ -145,11 +149,23 @@ def train(args: argparse.Namespace, run: Path) -> None:
         "runtime": {key: environment[key] for key in (
             "pytorch", "torchvision", "cuda_runtime", "gpu", "compute_capability", "selected_backend")},
     }
+    if args.variant == "deit-s16":
+        import timm
+        provenance["config"]["model"] = {"name": "deit_small_patch16_224", "num_classes": 100,
+                                        "pretrained": False, "timm": timm.__version__}
+    if selection:
+        provenance["validation_selection"] = selection
+        provenance["variant"] = args.variant
     write_json(run / "run.json", {**provenance, "full_steps": full_steps, "limit": limit,
                                  "pilot": args.pilot_steps is not None, "workers": args.workers,
                                  "resume_from": str(args.resume) if args.resume else None})
 
-    model = VisionClassifier(config.model, config.seed, hparams.gradient_checkpointing).to(device)
+    if args.variant == "deit-s16":
+        model = timm.create_model("deit_small_patch16_224", pretrained=False, num_classes=100)
+        model.set_grad_checkpointing(enable=hparams.gradient_checkpointing)
+    else:
+        model = VisionClassifier(config.model, config.seed, hparams.gradient_checkpointing)
+    model = model.to(device)
     optimizer = optimizer_for(model, hparams)
     step = images_seen = 0
     carried_seconds = 0.0
@@ -178,7 +194,7 @@ def train(args: argparse.Namespace, run: Path) -> None:
         checkpoint(run / filename, {
             "provenance": provenance, "full_steps": full_steps, "step": step, "images_seen": images_seen,
             "training_wall_seconds": carried_seconds + time.perf_counter() - started,
-            "post_multiplier": model.encoder.post_multiplier,
+            "post_multiplier": getattr(getattr(model, "encoder", None), "post_multiplier", None),
             "model": model.state_dict(), "optimizer": optimizer.state_dict(),
             "python_rng": random.getstate(), "torch_cpu_rng": torch.get_rng_state(),
             "torch_cuda_rng": torch.cuda.get_rng_state(device),
@@ -269,7 +285,8 @@ def train(args: argparse.Namespace, run: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--variant", choices=tuple(VISION_VARIANTS), default="b0")
+    parser.add_argument("--variant", choices=(*VISION_VARIANTS, *COMBINATIONS, "deit-s16"), default="b0")
+    parser.add_argument("--selection", type=Path, help="JSON containing VAL-selected axes and optional global_source")
     parser.add_argument("--config", type=Path, default=Path("configs/vision/b0.yaml"))
     parser.add_argument("--data", type=Path, default=Path("data-cache/imagenet100"))
     parser.add_argument("--runs", type=Path, default=Path("runs"))
@@ -280,6 +297,8 @@ def main() -> None:
     modes.add_argument("--pilot-steps", type=int)
     modes.add_argument("--full", action="store_true")
     args = parser.parse_args()
+    if (args.variant in COMBINATIONS) != (args.selection is not None):
+        parser.error("--selection is required for C1–C4 and G*, and only for those comparisons")
     if args.workers < 0 or args.device < 0:
         parser.error("workers and device must be nonnegative")
     if args.pilot_steps is not None and not 100 <= args.pilot_steps <= 200:

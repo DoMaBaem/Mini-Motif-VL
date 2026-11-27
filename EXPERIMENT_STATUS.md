@@ -2,6 +2,14 @@
 
 Previous update: 2026-11-27 (KST). Vision B0 and its Ubuntu Pilot launcher are implemented. CPU model and manifest tests passed. ImageNet-100 materialization, RTX 5070 timing, training, and benchmarks are pending.
 
+## 2026-11-28 02:22 KST — Vision 조합 및 DeiT 진입점 검증
+
+`9603fc8`를 기준으로 C1–C4/G*의 VAL 선정 입력, 중복 구성 재사용 판별, 비증류 DeiT-S/16, 완료 체크포인트 요약·GPU forward 측정기를 추가했다. `analysis.vision_metrics`는 입력 run의 마지막 VAL 5,000장, 종료 step, 체크포인트 및 누적 patch 수를 확인한다. 최종 비교용 실측은 실제 완료된 run에서 수집한다.
+
+- `OMP_NUM_THREADS=2 "$PY" -m unittest discover -s tests -v` GPU 진단 환경에서 20개 통과. `runs/decoder-check-20261128/vision-comparisons-tests.log`.
+- timm 1.0.15 비증류 `deit_small_patch16_224(pretrained=False, num_classes=100)`의 고유 파라미터 **21,704,164개**. 합성 이미지 1장 BF16 forward/backward 성공. 모든 대안 축을 켠 Hybrid 조합도 출력 [1, 100], 유한 gradient 확인. `runs/deit-check-console-tuemzSte/console.log`. 이 조합은 모듈 검증용이며 VAL 선정 전이다.
+- 체크포인트 없음. B0 100-step 실행은 ImageNet-100 준비 및 고정 환경 설치 후 시작한다.
+
 ## 2026-11-28 02:08 KST — RTX 5070 진단 통과
 
 Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 열렸으며 기존 진단 환경(Torch 2.10.0+cu128)에서 native BF16 및 Window/Global Flash SDPA의 forward/backward가 통과했다. `nvidia-smi` 총 VRAM은 8,151 MiB이며 PyTorch가 보고한 가용 장치 용량은 8,082,096,128 bytes이다. GPU 진입 시 발견된 `SDPBackend` 문자열 인덱싱 TypeError를 속성 조회로 수정하고 테스트 19개 전체 통과, 생략 0개를 확인했다. 이 행은 진단 환경 측정이다.
