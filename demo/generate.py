@@ -35,7 +35,7 @@ class Generator:
         self.model.to(self.device).eval()
 
     @torch.inference_mode()
-    def answer(self,image,prompt,limit=64):
+    def answer_with_stats(self,image,prompt,limit=64):
         special = self.tokenizer.token_to_id
         prefix = [special("<BOS>"), special("<IMAGE>")]
         suffix = [special("<USER>"), *self.tokenizer.encode(prompt).ids, special("<ASSISTANT>")]
@@ -55,7 +55,12 @@ class Generator:
                     break
                 answer.append(token)
                 x = torch.cat((x,embed([token])),dim=1)
-        return self.tokenizer.decode(answer)
+        return self.tokenizer.decode(answer), dict(input_positions=len(prefix)+49+len(suffix), visual_positions=49,
+            native_context=512, frames=1, processor_image_hw=[224,224], original_wh=list(image.size),
+            generated_positions=len(answer) + int(token == special("<EOS>")))
+
+    def answer(self, image, prompt, limit=64):
+        return self.answer_with_stats(image, prompt, limit)[0]
 
 
 if __name__ == "__main__":
