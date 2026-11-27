@@ -25,6 +25,8 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 | Pilot | `runs/b0-pilot-*/summary.json`, `metrics.jsonl`, 체크포인트의 정확한 경로와 코드 커밋. 완료 step, img/s, GPU 메모리 피크, Train/VAL 시간과 VAL CE 및 Top-1 |
 | 다음 결정 | 실측값을 근거로 B0 본학습 소요를 추정하고, 다른 Variant와 나머지 파이프라인의 미측정 비용을 밝혀 12월 1일 목표와 12월 2일 예비 일정을 판단 |
 
+공통 LM은 `configs/language/motif-routing.json`의 확정된 MoE 계수를 사용한다. 1층 Dense, 2층 2.4e-4, 3–5층 2e-4, 6–12층 1e-4, bias update 1e-3. Alignment부터는 `configs/multimodal/stages.json`에 따라 20K/10K/10K를 각각 한 번 순회하고 CP-5 분기는 같은 유효 target-token 예산을 사용한다. 동일 Alignment scheduler 및 동결 정책을 유지하고 추가 epoch는 별도 제안한다.
+
 ## 전체 실행 범위
 
 | 단계 | 작업과 완료 조건 |

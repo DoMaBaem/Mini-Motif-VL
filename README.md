@@ -96,9 +96,10 @@ bash scripts/run_logged.sh validation .venv/bin/python -m unittest discover -s t
 - FineWeb 원문 준비 환경은 datasets 의존 패키지와 `pyahocorasick==2.2.0`을 사용한다. `python -m data.fineweb_source --language ko --output ko-source.json`으로 첫 원본 파일을 검증하며 영어에는 `--language en`을 사용한다. `python -m data.prepare_documents --benchmarks data-cache/benchmark-inputs --output "$DOCS"`는 고정 revision의 캐시에서 문서를 읽어 외부 문항을 필터링하고 Seed 42로 중복 그룹을 분할한다. `--pool-bytes-per-target`은 원문 후보의 크기이며 packing이 최종 토큰 수를 검증한다.
 - 언어 원문 디렉터리에는 `{train,val,test,heldout}-{ko,en}.jsonl`을 둔다. 각 행에는 `source, revision, id, group, text`가 필요하다. source는 승인된 Hugging Face 저장소 ID이고 revision은 해당 커밋이다. 외부 벤치마크 누수 검사를 마친 manifest를 입력한다. 검증기가 중복 문서 및 분할 간 그룹 충돌을 확인한다.
 - SuperBPE 학습에는 upstream submodule의 tokenizers-superbpe 커밋 `757f2a55c0820ed47064e1fe473deea39b7b611b`의 Python 바인딩을 별도 환경에 설치한다. `BPE_PYTHON`은 그 인터프리터다. 최종 tokenizer.json을 표준 tokenizers 환경에서 읽는다. 단계 전환 시 기존 merge 순서를 확인한다.
-- Routing JSON에는 `sequence_aux_weights`(11개 MoE 층 순서)와 `bias_update`를 명시한다. 본학습에는 합의한 값이 필요하다.
+- 기본 설정은 `configs/language/motif-routing.json`이다. 1부터 센 층 번호에서 1층은 Dense, 2층 2.4e-4, 3–5층 2e-4, 6–12층 1e-4이며 bias 갱신률은 1e-3이다. 학생의 층 번호와 원본 53층 모델의 zero-based `layer_id`를 구분한다. 실제 optimizer update마다 `task_ce`, `auxiliary_loss`와 `routing`을 별도로 기록한다. 각 층의 할당률은 top-2 전체 할당 수 기준(8개 합 1), gate entropy는 bias 전 정규화 점수의 토큰 평균, assignment entropy는 할당률의 Shannon entropy다. 단위는 nats. 최대/평균 부하 및 모집단 CV를 함께 남긴다. `ce`는 task CE와 동일하다.
+- Motif의 sequence-wise auxiliary는 층 가중합 후 microbatch 간 평균한다. CE는 전체 유효 target으로 나눈다. 동결 Alignment에서는 auxiliary를 진단으로만 기록하고 Connector는 caption CE로 학습한다. 기준 커밋의 실제 Triton 커널을 CPU 인터프리터로 비교한 결과는 `results/motif-routing-parity.json`에 있다.
 - 멀티모달 디렉터리에는 alignment/joint/sft/paired/val JSONL manifest와 상대 경로의 이미지를 둔다. 공통 필드는 id, revision, image, image_group, image_sha256, task, prompt, answer이다. image_sha256은 `data.imagenet100.image_hash`로 계산한다. paired에는 teacher_answer, teacher_revision, review가 추가된다. 검수 완료 건의 review 값은 accepted이다. 생성한 예측의 신뢰도와 자유형 사람 검수는 별도로 기록한다.
-- Alignment/Joint/SFT는 `--steps`로 단계별 승인된 optimizer step 수를 받는다. CP-5는 두 응답 집합의 유효 토큰 합계 중 작은 값으로 예산을 계산한다. `--resume`은 같은 설정으로 저장한 중간 체크포인트를 받는다.
+- Alignment, Joint, SFT는 `configs/multimodal/stages.json`에 따라 각각 1 epoch이다. 20K/10K/10K 표본에서 1,250/625/625 updates를 실행한다. Alignment의 모든 후보가 같은 표본 순서·connector 초기값·LR schedule을 사용하며 추가 학습은 VAL에 따라 별도로 제안한다. CP-5는 두 응답 집합의 유효 토큰 합계 중 작은 값으로 예산을 계산한다. `--resume`은 같은 설정으로 저장한 중간 체크포인트를 받는다.
 
 ```bash
 for recipe in bpe32 super32 super64; do
@@ -106,13 +107,13 @@ for recipe in bpe32 super32 super64; do
 done
 python -m tokenizer.compare --documents "$DOCS" --bpe32 "$TOKENIZERS/bpe32/tokenizer.json" --super32 "$TOKENIZER" --super64 "$TOKENIZERS/super64/tokenizer.json" --motif "$MOTIF_JSON" --output tokenizer-results.json
 python -m data.language --documents "$DOCS" --tokenizer "$TOKENIZER" --output "$PACKED"
-bash scripts/run_logged.sh cp1 python -m training.language --data "$PACKED" --routing "$ROUTING"
+bash scripts/run_logged.sh cp1 python -m training.language --data "$PACKED"
 CP1_LANGUAGE="$CP1_RUN/cp-1-language-200m.pt"  # CP1_RUN은 완료된 LM 실행 디렉터리
-bash scripts/run_logged.sh cp2 python -m training.multimodal --stage alignment --steps "$ALIGN_STEPS" --vision "$CP1_VISION" --language "$CP1_LANGUAGE" --data "$MM" --tokenizer "$TOKENIZER"
-bash scripts/run_logged.sh cp3 python -m training.multimodal --stage joint --steps "$JOINT_STEPS" --parent "$CP2" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"
-bash scripts/run_logged.sh cp4 python -m training.multimodal --stage sft --steps "$SFT_STEPS" --parent "$CP3" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER"
+bash scripts/run_logged.sh cp2 python -m training.multimodal --stage alignment --vision "$CP1_VISION" --language "$CP1_LANGUAGE" --data "$MM" --tokenizer "$TOKENIZER"
+bash scripts/run_logged.sh cp3 python -m training.multimodal --stage joint --parent "$CP2" --data "$MM" --tokenizer "$TOKENIZER"
+bash scripts/run_logged.sh cp4 python -m training.multimodal --stage sft --parent "$CP3" --data "$MM" --tokenizer "$TOKENIZER"
 for stage in extra_sft kd; do
-  bash scripts/run_logged.sh "$stage" python -m training.multimodal --stage "$stage" --parent "$CP4" --routing "$ROUTING" --data "$MM" --tokenizer "$TOKENIZER" || break
+  bash scripts/run_logged.sh "$stage" python -m training.multimodal --stage "$stage" --parent "$CP4" --data "$MM" --tokenizer "$TOKENIZER" || break
 done
 python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER" --image "$IMAGE" --prompt "$PROMPT"
 ```

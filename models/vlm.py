@@ -44,7 +44,7 @@ class Student(nn.Module):
             self.language.requires_grad_(False).eval()
         # Gradients through frozen language operations train the Connector.
 
-    def forward(self, image, before, after):
+    def forward(self, image, before, after, routing_stats=False):
         visual = self.connector(self.vision(image))
         embedding = self.language.embedding
-        return self.language(torch.cat((embedding(before), visual, embedding(after)), dim=1))
+        return self.language(torch.cat((embedding(before), visual, embedding(after)), dim=1), routing_stats=routing_stats)

@@ -1,0 +1,25 @@
+{
+  "motif_commit": "f2cad4115bde073bc61dead4dce8db9711db0ab6",
+  "kernel_sha256": "a63cdf5f6639515e5bb7d3bcca6566ef065e8bdb0747126e562429af5f966175",
+  "mode": "CPU Triton interpreter; synthetic forward/backward reduction parity",
+  "torch": "2.7.1+cu128",
+  "microbatches": 3,
+  "sequences_per_microbatch": 2,
+  "sequence_lengths": [
+    5,
+    13,
+    9
+  ],
+  "effective_targets": [
+    3,
+    19,
+    7
+  ],
+  "moe_layers": 11,
+  "task_ce": 0.6431034207344055,
+  "reference_loss": 0.644736647605896,
+  "student_loss": 0.644736647605896,
+  "absolute_loss_difference": 0.0,
+  "max_abs_router_score_gradient_difference": 9.094947017729282e-13,
+  "max_abs_task_ce_gradient_difference": 0.0
+}

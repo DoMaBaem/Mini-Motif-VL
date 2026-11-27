@@ -1,0 +1,6 @@
+{
+  "reference_commit": "f2cad4115bde073bc61dead4dce8db9711db0ab6",
+  "layer_numbering": "one-based student decoder; layer 1 dense",
+  "sequence_aux_weights": [0.00024, 0.0002, 0.0002, 0.0002, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001],
+  "bias_update": 0.001
+}

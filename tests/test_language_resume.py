@@ -21,8 +21,11 @@ class TinyDecoder(torch.nn.Module):
         self.output = torch.nn.Linear(4, 16)
         self.blocks = torch.nn.ModuleList()
 
-    def forward(self, x):
-        return self.output(x), x.new_zeros(11), x.new_zeros((11, 8), dtype=torch.long)
+    def forward(self, x, routing_stats=False):
+        counts = x.new_zeros((11, 8), dtype=torch.long)
+        counts[:, :2] = x.shape[1]
+        result = self.output(x), x.new_zeros(11), counts
+        return (*result, x.new_zeros(11)) if routing_stats else result
 
 
 @unittest.skipUnless(torch.cuda.is_available() and torch.cuda.is_bf16_supported(including_emulation=False),

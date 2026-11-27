@@ -1,5 +1,13 @@
 # Experiment status
 
+## 2026-11-28 04:26 KST — MoE reduction 검증과 CP-2~5 예산 확정
+
+- 사용자 지정 Student 층 번호(1부터)로 Dense 1층 제외, 2층 2.4e-4, 3–5층 2e-4, 6–12층 1e-4를 적용한다. Bias는 expert별 `1e-3 × sign(mean_count − expert_count)`를 더한다. 원본 Motif는 0부터 센 layer_id를 사용한다. Student 매핑과 reduction 근거를 구분해 기록한다. 설정은 `configs/language/motif-routing.json`, 단계 예산은 `configs/multimodal/stages.json`.
+- 원본 `f2cad4115bde073bc61dead4dce8db9711db0ab6`의 C4 from-scratch recipe, MoE Triton 커널, 모델의 층 합산, train.py의 CE/aux backward와 optimizer.py의 bias 갱신을 Git blob과 대조했다. 기존 구현은 microbatch의 유효 target 수에 비례해 aux를 가중하고 bias delta의 평균을 제거했다. LM 본학습 전에 이를 원본의 microbatch 평균 및 중심화 없는 sign update로 수정했다. CE 분모는 전체 유효 target 합계, sequence-wise aux는 11층 가중합 후 실제 microbatch 수로 나눈다. Alignment는 Decoder·bias 동결, 목적함수는 caption CE, aux는 관측치다.
+- `CUDA_VISIBLE_DEVICES="" TRITON_INTERPRET=1 OMP_NUM_THREADS=1 .venv/bin/python -m analysis.routing_parity --kernel runs/motif-reference-f2cad411/llm_training/layers/moe/kernels/aux_loss.py --output results/motif-routing-parity.json`. 고정 원본 Triton 커널을 CPU 인터프리터에서 직접 실행했다. 합성 3개 microbatch, 시퀀스 길이 5/13/9, 유효 target 3/19/7. 원본·Student 목적함수 0.6447366476, 절대 차이 0, router score gradient 최대 절대차 9.10e-13 이하. 실제 학습 CE는 각 run의 metrics.jsonl에 기록한다. 로그 `runs/motif-routing-parity-console-s8M9elCi/console.log`.
+- Task CE·aux 분리, 층별 8개 expert 할당 수·비율, gate/할당 entropy, max/mean·CV 로그 추가. CPU 층별 매핑·정규화·bias·동결·epoch·CP-5 동일 예산 관련 9개 검증 통과. `runs/routing-stage-tests-console-rIvwz1sY/console.log`. CP-2 후보 모두 같은 Seed·표본 순서·Connector init·1,250-step LR 스케줄. CP-3/4 각 625 step. CP-5 유효 토큰 매칭 유지. 추가 epoch는 VAL 확인 후 별도 제안한다.
+- 04:21 ETRI의 검증된 COCO 이미지 10,700개를 `data-cache/mm-source-pool/examples.sqlite`에 인덱싱했다. 로그 `runs/mm-pool-etri-console-YgOj3Tsx/console.log`. Vision 구조 비교 및 실제 200M packing 완료 후 `mini-motif-decoder-200m-20261128`이 공통 Decoder를 처음부터 시작한다.
+
 ## 2026-11-28 04:13 KST — 계획서 §4.2 Vision 본학습과 LM 원문 준비 시작
 
 - 04:12:52 KST, 본학습 첫 업데이트 전 L₁*=4.50, L₂*=4.00을 `runs/vision-series-20261128/protocol.json`에 기록했다. 같은 값은 `configs/vision/comparison_protocol.json`과 계획서 §3.2에 있다. Seed 42, 30,000장 × 10 epochs, 유효 batch 16, 18,750 step, 후보당 58.8M patch tokens. 두 번 연속 도달한 정기 VAL의 첫 지점으로 Tokens@Loss를 집계한다.
