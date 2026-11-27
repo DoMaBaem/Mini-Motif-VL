@@ -120,3 +120,9 @@ Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 
 - `86a79fa` 기준 구현. Qwen3-VL-2B-Instruct revision `89644892e4d85e24eaac8bacfd4f463576704203`, BF16 native processor, greedy max_new_tokens 64. 캐시 재개, 형식별 원천 정답 대조, 자유형 사람 검수, 동일 과제 보충 및 두 CP-5 분기 공통 manifest 작성 경로 추가. Teacher 실제 응답 생성은 후보 이미지·질문 준비 후 실행.
 - `python -m unittest discover -s tests -p test_teacher.py -v` 합성 검수 2개 통과. `runs/vlm-tools-console-ZjvFeIsf/console.log`에서 Transformers 4.57.1 및 Qwen3VL 클래스 import와 PyTorch 2.7.1+cu128 확인.
 - 고정 Python 3.12.16 / PyTorch 2.7.1+cu128 / torchvision 0.22.1+cu128에서 native BF16 Flash SDPA의 window·global forward/backward 통과. `OMP_NUM_THREADS=2 .venv/bin/python -m unittest discover -s tests -v`의 당시 19개 전체 통과. `runs/pinned-gpu-check-console-JPENtEoD/console.log`, 같은 디렉터리 `environment.json`.
+
+## 2026-11-28 02:29 KST — 언어 데이터 누수 검사 입력 준비
+
+`python -m data.benchmark_questions --output data-cache/benchmark-inputs`로 KoBEST Test 5개 과제, KMMLU Test 45개 분야, TextVQA·DocVQA VAL, K-MMBench dev의 입력을 수집했다. 중복을 제거한 정규화 문구 52,233개. SHA-256 `c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6`. `results/benchmark-inputs.json`에는 버전·수량·해시만 저장했다. 로컬 원문 및 manifest는 `data-cache/benchmark-inputs/`, 실행 로그는 `runs/benchmark-inputs-console-B1DyRHuq/console.log`. CP-1 말뭉치 선별에 사용할 입력 준비 단계이다.
+
+SuperBPE fork `757f2a55`의 Python 3.12 바인딩 빌드 성공. 로컬 C++ 컴파일러 설치 후 실패한 esaxx-rs 빌드를 재시도했다. 합성 문자열에서 1단계 96개 merge를 전부 상속하고 2단계 256개 merge로 확장, NFC round-trip을 확인했다. 로그 `runs/superbpe-build-console-tNaIl314/console.log`, `runs/superbpe-curriculum-check-console-ugVxcIG8/console.log`. 연구용 32K tokenizer 학습은 지정 말뭉치에서 별도 실행한다.
