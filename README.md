@@ -135,3 +135,5 @@ python -m data.teacher finalize --root "$MM" --source "$CANDIDATES" --cache "$CA
 ```
 
 자유형 응답은 사람이 원본 이미지·질문·원천 정답과 대조하고 `decision`(accepted/rejected), `reviewer`를 입력한다. 마지막 명령은 검수 결과에 해당하는 응답 키와 과제별 수량을 확인한다. 생성 캐시는 SQLite에 질문별로 저장해 재개할 수 있다.
+
+Vision 조합과 Alignment 후보 선정을 마치면 `scripts/run_vision_combinations.py`가 본학습 체크포인트의 진단 분석을 실행한다. `.venv/bin/python scripts/run_vision_diagnostics.py --list-checkpoints`로 대상 파일과 step을 확인할 수 있다. B0·A1·F2·R1·R2의 0/10/25/50/75/100% 시점에서 고정 VAL 256장의 layer별 지표를 저장한다. B0·R1·R2의 21×21 loss landscape는 같은 16장을 사용한다. 기본 대기열의 그림·CSV는 `results/vision-full-20261128/diagnostics/`, 원시 스펙트럼과 측정 기록은 `runs/vision-full-20261128-diagnostics/representations/`에 생성된다.

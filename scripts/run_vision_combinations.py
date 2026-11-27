@@ -61,6 +61,9 @@ def main(folder, protocol):
     else:
         print("gstar reuses g0",flush=True)
     selected("finalists",folder,protocol)
+    logged("vision-full-diagnostics", [sys.executable, "scripts/run_vision_diagnostics.py",
+                                       "--results", folder, "--output", folder / "diagnostics",
+                                       "--runs", Path("runs") / (folder.name + "-diagnostics")])
 
 
 if __name__ == "__main__":

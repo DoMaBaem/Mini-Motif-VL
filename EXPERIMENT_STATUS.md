@@ -1,5 +1,11 @@
 # Experiment status
 
+## 2026-11-28 06:58 KST — 본학습 진단 입력 검증
+
+- B0·A1·F2·R1·R2에서 0/10/25/50/75/100%에 해당하는 30개 실제 체크포인트를 CPU mmap으로 열어 step과 설정 해시를 대조했다. 진행률별 step은 0, 1,875, 4,688, 9,375, 14,063, 18,750이다. `.venv/bin/python scripts/run_vision_diagnostics.py --list-checkpoints`로 경로를 확인한다.
+- 기존 Pilot surface를 재사용해 세 모델의 각 441점, 체크섬, 중앙 CE, 공통 VAL ID를 확인하고 그림을 렌더링했다. 서로 다른 step의 조합이 거부됨을 검증했다. 검증 로그 `runs/vision-full-diagnostics-preflight-console-EH4aaLyI/console.log`.
+- 본학습 진단은 Vision 조합 선정 직후 GPU 대기열에서 실행한다. 계획된 그림·CSV 경로는 `results/vision-full-20261128/diagnostics/`이다. 현재 실측 결과표에는 완료된 실험만 반영했다.
+
 ## 2026-11-28 06:54 KST — R2 10-epoch 본학습 완료
 
 - Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.827024, Top-1 32.02%, 최저 정기 VAL CE 2.811118. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.
