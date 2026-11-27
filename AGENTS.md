@@ -1,0 +1,35 @@
+# Coding agent instructions
+
+Read PROJECT_CONTEXT.md and EXPERIMENT_STATUS.md before work; use linked research plan/PDF for formulas and exact settings. This is a research implementation, not a pretrained-model fine-tuning demo.
+
+## Non-negotiable rules
+- Preserve approved architecture, dataset splits, Seed 42, 100M target tokens and CP flow. Do not silently shrink budgets, change models, add MOPD/GRPO/LoRA, use pretrained Student weights, or select on Test.
+- Treat estimated parameter count, GPU hours, throughput and result placeholders as estimates/unknowns. Never invent runs, scores, logs or artifacts.
+- Verify local GPU access, CUDA/PyTorch/BF16/FlashAttention support and actual VRAM before launching; Work cloud environment is not automatically the user's RTX 5070. Never claim remote execution without evidence.
+- Check official Motif commit and Differential V2 implementation for precise math; attribute reused code, review licenses and dataset terms. Record mismatches instead of silently approximating. No credentials, private datasets, raw copyrighted corpora or huge weights in git.
+- Keep fixed settings in typed configs/YAML with shared defaults and explicit ablation overrides. Separate RNG streams, reuse shared init and fixed manifests. Save actual config/hash, code revision, data revision, environment, seed, timing, and checkpoint provenance per run.
+- Pending decisions: exact stage epochs/steps and MoE auxiliary coefficients; resolve before corresponding full runs. Pilot thresholds L1*/L2* freeze before comparisons. If incompatibility or insufficient resources, report options for user decision; no automatic budget reductions.
+- Do not treat optional domain adaptation or future MOPD as approved mandatory experiment.
+
+## Implementation order
+1. Environment check + project skeleton, reproducible dataset manifests, config validation.
+2. Baseline Vision and common modules; unit tests for dimensions, RoPE/masks/windows, gradients, Differential pairings, mHC mapping/Sinkhorn/schedule, PolyNorm.
+3. Pilot B0/A1/R1/R2 (100–200 steps is initial diagnostic guidance, not full experiment); estimate actual throughput and VRAM, fix comparison thresholds. Run all approved candidates with matched budgets.
+4. Tokenizer, common GDLA/MoE decoder, LM pretrain; test causal masking, routing/top-k, loss/packing, checkpoint resume. Validate shared embedding, total/trainable/active counts.
+5. Connector + VLM, verify frozen parameter gradients and nonzero Connector gradient through frozen Decoder. Joint, SFT, KD. Test answer masks, Teacher filtering, matched token budget.
+6. Evaluate official metrics with fixed IDs, failures counted. Profile and create figures from logged real results. Demo using actual model.
+7. Update README/model card and deliver source archive, data paths, results and demo. Preserve unresolved limitations.
+
+## Suggested layout (not yet implemented)
+- configs/, models/, data/ (scripts/manifests only), tokenizer/, training/, evaluation/, analysis/, experiments/, tests/, notebooks/, demo/
+- checkpoints/ and raw data/logs ignored by git; store large artifacts externally with hashes/paths. results/ for compact verified summaries.
+- Python modules and CLI scripts rather than monolithic notebook; notebooks for inspection/plotting. Add requirements/lock file after environment verification.
+- Each candidate should share train/eval code. Validate YAML and fail explicitly if unsupported configuration. Do not substitute approximate kernels without labeling and equivalence test.
+
+## Logging / reproducibility
+- JSONL/CSV: step, epoch, split, CE, auxiliary loss, LR, grad norm, cumulative image exposures/visual/text/target tokens, time, VRAM, throughput.
+- Atomic checkpoint + optimizer/scheduler/RNG/data cursor as applicable. Verify resume. Never overwrite completed run artifacts; unique run IDs.
+- Rank/entropy/outlier hooks use fixed sample IDs/checkpoints; map capture separate from timing. No Test access during selection.
+- Record error message, root cause, attempted fix, verified outcome (course problem-solving criterion). Record actual versions/commands and any failed or skipped tests.
+- Maintain EXPERIMENT_STATUS.md after each milestone with evidence paths and next task. Use branches/PRs and focused commits; do not force push or overwrite unrelated changes. Only report merge when confirmed.
+- Final output in Korean where appropriate; plan/report descriptions use concise bullet/noun style, settings tables, results separate from methods.
