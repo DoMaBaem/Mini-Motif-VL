@@ -4,6 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -16,6 +17,23 @@ def checked(item):
     if file_hash(path) != item["checkpoint_sha256"]:
         raise ValueError(f"checkpoint checksum mismatch: {path}")
     return path
+
+
+def profile_selected_vision(out, aligned, vision, hashes):
+    for variant in dict.fromkeys(("b0", aligned)):
+        checkpoint = vision[variant]
+        output = out / f"{variant}-operator-profile.json"
+        if output.exists():
+            if load(output)["checkpoint_sha256"] != hashes[variant]:
+                raise ValueError(f"operator profile belongs to a different checkpoint: {output}")
+            continue
+        with TemporaryDirectory(dir=out) as tmp:
+            report = Path(tmp) / output.name
+            logged(variant+"-full-operator-profile", ["analysis.kernel_profile", "--checkpoint", checkpoint,
+                                                       "--output", report])
+            if load(report)["checkpoint_sha256"] != hashes[variant]:
+                raise ValueError(f"profiled checkpoint changed: {checkpoint}")
+            report.replace(output)
 
 
 def evaluate(args):
@@ -32,10 +50,12 @@ def evaluate(args):
     if len(lm_summary)!=1 or load(lm_summary[0])["checkpoint"] != FINAL_CHECKPOINT:
         raise ValueError("expected the completed 200M CP-1")
     lm=lm_summary[0].parent/FINAL_CHECKPOINT
-    keep(out/"selection.json",dict(demo=demo, vision={v:file_hash(p) for v,p in vision.items()},
+    vision_hashes = {v:file_hash(p) for v,p in vision.items()}
+    keep(out/"selection.json",dict(demo=demo, vision=vision_hashes,
          vlm={s:info["checkpoint_sha256"] for s,info in stages.items()}, lm=file_hash(lm),
          tokenizer=file_hash(args.tokenizer), internal_vlm_test=file_hash(args.data/"test.jsonl"),
          benchmark_ids=file_hash(Path("data-cache/evaluation-ids/questions.jsonl"))))
+    profile_selected_vision(out, aligned, vision, vision_hashes)
     def internal(tag,track,ckpt,data):
         dst=out/f"{tag}-internal.json"
         if not dst.exists():
