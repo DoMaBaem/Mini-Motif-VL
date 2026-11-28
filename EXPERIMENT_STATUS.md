@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-11-28 15:39 KST — Decoder 체크포인트 저장소 전환
+
+- 사용자 승인 후 ext4 볼륨을 읽기 전용으로 확인하고 `/mnt/mini-motif-storage/Mini-Motif-VL`에 전용 폴더를 만들었다. 복사 이후 가용 공간은 236 GiB. Decoder 0/10M/20M 체크포인트를 복사하여 학습 로그에 기록한 SHA-256과 모두 대조했다.
+- 학습 경로 `runs/cp1-language-299ca2b2f83b`는 새 볼륨의 `Mini-Motif-VL/runs/cp1-language-299ca2b2f83b`로 연결했다. 기존 체크포인트와 연속된 원본 `metrics.jsonl`은 `runs/storage-setup/original-cp1-language-299ca2b2f83b/`에 보존했다. Trainer가 참조하는 디렉터리에서 임시 파일 쓰기와 rename을 검증했다.
+- 같은 프로세스(PID 190005)에서 경로 전환 직전 2,947 step / 24,076,827 targets와 직후 2,948 step / 24,084,994 targets를 확인했다. 명령 `bash scripts/run_logged.sh cp1-storage-cutover python3 runs/storage-setup/relocate-current-decoder.py`, 로그 `runs/cp1-storage-cutover-console-bjopJQEJ/console.log`, 실행 중인 학습 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. 다음 지정 체크포인트는 50M이다.
+- 이후 CP-2~5의 작업 경로 `runs/vlm-series-20261128`도 새 볼륨의 동명 디렉터리에 연결했다.
+
 ## 2026-11-28 15:31 KST — Vision 비교 및 본학습 진단 완료, Decoder 20M 체크포인트 확인
 
 - 내부 Vision 12종과 DeiT-S/16 각 10 epoch 완료. Alignment 대상 C4(최종 VAL CE 2.507414, Top-1 38.10%), G*(2.569622, 37.50%) 및 B0(2.763667, 33.14%). 선택 근거와 해시는 `results/vision-full-20261128/selection-finalists.json`.

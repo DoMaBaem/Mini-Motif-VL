@@ -47,3 +47,9 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 - 실험은 완료까지 로그와 상태를 확인하고, 실패하면 원인을 파악해 안전하게 재개한다. 동일 설정으로 정상 완료한 실행과 검증된 캐시·체크포인트를 재사용한다. 단계마다 `EXPERIMENT_STATUS.md`에 코드 커밋, 설정과 데이터 해시, 실제 처리량·시간·VRAM, 체크포인트·로그 경로, 이슈 및 다음 단계를 남긴다.
 - Alignment/Joint/SFT 및 MoE는 위 확정 설정을 사용한다. 추가 epoch는 VAL 결과에 따라 별도 실험으로 제안한다. 일정이나 호환성 때문에 승인 조건을 바꿔야 할 때도 변경 전에 확인한다. 답변 대기 중에는 의존하지 않는 작업을 계속한다.
 - 원본 데이터, 전체 학습 로그, 대용량 체크포인트와 인증 정보는 리포지터리에 올리지 않는다. 구현과 재현에 필요한 변경은 브랜치와 PR로 관리하고 검증 증거가 있는 변경을 병합한다.
+
+## 현재 서버의 체크포인트 볼륨
+
+2026-11-28 15:39 KST부터 Decoder와 후속 VLM 체크포인트는 `/mnt/mini-motif-storage/Mini-Motif-VL/runs/`에 저장한다. 저장소의 `runs/cp1-language-299ca2b2f83b`와 `runs/vlm-series-20261128`가 각각 해당 경로에 연결되어 기존 학습·평가 명령을 그대로 사용한다. Decoder의 `metrics.jsonl`은 원래 파일과 연결되어 있다. 실시간 로그 명령은 `tail -F runs/cp1-latest.log`이다.
+
+재부팅 후에는 `findmnt -M /mnt/mini-motif-storage`로 ext4 파티션 `/dev/nvme0n1p4`의 마운트를 확인한다. 마운트가 필요하면 이 서버의 저장소 루트에서 `bash runs/storage-setup/mount-checkpoint-volume.sh`를 실행한 뒤 `df -h runs/cp1-language-299ca2b2f83b/`로 볼륨을 확인한다. Decoder를 재개할 때는 기존 체크포인트의 해시와 원 학습 코드·환경을 대조한다.
