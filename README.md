@@ -120,6 +120,17 @@ python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER"
 
 C1–C4는 개별 축 VAL 선정 후 실행한다. `--variant c1` 등의 옵션과 함께 `--selection`으로 선정 기록 JSON을 지정한다. 파일에는 `attention`(b0/a1), `ffn`(b0/f1/f2), `residual`(b0/r1/r2)을 기록하고 G*에서는 `global_source`에 선정된 Hybrid ID를 넣는다. 이미 학습한 구성과 같으면 학습기가 재사용할 ID를 출력한다. 비증류 DeiT 대조군은 `python -m pip install timm==1.0.15` 후 동일 데이터와 학습 옵션으로 `--variant deit-s16 --full`을 사용한다.
 
+Alignment의 한국어·영어 지시문은 `configs/multimodal/caption-prompts.json`에 고정했다. 기존 원천 색인에서 단계별 이미지·문답 목록을 생성하는 명령은 다음과 같다. 출력 디렉터리를 새 경로에 지정하며, 이 서버에서는 대용량 데이터 볼륨에 저장한 뒤 `data-cache/multimodal`로 연결한다.
+
+```bash
+.venv-tools/vlm-python/bin/python -m data.prepare_multimodal \
+  --pool data-cache/mm-source-pool/examples.sqlite \
+  --external data-cache/visual-benchmarks --screening data-cache/benchmark-inputs \
+  --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json \
+  --caption-prompts configs/multimodal/caption-prompts.json --coco data-cache/coco2017 \
+  --output /mnt/mini-motif-storage/Mini-Motif-VL/data-cache/multimodal
+```
+
 단계별 연속 실행에는 `bash scripts/run_common_decoder.sh`와 `bash scripts/run_alignment_to_teacher.sh`를 사용한다. 기본 VLM 실행 위치는 `runs/vlm-series-20261128`이며 `VLM_RUNS`로 체크포인트 저장 경로를 지정할 수 있다. 후자는 모든 Alignment 후보의 동일한 표본 순서·학습량·scheduler를 확인한 뒤 마지막 Caption VAL CE로 선정하고 CP-3·4와 Teacher 응답 생성으로 이어간다. 사람 검수를 완료해 `paired.jsonl`을 확정한 뒤 `.venv-tools/vlm-python/bin/python scripts/run_vlm_series.py --phase cp5`를 실행한다. 각 분기는 같은 CP-4에서 출발하며, 최종 VAL을 기준으로 데모 체크포인트를 기록한다.
 
 Teacher 검수 파일은 기본적으로 `runs/vlm-series-20261128/teacher/review-requests.jsonl`에 생성된다. 검수 결정 파일 `review-decisions.jsonl` 또는 확정된 `paired.jsonl`이 준비되면 `bash scripts/run_reviewed_cp5_and_evaluation.sh`로 CP-5와 최종 평가를 이어간다. `scripts/run_final_evaluation.py`는 VAL 선정 결과·체크포인트 해시를 확인한 뒤 ImageNet-100, 내부 LM/VLM, KoBEST·KMMLU, TextVQA·DocVQA·K-MMBench를 평가한다. 고정 VAL manifest의 과제별 첫 표본에서 실제 데모 응답을 생성한다.

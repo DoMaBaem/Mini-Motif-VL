@@ -1,0 +1,112 @@
+{
+  "seed": 42,
+  "caption_prompts": {
+    "ko": "이미지를 설명해 주세요.",
+    "en": "Describe the image."
+  },
+  "tokenizer_sha256": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "external_sha256": "7298f89df12ca27c5b88a41066b9726389d6abaf8dc16200e388465cd595a81c",
+  "source_revision": [
+    "4c0bdb2f3172a7fe4b458510ffd91accb2ed779b",
+    "59be0b68845f315abc2e443a2cdf73326d20ce9e",
+    "847a98a779b1652d65111daf20c972dfcd333605"
+  ],
+  "stages": {
+    "val": {
+      "counts": {
+        "en_vqa": 150,
+        "ko_caption": 350,
+        "en_caption": 150,
+        "ko_vqa": 150,
+        "docvqa": 100,
+        "textvqa": 100
+      },
+      "groups": 1000,
+      "images": 1000,
+      "sha256": "76b5974bc84d59500348952524a51a05d5b09eedef275bd7b00617581aa645e1"
+    },
+    "test": {
+      "counts": {
+        "ko_caption": 350,
+        "en_caption": 150,
+        "en_vqa": 150,
+        "textvqa": 100,
+        "docvqa": 100,
+        "ko_vqa": 150
+      },
+      "groups": 1000,
+      "images": 1000,
+      "sha256": "fd14f574a8953cff25d0fc2531a495bde36c743468fb75f98bf8b951d52b772f"
+    },
+    "alignment": {
+      "counts": {
+        "ko_caption": 14000,
+        "en_caption": 6000
+      },
+      "groups": 20000,
+      "images": 20000,
+      "sha256": "401873b5fa80050a32edbcdf90b016a2fd53df0a95fd42f649728ec9d6a5d174"
+    },
+    "joint": {
+      "counts": {
+        "textvqa": 1000,
+        "ko_caption": 2800,
+        "en_caption": 1200,
+        "ko_vqa": 2000,
+        "en_vqa": 2000,
+        "docvqa": 1000
+      },
+      "groups": 10000,
+      "images": 10000,
+      "sha256": "1f5d20e678079536a57f34a81ddd15be6d617059664a7d6eeae363225afbf8ff"
+    },
+    "sft": {
+      "counts": {
+        "en_vqa": 1000,
+        "textvqa": 1000,
+        "ko_vqa": 7000,
+        "docvqa": 1000
+      },
+      "groups": 10000,
+      "images": 10000,
+      "sha256": "60bfe5d80c5f14e02d90cb62e7b503bacf52eb9502fed0731f6f9e9dd67e90e4"
+    },
+    "teacher_candidates": {
+      "counts": {
+        "ko_vqa": 1400,
+        "en_vqa": 200,
+        "textvqa": 200,
+        "docvqa": 200
+      },
+      "groups": 2000,
+      "images": 2000,
+      "sha256": "4a3e66cd648d4887d264e67df690e5283307a60ca3143a628450f5aa3decb692"
+    }
+  },
+  "unique_images": 34154,
+  "dataset_sha256": "72e72b136ff8e78389f867f65c4a86c1f203d53ef37cd3822b11b6679f53fb3b",
+  "benchmark_screening_sha256": "c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6",
+  "training_inputs": {
+    "alignment": {
+      "samples": 20000,
+      "updates": 1250,
+      "effective_target_tokens": 253497,
+      "val_samples": 500,
+      "ordered_exposures_sha256": "8a2780acb5ba3269332a3712079607e63ffcfdd0a5a94b1a487bf652ceace08e"
+    },
+    "joint": {
+      "samples": 10000,
+      "updates": 625,
+      "effective_target_tokens": 236215,
+      "val_samples": 1000,
+      "ordered_exposures_sha256": "aecf23611edeabdf2e78b2c8b40383f0d4ef10e0ba5006f4e9956aeb8214eae0"
+    },
+    "sft": {
+      "samples": 10000,
+      "updates": 625,
+      "effective_target_tokens": 606440,
+      "val_samples": 1000,
+      "ordered_exposures_sha256": "6dfabfb6e8d368a5d5428eafdd3149dc96e26bca75aa92b61c065cc0dd9bbe44"
+    }
+  }
+}

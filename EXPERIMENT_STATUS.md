@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-11-29 06:15 KST — 실데이터 Alignment·Joint·SFT 목록 준비 및 검증
+
+- `configs/multimodal/caption-prompts.json`에 한국어 “이미지를 설명해 주세요.”와 영어 “Describe the image.”를 고정했다. Google 연구계획서의 Alignment 방법 표에도 반영했다.
+- 학습 준비 코드 `ca7d63df8a1819941fe8082b6d251d3af21137d0`, 생성 명령과 원천 인수는 `runs/multimodal-manifests-console-3TqSpwmf/console.log`. 고정 revision의 로컬 캐시로 6개 manifest와 이미지 34,154장을 구축했다. 저장 경로 `/mnt/mini-motif-storage/Mini-Motif-VL/data-cache/multimodal`, 학습 대기열 경로 `data-cache/multimodal`. 데이터셋 SHA-256 `72e72b136ff8e78389f867f65c4a86c1f203d53ef37cd3822b11b6679f53fb3b`.
+- Alignment 20,000장(한국어 14,000 + 영어 6,000), VAL caption 500장. 각 후보의 1 epoch 입력에서 253,497개 유효 응답 target, 1,250 step. 동일 데이터 순서 해시 `8a2780acb5ba3269332a3712079607e63ffcfdd0a5a94b1a487bf652ceace08e`. Joint / Instruction SFT도 각 10,000장, 625 step 입력을 검증했다. 이 수치는 준비된 입력 기준이다.
+- `.venv-tools/vlm-python/bin/python scripts/verify_multimodal_inputs.py --data data-cache/multimodal --output results/multimodal-manifests.json`. 실제 학습 로더와 응답 마스크·입력 크기, 언어별 수량, 훈련/VAL/Test 이미지 그룹 분리, 외부 벤치마크 이미지·문항 제외 검증 통과. 검증 로그 `runs/multimodal-input-audit-console-7Tw86HOh/console.log`. Teacher 목록은 최초 생성 후보 2,000건이며, CP-5 최종 학습 목록은 Teacher 생성·검수 및 필요시 동일 과제 보충 후 확정한다. 다음 학습은 200M CP-1 완료 후 C4·G*·B0 Alignment다.
+
 ## 2026-11-29 06:10 KST — 최종 Vision 연산 시간 측정 연결
 
 - 최종 평가에서 B0와 Alignment VAL로 선정된 후보의 Vision 본학습 체크포인트를 `analysis.kernel_profile`로 측정한다. 기본 출력은 `results/final-evaluation/<variant>-operator-profile.json`이다. B0가 선정되면 한 번만 실행한다.
