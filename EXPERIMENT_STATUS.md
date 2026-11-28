@@ -1,5 +1,10 @@
 # Experiment status
 
+## 2026-11-29 06:10 KST — 최종 Vision 연산 시간 측정 연결
+
+- 최종 평가에서 B0와 Alignment VAL로 선정된 후보의 Vision 본학습 체크포인트를 `analysis.kernel_profile`로 측정한다. 기본 출력은 `results/final-evaluation/<variant>-operator-profile.json`이다. B0가 선정되면 한 번만 실행한다.
+- 현재 C4·G*·B0 파일을 읽어 SHA-256을 대조하고 호출 대역으로 후보 선택, 중복 방지, 재실행, 다른 체크포인트 결과 거부를 검증했다. 로그 `runs/final-vision-profile-check-console-OvDNJMbN/console.log`. 실제 GPU 시간은 최종 후보 확정 후 기록한다.
+
 ## 2026-11-29 05:25 KST — Decoder 100M 정기 검증, 75M·100M 체크포인트 확인
 
 - 80M, step 9,792. VAL task CE 5.267723 (한국어 5.185788, 영어 5.458906), auxiliary loss 0.00167901.
