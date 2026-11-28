@@ -1,5 +1,14 @@
 # Experiment status
 
+## 2026-11-28 15:31 KST — Vision 비교 및 본학습 진단 완료, Decoder 20M 체크포인트 확인
+
+- 내부 Vision 12종과 DeiT-S/16 각 10 epoch 완료. Alignment 대상 C4(최종 VAL CE 2.507414, Top-1 38.10%), G*(2.569622, 37.50%) 및 B0(2.763667, 33.14%). 선택 근거와 해시는 `results/vision-full-20261128/selection-finalists.json`.
+- 본학습 고정 VAL256 표현 분석 5종 × 6시점과 동일 16장 loss landscape 3종 × 6시점이 완료됐다. 그림·측정 CSV는 `results/vision-full-20261128/diagnostics/`, 측정 실행 로그는 `runs/vision-full-diagnostics-latest.log`. 13개 모델의 Train/VAL 곡선·요약은 `results/vision-full-20261128/curves/all-ce.png` 및 `all-summary.csv`, 실행 명령·개별 경로는 `runs/vision-all-full-curves-console-aD1cNb6x/console.log`.
+- Decoder 사전학습은 11:30 KST에 시작했다. 승인된 200M target(140M KO/60M EN) 스케줄. 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`, 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 콘솔 `runs/cp1-console-DKzajbLI/console.log`, 누적 토큰·Task CE·aux 및 층별 라우팅 지표 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`.
+- 10M, step 1,224: 고정 0.5M VAL task CE 7.342203 (KO 7.333124, EN 7.363387), aux 0.00158014. 체크포인트 `runs/cp1-language-299ca2b2f83b/cp-1-language-10m.pt`, 검증 SHA-256 `86cf0bd3660b5f05ce90933c0d7882b3afef8d8b4048e7560b5b93e8fd3a3ff7`.
+- 20M, step 2,448: 고정 0.5M VAL task CE 6.495304 (KO 6.470767, EN 6.552555), aux 0.00160169. 체크포인트 `runs/cp1-language-299ca2b2f83b/cp-1-language-20m.pt`, 검증 SHA-256 `0d5b643a37a1077e8a27e8c95bde4857104f162a863207f9c142f4cdda6510c0`.
+- 중간 체크포인트 파일 해시가 기록과 일치했다. 검증 로그 `runs/cp1-20m-verify-console-rttKDIAZ/console.log`, 층별 검증 측정은 `results/language-20m-validation.json`. 10M→20M VAL 완료 시각 간격은 약 1시간 43분. 이 속도가 유지되면 200M 도달 예상은 11월 29일 22시 전후 KST. 15:29 KST 디스크 여유 5.3 GiB, 이후 5개 체크포인트는 현재 크기 기준 합계 약 9.0 GiB. 추가 저장 경로 확인 필요.
+
 ## 2026-11-28 11:23 KST — GSTAR 10-epoch 본학습 완료
 
 - Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.569622, Top-1 37.50%, 최저 정기 VAL CE 2.569622. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
