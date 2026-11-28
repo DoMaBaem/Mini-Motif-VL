@@ -1,5 +1,40 @@
 # Experiment status
 
+## 2026-11-28 11:23 KST — GSTAR 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.569622, Top-1 37.50%, 최저 정기 VAL CE 2.569622. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
+- 전체 wall 0.9468시간, peak allocated 0.693 GiB. 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. `bash scripts/run_logged.sh gstar-full .venv/bin/python -m training.vision --variant gstar --full --selection results/vision-full-20261128/selection-hybrid.json`. 로그 `runs/gstar-full-20261128T012659Z-eaad590a/metrics.jsonl`, 체크포인트 `runs/gstar-full-20261128T012659Z-eaad590a/cp-1-vision-gstar.pt`, SHA-256 `993b021f93ed91346aef58080593316057223dd3f4d4989df3911f0dd379c195`. 최종 성능과 GPU 측정 `results/vision-full-20261128/gstar.json`.
+
+## 2026-11-28 10:26 KST — G0 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.738241, Top-1 33.44%, 최저 정기 VAL CE 2.738241. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
+- 전체 wall 0.2303시간, peak allocated 0.353 GiB. 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. `bash scripts/run_logged.sh g0-full .venv/bin/python -m training.vision --variant g0 --full`. 로그 `runs/g0-full-20261128T011305Z-b59a2ef7/metrics.jsonl`, 체크포인트 `runs/g0-full-20261128T011305Z-b59a2ef7/cp-1-vision-g0.pt`, SHA-256 `a234013d739c2507731b5f646d98f0287ef88bcfe1affb4536de708846341e8d`. 최종 성능과 GPU 측정 `results/vision-full-20261128/g0.json`.
+
+## 2026-11-28 10:12 KST — C4 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.507414, Top-1 38.10%, 최저 정기 VAL CE 2.507414. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
+- 전체 wall 0.9520시간, peak allocated 0.694 GiB. 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. `bash scripts/run_logged.sh c4-full .venv/bin/python -m training.vision --variant c4 --full --selection results/vision-full-20261128/selection-axes.json`. 로그 `runs/c4-full-20261128T001549Z-45f517c8/metrics.jsonl`, 체크포인트 `runs/c4-full-20261128T001549Z-45f517c8/cp-1-vision-c4.pt`, SHA-256 `39120a5fd3ca4697bab64aada9997ca0a22a17de9cee50f0013d570efaf793d3`. 최종 성능과 GPU 측정 `results/vision-full-20261128/c4.json`.
+
+## 2026-11-28 09:15 KST — C3 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.652764, Top-1 35.36%, 최저 정기 VAL CE 2.652764. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
+- 전체 wall 0.8896시간, peak allocated 0.657 GiB. 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. `bash scripts/run_logged.sh c3-full .venv/bin/python -m training.vision --variant c3 --full --selection results/vision-full-20261128/selection-axes.json`. 로그 `runs/c3-full-20261127T232218Z-7e18d683/metrics.jsonl`, 체크포인트 `runs/c3-full-20261127T232218Z-7e18d683/cp-1-vision-c3.pt`, SHA-256 `f177d4017c753e93721782559943c7509f81f63d4d4fd934410c5be23ea3c903`. 최종 성능과 GPU 측정 `results/vision-full-20261128/c3.json`.
+
+## 2026-11-28 08:22 KST — C2 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.607960, Top-1 35.88%, 최저 정기 VAL CE 2.607960. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
+- 전체 wall 0.7866시간, peak allocated 0.621 GiB. 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. `bash scripts/run_logged.sh c2-full .venv/bin/python -m training.vision --variant c2 --full --selection results/vision-full-20261128/selection-axes.json`. 로그 `runs/c2-full-20261127T223459Z-5f51c377/metrics.jsonl`, 체크포인트 `runs/c2-full-20261127T223459Z-5f51c377/cp-1-vision-c2.pt`, SHA-256 `7811db77330683ff2451718243475549b75e652d939878ac1b0eaaea61764384`. 최종 성능과 GPU 측정 `results/vision-full-20261128/c2.json`.
+
+## 2026-11-28 07:34 KST — C1 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.556571, Top-1 37.14%, 최저 정기 VAL CE 2.556571. Tokens@Loss(4.50, 4.00) 2,941,568, 5,880,000.
+- 전체 wall 0.4579시간, peak allocated 0.495 GiB. 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. `bash scripts/run_logged.sh c1-full .venv/bin/python -m training.vision --variant c1 --full --selection results/vision-full-20261128/selection-axes.json`. 로그 `runs/c1-full-20261127T220724Z-3f25016a/metrics.jsonl`, 체크포인트 `runs/c1-full-20261127T220724Z-3f25016a/cp-1-vision-c1.pt`, SHA-256 `e1d1d289eb08eb1b0b36da39537904143bd6d9b811de1f33fe45a00066a4e759`. 최종 성능과 GPU 측정 `results/vision-full-20261128/c1.json`.
+
+## 2026-11-28 07:07 KST — DEIT-S16 10-epoch 본학습 완료
+
+- Train 300,000장 노출, 58,800,000 patch tokens, 18,750 step. 최종 VAL 5,000장 CE 2.921369, Top-1 30.20%, 최저 정기 VAL CE 2.921369. Tokens@Loss(4.50, 4.00) 2,941,568, 8,821,568.
+- 전체 wall 0.2168시간, peak allocated 0.446 GiB. 코드 `59ddc2857bd55166a814b5da0e1a65a901850897`. `bash scripts/run_logged.sh deit-s16-full .venv/bin/python -m training.vision --variant deit-s16 --full`. 로그 `runs/deit-s16-full-20261127T215409Z-31c9da52/metrics.jsonl`, 체크포인트 `runs/deit-s16-full-20261127T215409Z-31c9da52/cp-1-vision-deit-s16.pt`, SHA-256 `f3859e8117e29f696e912c1b848b4d86215d180cc584f0e76cf89d98cfa39964`. 최종 성능과 GPU 측정 `results/vision-full-20261128/deit-s16.json`.
+
 ## 2026-11-28 06:58 KST — 본학습 진단 입력 검증
 
 - B0·A1·F2·R1·R2에서 0/10/25/50/75/100%에 해당하는 30개 실제 체크포인트를 CPU mmap으로 열어 step과 설정 해시를 대조했다. 진행률별 step은 0, 1,875, 4,688, 9,375, 14,063, 18,750이다. `.venv/bin/python scripts/run_vision_diagnostics.py --list-checkpoints`로 경로를 확인한다.
