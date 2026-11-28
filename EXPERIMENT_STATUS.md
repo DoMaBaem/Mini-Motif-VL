@@ -1,5 +1,11 @@
 # Experiment status
 
+## 2026-11-28 18:41 KST — Decoder 30M·40M 정기 검증 완료
+
+- 30M, step 3,672. 고정 0.5M targets에서 VAL task CE 6.096542 (한국어 6.057715, 영어 6.187139), auxiliary loss 0.00162395.
+- 40M, step 4,896. 고정 0.5M targets에서 VAL task CE 5.824888 (한국어 5.767638, 영어 5.958470), auxiliary loss 0.00163934.
+- 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`, 학습 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 원시 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 누적 정기 검증표 `results/language-validation-200m.csv`. 최근 체크포인트 `runs/cp1-language-299ca2b2f83b/cp-1-language-20m.pt`, 다음 저장은 50M.
+
 ## 2026-11-28 15:39 KST — Decoder 체크포인트 저장소 전환
 
 - 사용자 승인 후 ext4 볼륨을 읽기 전용으로 확인하고 `/mnt/mini-motif-storage/Mini-Motif-VL`에 전용 폴더를 만들었다. 복사 이후 가용 공간은 236 GiB. Decoder 0/10M/20M 체크포인트를 복사하여 학습 로그에 기록한 SHA-256과 모두 대조했다.
