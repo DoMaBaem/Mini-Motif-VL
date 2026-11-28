@@ -1,5 +1,14 @@
 # Experiment status
 
+## 2026-11-29 05:25 KST — Decoder 100M 정기 검증, 75M·100M 체크포인트 확인
+
+- 80M, step 9,792. VAL task CE 5.267723 (한국어 5.185788, 영어 5.458906), auxiliary loss 0.00167901.
+- 90M, step 11,016. VAL task CE 5.157029 (한국어 5.063495, 영어 5.375275), auxiliary loss 0.00168707.
+- 100M, step 12,240. VAL task CE 5.057168 (한국어 4.965235, 영어 5.271679), auxiliary loss 0.00169601.
+- 75M 체크포인트 `runs/cp1-language-299ca2b2f83b/cp-1-language-75m.pt`, 검증 SHA-256 `767bb46a80c5638e4d6ba1d229f5d3e24226bd7b9f0440fb0d414efe846ecabd`.
+- 100M 체크포인트 `runs/cp1-language-299ca2b2f83b/cp-1-language-100m.pt`, 검증 SHA-256 `8624e620ec32df147983e8a1990e4d8441baa87d90f7ed3994f816c2d0b854b3`.
+- 실행 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`, 학습 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 원시 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 누적 검증표 `results/language-validation-200m.csv`. 다음 정기 검증은 110M, 다음 저장은 150M이다.
+
 ## 2026-11-29 00:16 KST — Decoder 50M 체크포인트 및 70M까지 정기 검증
 
 - 50M, step 6,120. 고정 0.5M targets에서 VAL task CE 5.661545 (한국어 5.609471, 영어 5.783050), auxiliary loss 0.00164852.
