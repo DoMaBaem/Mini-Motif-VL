@@ -1,0 +1,32 @@
+{
+  "round": "initial",
+  "responses": 2000,
+  "settings": {
+    "generation": "greedy",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "max_new_tokens": 64,
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "precision": "bfloat16",
+    "processor_model": "Qwen/Qwen3-VL-2B-Instruct",
+    "processor_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+    "quantization": "none",
+    "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+    "source": "41e823f40727cb99cc70041943c4dc8181c6ea26773ca561fba05a9d5ff1aaec",
+    "torch": "2.7.1+cu128",
+    "transformers": "4.57.1"
+  },
+  "review_counts": {
+    "needs_human": 1212,
+    "rejected": 422,
+    "accepted": 366
+  },
+  "requests_sha256": "a3dcdb560405d1d1c03e25ad82f9d0340143ce4ccc78049c952949860c1a042b",
+  "requests": 1212,
+  "decisions_at_export": 0,
+  "pending_by_task": {
+    "ko_vqa": 1119,
+    "en_vqa": 93
+  },
+  "generation_seconds": 781.8949592947029,
+  "peak_allocated_bytes": 7504405504
+}
