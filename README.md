@@ -159,3 +159,44 @@ Vision 조합과 Alignment 후보 선정을 마치면 `scripts/run_vision_combin
 - [멀티모달 데이터](results/multimodal-manifests.json) 및 [Teacher 예비](results/teacher-reserve.json). 최초 2,000건과 예비 8,454건을 확보했다. 자유형 답변은 사람이 확인하고 수량·OCR·객관식은 확정 유형에 따라 원천 정답과 대조한다. 대기열은 중단된 단계의 실제 소스·부모·데이터 해시를 검사하고, 기존 optimizer·RNG·로그를 이어간다.
 - [KoBEST·KMMLU 입력](results/language-evaluation-input-audit.json). 공식 구분 공백을 보존해 질문과 후보를 독립 인코딩한다. 고정 17,322개 후보의 NFC 원문을 전부 복원했다. 최종 점수는 선정된 모델로 평가할 때 기록한다.
 - [CP-1의 170M까지 Train·VAL CE](results/language-loss-through-170m/loss.png)와 [Vision mapping 진단](results/vision-full-20261128/diagnostics/mapping-outliers-cpu/mapping-outliers.png). Vision 보조 분석은 동일 VAL 256장과 기존 가중치를 CPU BF16에서 사용했다. 최종 VLM 평가는 문항별 전처리·생성 시간, CUDA latency·VRAM, 문맥 초과 정보를 저장하고 중단 후 저장된 응답에서 점수를 복원한다.
+
+### 학습 로그와 검수
+
+현재 CP-1의 원시 로그는 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`이다. 아래 명령은 누적 target 수, CE, auxiliary loss를 한 줄씩 표시한다. [정기 검증표](results/language-validation-200m.csv)에서 같은 500K targets의 검증값을 비교할 수 있다.
+
+```bash
+tail -n 1 -F runs/cp1-language-299ca2b2f83b/metrics.jsonl | python3 -u -c 'import json,sys
+for r in map(json.loads, sys.stdin):
+    if r["event"] == "train":
+        print(r["timestamp_utc"], r["step"], r["target_tokens"], r["task_ce"], r["auxiliary_loss"])'
+```
+
+`python -m analysis.language_milestone --watch 45`는 180M·190M·200M의 검증 로그를 읽어 CSV와 EXPERIMENT_STATUS.md에 기록한다. 200M에서는 최종 체크포인트의 SHA-256과 완료 요약도 검사한다. 노트북에서는 `journalctl --user -u mini-motif-cp1-milestones -f`로 이 서비스의 출력을 볼 수 있다.
+
+Teacher가 검수 요청을 생성하면 노트북의 그래픽 세션에서 다음 명령으로 이미지·질문·응답을 한 건씩 확인한다. 결정은 해당 라운드에 즉시 저장되며 같은 명령으로 이어서 검수할 수 있다.
+
+```bash
+.venv-tools/vlm-python/bin/python scripts/review_teacher.py
+```
+
+### 최종 결과표와 제출 파일
+
+[170M 시점 진행 발표자료](results/progress-170m.pptx)에는 Vision 13개 모델의 검증 결과와 CP-1의 토큰별 손실 곡선이 있다.
+
+`bash scripts/run_reviewed_cp5_and_evaluation.sh`가 두 CP-5 분기와 최종 평가를 마치면 `results/final-report/`에 표·그래프, 데모 응답 및 출처별 해시를 생성한다. `runs/submission/`에는 소스 ZIP, 모델 카드, 한국어 발표자료와 자막·합성 내레이션을 포함한 5분 MP4를 생성한다. 소스 ZIP의 내용과 파일 권한을 지정한 Git 커밋과 대조한다.
+
+최종 데모 폴더는 체크포인트 볼륨의 `runs/vlm-series-20261128/submission/student-demo/`에 생성된다. 이 폴더의 추론 가중치·모델 설정·SuperBPE 토크나이저·모델 카드를 함께 옮겨 사용할 수 있다. 제출 ZIP을 푼 저장소에서 프로젝트의 VLM 실행 환경과 `safetensors==0.8.0`을 사용한다. 아래 예시는 데모 폴더를 저장소 루트에 두었을 때의 명령이다.
+
+```bash
+python -m demo.generate --bundle student-demo --image example.jpg --prompt '이미지에 무엇이 있나요?'
+```
+
+발표자료의 Python 환경은 별도로 설치한다. 노트북에서 사용한 시스템 패키지는 `fonts-noto-cjk`, `libespeak-ng1`, `espeak-ng-data`다. 아래는 저장된 실측값을 사용해 진행 발표본을 만들거나 소스 ZIP만 다시 만드는 명령이다. 최종 평가를 마친 뒤 `--mode final`을 사용한다.
+
+```bash
+python3 -m venv .venv-tools/submission-python
+.venv-tools/submission-python/bin/python -m pip install 'python-pptx==1.0.2' 'pillow==13.0.0' 'imageio-ffmpeg==0.6.0'
+.venv-tools/submission-python/bin/python scripts/build_presentation.py --mode progress
+.venv-tools/submission-python/bin/python scripts/build_presentation_video.py --mode progress
+python3 scripts/prepare_submission.py --revision refs/remotes/origin/main --archive-only
+```

@@ -1,7 +1,9 @@
 """Generate a response to an image and a prompt from a trained CP-3/4/5 student."""
 import argparse
+import json
 import time
 from contextlib import contextmanager
+from dataclasses import asdict
 from functools import wraps
 from pathlib import Path
 
@@ -11,7 +13,7 @@ from tokenizers import Tokenizer
 
 from data.language import file_hash
 from data.multimodal import pixels
-from models.decoder import Decoder
+from models.decoder import Decoder, DecoderConfig
 from models.vision import VisionEncoder
 from models.vlm import Student
 from training.candidates import from_checkpoint
@@ -74,19 +76,80 @@ def time_model_generation(device, stats):
     stats["cuda_elapsed_ms"] = first.elapsed_time(last) if gpu else None
 
 
+BUNDLE_FORMAT = "mini-motif-student-v1"
+BUNDLE_FILES = {"config.json", "model.safetensors", "tokenizer.json"}
+DEMO_STAGES = ("joint", "sft", "extra_sft", "kd")
+
+
+def bundle_metadata(config, config_hash):
+    return dict(format=BUNDLE_FORMAT, config_sha256=config_hash, checkpoint_sha256=config["checkpoint_sha256"],
+                tokenizer_sha256=config["tokenizer_sha256"])
+
+
+def verify_bundle(path):
+    """Verify portable files and their cross-binding before model construction."""
+    from safetensors import safe_open
+
+    path = Path(path)
+    if not path.is_dir() or not (path/"manifest.json").is_file():
+        raise ValueError("incomplete portable Student bundle")
+    names = {p.name for p in path.iterdir()}
+    if names - (BUNDLE_FILES | {"manifest.json","README.md"}) or (path/"manifest.json").is_symlink():
+        raise ValueError("unexpected files in portable Student bundle")
+    manifest = json.loads((path/"manifest.json").read_text())
+    files = manifest["files"]
+    if manifest["format"] != BUNDLE_FORMAT or set(files) != BUNDLE_FILES:
+        raise ValueError("unexpected portable Student format or file list")
+    for filename,digest in files.items():
+        local = path/filename
+        if not local.is_file() or local.is_symlink() or file_hash(local) != digest:
+            raise ValueError(f"portable bundle file missing or checksum mismatch: {filename}")
+    config = json.loads((path/"config.json").read_text())
+    source = manifest["source"]
+    if (config["format"] != BUNDLE_FORMAT or config["stage"] not in DEMO_STAGES
+            or any(config[k] != source[k] for k in ("checkpoint_sha256","tokenizer_sha256","stage","variant"))
+            or config["tokenizer_sha256"] != files["tokenizer.json"] or config["decoder_config"] != asdict(DecoderConfig())
+            or config["output_projection"] != "language.embedding.weight" or config["post_multiplier"] not in (1.0,2.0)):
+        raise ValueError("portable bundle configuration, selection or tokenizer mismatch")
+    from_checkpoint(config["vision_config"])
+    with safe_open(str(path/"model.safetensors"),framework="pt",device="cpu") as tensors:
+        metadata = tensors.metadata() or {}
+    if any(metadata.get(k) != v for k,v in bundle_metadata(config,files["config.json"]).items()):
+        raise ValueError("portable weights originate from a different checkpoint, tokenizer or config")
+    return manifest,config
+
+
+def build_student(vision_config, multiplier):
+    model = Student(VisionEncoder(vision_config,42,False),Decoder())
+    model.vision.post_multiplier = multiplier
+    return model
+
+
 class Generator:
     def __init__(self, checkpoint, tokenizer, device):
         saved = load(checkpoint)
-        if (not saved["complete"] or saved["stage"] not in ("joint","sft","kd","extra_sft")
-                or saved["tokenizer"] != file_hash(tokenizer)):
+        if (not saved["complete"] or saved["stage"] not in DEMO_STAGES or saved["tokenizer"] != file_hash(tokenizer)):
             raise ValueError("expected completed CP-3/4/5 with matching tokenizer")
         self.device = torch.device(device)
         self.tokenizer = Tokenizer.from_file(str(tokenizer))
         config = from_checkpoint(saved["vision_config"]) if "vision_config" in saved else VISION_VARIANTS[saved["variant"]]
-        self.model = Student(VisionEncoder(config,42,False),Decoder())
-        self.model.vision.post_multiplier = saved["post_multiplier"]
+        self.model = build_student(config,saved["post_multiplier"])
         self.model.load_state_dict(saved["model"])
         self.model.to(self.device).eval()
+
+    @classmethod
+    def from_bundle(cls, bundle, device="cuda"):
+        from safetensors.torch import load_model
+
+        root = Path(bundle)
+        _,config = verify_bundle(root)
+        self = cls.__new__(cls)
+        self.device = torch.device(device)
+        self.tokenizer = Tokenizer.from_file(str(root/"tokenizer.json"))
+        self.model = build_student(from_checkpoint(config["vision_config"]),config["post_multiplier"])
+        load_model(self.model,str(root/"model.safetensors"),strict=True,device="cpu")
+        self.model.to(self.device).eval()
+        return self
 
     @timed_generation
     @torch.inference_mode()
@@ -134,11 +197,16 @@ class Generator:
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    for key in ("checkpoint","tokenizer","image"):
-        p.add_argument("--"+key,type=Path,required=True)
+    weights = p.add_mutually_exclusive_group(required=True)
+    weights.add_argument("--checkpoint",type=Path)
+    weights.add_argument("--bundle",type=Path,help="Directory containing the exported Student and tokenizer")
+    p.add_argument("--tokenizer",type=Path,help="Tokenizer accompanying a native training checkpoint")
+    p.add_argument("--image",type=Path,required=True)
     p.add_argument("--prompt",required=True)
     p.add_argument("--device",default="cuda")
     args = p.parse_args()
-    generate = Generator(args.checkpoint,args.tokenizer,args.device)
+    if bool(args.checkpoint) != bool(args.tokenizer):
+        p.error("--tokenizer is required with --checkpoint and is included in --bundle")
+    generate = Generator.from_bundle(args.bundle,args.device) if args.bundle else Generator(args.checkpoint,args.tokenizer,args.device)
     with Image.open(args.image) as img:
         print(generate.answer(img,args.prompt))
