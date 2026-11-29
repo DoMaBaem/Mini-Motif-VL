@@ -1,0 +1,10 @@
+{
+  "variant": "c4",
+  "checkpoint": "runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d/cp-2.pt",
+  "by_candidate": {
+    "c4": 4.786977472481738,
+    "gstar": 4.792210958414445,
+    "b0": 4.798284404140985
+  },
+  "metric": "final caption VAL CE"
+}
