@@ -428,3 +428,10 @@ Ubuntu 26.04.1 LTS, GPU·드라이버·PyTorch 기록은 각 run의 `environment
 
 - `python -m analysis.kernel_profile --checkpoint runs/b0-pilot-20261127T173252Z-ef18c535/step-000100.pt --output results/vision-pilot-20261128/b0-operator-profile.json`. B0 Pilot BF16, batch 16, 실제 레이어 입력에서 독립 연산을 warmup 20회 후 100회 측정. 중앙값 L7 Window Attention 528.75 µs, L8 Global Attention 477.74 µs, FFN 337.04 µs, residual add 36.83 µs. CUPTI 12.8.57의 cuptiProfilerInitialize가 코드 2(INVALID_DEVICE)를 반환했고 CUDA kernel trace 수는 0이었다. 개별 kernel 시간·DRAM bytes·AI는 N/A. `runs/b0-operator-profile-console-ViUV7gHG/console.log`, 연구계획서 §3.5 반영.
 - `python -m tokenizer.reference --output results/motif-tokenizer-reference.json`. Motif-3 공식 tokenizer revision `2ed2ed5cfabffa10fdabb2fc0d0288f8e6de893a`, SHA-256 `956d8a693e0ede5283c803aba3fe1d4b46b202d9faac007f947c6f5b61ce7864`, 실제 vocab 220,160개. 한·영 합성 공백/개행 복원 점검 통과. `runs/motif-tokenizer-console-koFAyJof/console.log`. 고정 한·영 각 1,000문서 BPT/TPC·복원·처리량 비교는 별도 실행.
+
+## 2026-11-29 18:36 KST — Decoder 180M 정기 VAL
+
+- Step 22,032, 고정 VAL 한국어 350,000 / 영어 150,000 targets. Task CE 4.714820, 한국어 4.612910, 영어 4.952612, auxiliary loss 0.00172535.
+- CP-0 기록부터 VAL 종료까지 31.101시간, 직전 10M 구간 1.777시간. 학습 커밋 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`. 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 마지막 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt` (SHA-256 `a32b905e2efed18266cdfa6b01ba1777bdb93b2b2c9c7b6f616fef2efe7ebd1c`). [누적 검증표](results/language-validation-200m.csv) · [실측 근거](results/language-milestones-180-200m.json)
+
+<!-- cp1-language-val-180000000-1e6570648da88a638c02db96fee4b1b51fe1dc2a-2026-11-29T09:36:19.284534+00:00 -->

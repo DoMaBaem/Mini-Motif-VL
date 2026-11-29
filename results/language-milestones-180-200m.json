@@ -1,0 +1,34 @@
+{
+  "scope": "Observed CP-1 regular validation and elapsed wall time from the logged CP-0 checkpoint",
+  "milestones": [
+    {
+      "target_tokens": 180000000,
+      "step": 22032,
+      "timestamp_utc": "2026-11-29T09:36:19.284534+00:00",
+      "val_task_ce": 4.7148204785766605,
+      "val_auxiliary_loss": 0.0017253529007728065,
+      "ko_val_ce": 4.612909933122907,
+      "en_val_ce": 4.952611751302084,
+      "val_targets_by_language": {
+        "ko": 350000,
+        "en": 150000
+      },
+      "wall_seconds_since_cp0": 111963.50531,
+      "interval_wall_seconds": 6398.023197,
+      "interval_targets_per_wall_second": 1562.9827670348159,
+      "last_logged_checkpoint": {
+        "path": "runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt",
+        "sha256": "a32b905e2efed18266cdfa6b01ba1777bdb93b2b2c9c7b6f616fef2efe7ebd1c",
+        "target_tokens": 150000000
+      },
+      "code_commit": "1e6570648da88a638c02db96fee4b1b51fe1dc2a",
+      "metrics_path": "runs/cp1-language-299ca2b2f83b/metrics.jsonl",
+      "train_targets_by_language": {
+        "ko": 126000000,
+        "en": 54000000
+      },
+      "train_command": ".venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json",
+      "launch_log": "runs/cp1-console-DKzajbLI/console.log"
+    }
+  ]
+}
