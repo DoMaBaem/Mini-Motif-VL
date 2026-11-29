@@ -32,7 +32,7 @@ def normalized(text):
     return " ".join(unicodedata.normalize("NFC", text).casefold().split())
 
 
-def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candidates):
+def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candidates, *, frozen=None):
     meta = json.loads((visual/"metadata.json").read_text())
     holdouts = visual/"holdout-groups.jsonl"
     if file_hash(holdouts) != meta["holdout_groups_sha256"]:
@@ -87,7 +87,7 @@ def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candi
                          task=task, language="ko" if task.startswith("ko_") else "en", image_sha256=rgb,
                          image_group=gid, native_group=native, image="images/"+rgb+".img",
                          prompt=prompt,answer=answer,locator=locator)
-                if stage == "teacher_candidates":
+                if stage in ("teacher_candidates", "teacher_reserve"):
                     # Exact OCR and count matches can be audited automatically; other responses require review.
                     stripped = answer.strip()
                     numeric = stripped.isdecimal() and any(v in normalized(prompt) for v in ("how many","몇 개","몇 명","몇 마리"))
@@ -96,9 +96,20 @@ def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candi
                 break
             if len(result)==count:
                 break
-        if len(result)!=count:
+        if count is not None and len(result)!=count:
             raise ValueError(f"{stage}/{task}: {len(result)} eligible groups, need {count}; extend the source cache")
         return result
+    if frozen is not None:
+        for stage, rows in frozen.items():
+            for row in rows:
+                gid = groups.find("rgb:" + row["image_sha256"])
+                if stage in ("teacher_candidates", "val", "test"):
+                    reserved.add(gid)
+                else:
+                    excluded_questions.add((gid, normalized(row["prompt"])))
+        used = set()
+        return {"teacher_reserve": [r for task in teacher_candidates
+                                    for r in pick("teacher_reserve", task, None, used)]}
     for stage, quotas in [("val",EVAL),("test",EVAL),("alignment",QUOTAS["alignment"]),("joint",QUOTAS["joint"]),
                           ("sft",QUOTAS["sft"]),("teacher_candidates",teacher_candidates)]:
         # All strata share distinct image groups within a partition; training stages may reuse groups.

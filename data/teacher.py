@@ -106,10 +106,12 @@ def generate(root,source,cache):
             raise ValueError("teacher cache provenance mismatch")
         db.execute("INSERT OR IGNORE INTO run VALUES ('settings',?)",(serial,))
         db.commit()
-        teacher=Teacher()
+        teacher=None
         for i,row in enumerate(rows,1):
             if db.execute("SELECT 1 FROM responses WHERE id=?",(row["id"],)).fetchone():
                 continue
+            if teacher is None:
+                teacher=Teacher()
             instruction="간결한 정답만 답하세요." if row["task"]=="ko_vqa" else "Answer concisely."
             prompt=row["prompt"]+"\n"+instruction
             tick=time.perf_counter()
@@ -128,10 +130,8 @@ def generate(root,source,cache):
             print(f"{i}/{len(rows)} id={row['id']} review={status} generated_tokens={n}",flush=True)
 
 
-def finalize(root,source,cache,reviews,output):
+def reviewed(root,source,cache,reviews,quotas):
     rows=eligible(root,source)
-    if output.exists():
-        raise FileExistsError(output)
     humans={}
     if reviews:
         for verdict in read_rows(reviews):
@@ -139,7 +139,6 @@ def finalize(root,source,cache,reviews,output):
             if key in humans or verdict["decision"] not in ("accepted","rejected") or not verdict["reviewer"].strip():
                 raise ValueError("invalid or repeated human review")
             humans[key]=verdict
-    quotas=QUOTAS["paired"]
     counts=Counter()
     result=[]
     with closing(sqlite3.connect(f"{cache.resolve().as_uri()}?mode=ro",uri=True)) as db:
@@ -153,6 +152,8 @@ def finalize(root,source,cache,reviews,output):
             if data is None:
                 raise ValueError("missing generation")
             item=json.loads(data[0])
+            if any(item.get(key) != value for key, value in row.items()):
+                raise ValueError(f"cached response differs from its candidate: {row['id']}")
             if item["review"]=="needs_human":
                 verdict=humans.get(item["review_key"])
                 if verdict is None:
@@ -161,13 +162,37 @@ def finalize(root,source,cache,reviews,output):
             if item["review"]=="accepted":
                 counts[item["task"]]+=1
                 result.append(item)
+    return result
+
+
+def write_rows(path, rows):
+    """Publish a complete JSONL without replacing existing review or training data."""
+    import os
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with NamedTemporaryFile(mode="w",encoding="utf8",dir=path.parent,delete=False) as tmp:
+        temp = Path(tmp.name)
+        try:
+            for row in rows:
+                tmp.write(json.dumps(row,ensure_ascii=False)+"\n")
+            tmp.flush()
+            os.link(temp,path)
+        finally:
+            temp.unlink()
+
+
+def finalize(root,source,cache,reviews,output):
+    quotas=QUOTAS["paired"]
+    result=reviewed(root,source,cache,reviews,quotas)
+    counts=Counter(row["task"] for row in result)
     if counts!=quotas:
         raise ValueError(f"insufficient reviewed candidates: {counts} / {quotas}")
-    output.parent.mkdir(parents=True,exist_ok=True)
-    with NamedTemporaryFile(mode="w",encoding="utf8",dir=output.parent,delete=False) as tmp:
-        for item in result:
-            tmp.write(json.dumps(item,ensure_ascii=False)+"\n")
-    Path(tmp.name).rename(output)
+    write_rows(output,result)
+
+
+def export_review(cache,output):
+    with closing(sqlite3.connect(f"{cache.resolve().as_uri()}?mode=ro",uri=True)) as db:
+        rows=(json.loads(value) for (value,) in db.execute("SELECT record FROM responses ORDER BY rowid"))
+        write_rows(output,(dict(row,decision="",reviewer="") for row in rows if row["review"]=="needs_human"))
 
 
 if __name__=="__main__":
@@ -185,10 +210,4 @@ if __name__=="__main__":
         finalize(args.root,args.source,args.cache,args.reviews,args.output)
     else:
         if not args.output: cli.error("provide --output")
-        with closing(sqlite3.connect(f"{args.cache.resolve().as_uri()}?mode=ro",uri=True)) as db:
-            with args.output.open("x",encoding="utf8") as out:
-                for (value,) in db.execute("SELECT record FROM responses ORDER BY rowid"):
-                    item=json.loads(value)
-                    if item["review"]=="needs_human":
-                        item.update(decision="",reviewer="")
-                        out.write(json.dumps(item,ensure_ascii=False)+"\n")
+        export_review(args.cache,args.output)

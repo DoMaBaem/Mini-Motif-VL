@@ -11,6 +11,9 @@ flock -n 9 || exit 1
 export PATH="$PWD/.venv-tools/git-package/usr/bin:$PATH" OMP_NUM_THREADS=2
 "$py" scripts/run_vlm_series.py --phase alignment-sft --data "$data" --runs "$work"
 args=(--root "$data" --source "$data/teacher_candidates.jsonl" --cache "$teacher/responses.sqlite")
+if [[ ! -f "$data/teacher-reserve/summary.json" ]]; then
+    bash scripts/run_logged.sh teacher-reserve "$py" -m data.teacher_reserve --root "$data"
+fi
 bash scripts/run_logged.sh teacher-responses "$py" -m data.teacher generate "${args[@]}"
 if [[ ! -e "$teacher/review-requests.jsonl" ]]; then
     bash scripts/run_logged.sh teacher-export "$py" -m data.teacher export-review "${args[@]}" --output "$teacher/review-requests.jsonl"

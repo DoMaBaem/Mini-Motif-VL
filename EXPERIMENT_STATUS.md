@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-11-29 16:21 KST — CP-5 과제별 보충 질문 확보 및 대기열 연결
+
+- 최초 후보 2,000건과 훈련·평가 manifest 6개의 기존 해시를 확인했다. 별도 예비 질문 14,265건(한국어 VQA 6,682, 영어 VQA 2,897, TextVQA 2,511, DocVQA 2,175)을 고정했다. 예비 목록은 `data-cache/multimodal/teacher-reserve/candidates.jsonl`, SHA-256 `c151e50cd33a0084ec938b3fbd37941d57e8e4c81586ddd8902de6f205ca0ee8`, 공개용 집계는 `results/teacher-reserve.json`이다. 신규 이미지 4,856장을 준비했고 나머지는 기존 이미지 파일을 재사용한다.
+- 생성 명령 `HF_HUB_OFFLINE=1 .venv-tools/vlm-python/bin/python -m data.teacher_reserve`. 생성 로그 `runs/teacher-reserve-console-73MZNUEw/console.log`. 예비 질문 전체의 디코딩 이미지 SHA-256, 최초 후보와 ID·이미지·그룹 중복 배제, 내부 평가 그룹·외부 평가 문항과 이미지 배제 및 Joint·SFT 질문 배제 확인. 검증 로그 `runs/teacher-reserve-audit-console-IJmy65kS/console.log`.
+- CP-4 완료 후 최초 후보를 생성·검수한다. 검수·문맥 제한을 통과한 수량으로 과제별 부족분을 계산한다. 부족분만 새 라운드에 배정하고 동일한 검수 기준으로 반복한다. 과제별 1,400/200/200/200 달성 시 두 분기의 공통 `paired.jsonl`이 확정된다. 생성 캐시·결정 파일과 부족분은 `runs/vlm-series-20261128/teacher/` 및 하위 `round-NNN/`에 기록한다.
+- 통합 코드와 예비 생성 코드는 `scripts/replenish_teacher.py` 및 `data/teacher_reserve.py`. `PYTHONPATH=tests .venv-tools/vlm-python/bin/python -m unittest -v test_teacher_replenishment test_teacher test_mm_partition` 7개 통과. 대역 Teacher로 재탈락·동일 과제 보충, 불완전한 검수 대기, 중단·재실행 시 중복 생성 방지, 예비 소진 시 다른 과제로 대체하지 않는 동작을 확인했다. 테스트 로그 `runs/teacher-replacement-final-tests-console-KTgKsp5q/console.log`. 이 시점에 CP-5 실제 Teacher 생성·검수는 시작 전이다.
+
 ## 2026-11-29 15:25 KST — Decoder 150M 체크포인트 및 160M까지 정기 검증
 
 - 110M, step 13,464. VAL task CE 4.974636 (한국어 4.879752, 영어 5.196030), auxiliary loss 0.00170317.
