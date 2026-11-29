@@ -442,3 +442,12 @@ Ubuntu 26.04.1 LTS, GPU·드라이버·PyTorch 기록은 각 run의 `environment
 - CP-0 기록부터 VAL 종료까지 32.824시간, 직전 10M 구간 1.723시간. 학습 커밋 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`. 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 마지막 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt` (SHA-256 `a32b905e2efed18266cdfa6b01ba1777bdb93b2b2c9c7b6f616fef2efe7ebd1c`). [누적 검증표](results/language-validation-200m.csv) · [실측 근거](results/language-milestones-180-200m.json)
 
 <!-- cp1-language-val-190000000-1e6570648da88a638c02db96fee4b1b51fe1dc2a-2026-11-29T11:19:42.993998+00:00 -->
+
+## 2026-11-29 22:03 KST — Decoder 200M 정기 VAL
+
+- Step 24,480, 고정 VAL 한국어 350,000 / 영어 150,000 targets. Task CE 4.702845, 한국어 4.601250, 영어 4.939899, auxiliary loss 0.00172688.
+- CP-0 기록부터 VAL 종료까지 34.551시간, 직전 10M 구간 1.727시간. 학습 커밋 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`. 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 마지막 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-200m.pt` (SHA-256 `80694de5de661f60cd3f7c4c3771e4458c56c5607c6660623eb5311453884e69`). [누적 검증표](results/language-validation-200m.csv) · [실측 근거](results/language-milestones-180-200m.json)
+
+<!-- cp1-language-val-200000000-1e6570648da88a638c02db96fee4b1b51fe1dc2a-2026-11-29T13:03:21.006665+00:00 -->
+
+- 최종 학습량은 한국어 140M, 영어 60M이었다. 7개 정기 체크포인트를 원시 로그 SHA-256과 대조했다. [전체 24,480 updates 손실 곡선](results/language-loss-200m/loss.png) · [10M 단위 가중평균](results/language-loss-200m/interval-ce.csv). 190M–200M Train CE 4.774953. 22:04 KST에 C4 Alignment의 실제 optimizer step 8을 확인했다. 실행 명령은 `bash scripts/run_alignment_to_teacher.sh`, 로그는 `runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d/metrics.jsonl`이다.

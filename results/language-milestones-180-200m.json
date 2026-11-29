@@ -58,6 +58,35 @@
       },
       "train_command": ".venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json",
       "launch_log": "runs/cp1-console-DKzajbLI/console.log"
+    },
+    {
+      "target_tokens": 200000000,
+      "step": 24480,
+      "timestamp_utc": "2026-11-29T13:03:21.006665+00:00",
+      "val_task_ce": 4.70284501953125,
+      "val_auxiliary_loss": 0.0017268829314801934,
+      "ko_val_ce": 4.601250470145089,
+      "en_val_ce": 4.939898968098959,
+      "val_targets_by_language": {
+        "ko": 350000,
+        "en": 150000
+      },
+      "wall_seconds_since_cp0": 124385.227441,
+      "interval_wall_seconds": 6218.012667,
+      "interval_targets_per_wall_second": 1608.230882685656,
+      "last_logged_checkpoint": {
+        "path": "runs/cp1-language-299ca2b2f83b/cp-1-language-200m.pt",
+        "sha256": "80694de5de661f60cd3f7c4c3771e4458c56c5607c6660623eb5311453884e69",
+        "target_tokens": 200000000
+      },
+      "code_commit": "1e6570648da88a638c02db96fee4b1b51fe1dc2a",
+      "metrics_path": "runs/cp1-language-299ca2b2f83b/metrics.jsonl",
+      "train_targets_by_language": {
+        "ko": 140000000,
+        "en": 60000000
+      },
+      "train_command": ".venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json",
+      "launch_log": "runs/cp1-console-DKzajbLI/console.log"
     }
   ]
 }
