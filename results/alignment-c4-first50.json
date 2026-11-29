@@ -1,0 +1,27 @@
+{
+  "run": "runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d",
+  "code_commit": "9ca2c8364e78f214a614fc893c4fefe533d43403",
+  "parent": {
+    "vision": "39120a5fd3ca4697bab64aada9997ca0a22a17de9cee50f0013d570efaf793d3",
+    "language": "80694de5de661f60cd3f7c4c3771e4458c56c5607c6660623eb5311453884e69"
+  },
+  "run_sha256": "999870ba890be8449032d529c82d6fa8864db9112047d3765f5948c102200123",
+  "first_50_jsonl_sha256": "cd9e3bcb850d03165011c77ac45b1b5614477ded2080454869f018f343ee3b71",
+  "updates": 50,
+  "samples": 800,
+  "target_tokens": 10056,
+  "train_seconds": 136.38988826132845,
+  "mean_seconds_per_update": 2.727797765226569,
+  "images_per_second": 5.865537469076653,
+  "targets_per_second": 73.72980598629353,
+  "peak_allocated_bytes": 1265190400,
+  "peak_reserved_bytes": 1304428544,
+  "first_validation_step": 63,
+  "first_caption_val_ce": 5.549115490487243,
+  "first_validation_wall_seconds": 28.264853,
+  "first_checkpoint_wall_seconds": 0.653283,
+  "first_checkpoint": "step-000063.pt",
+  "first_checkpoint_sha256": "c8d2252c9e1749af4bdccf38640fa16da1fad31a35006be6224f9215acfefbd6",
+  "projected_candidate_hours": 1.107808312925892,
+  "projected_three_candidates_hours_at_c4_rate": 3.323424938777676
+}
