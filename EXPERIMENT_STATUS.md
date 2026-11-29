@@ -451,3 +451,9 @@ Ubuntu 26.04.1 LTS, GPU·드라이버·PyTorch 기록은 각 run의 `environment
 <!-- cp1-language-val-200000000-1e6570648da88a638c02db96fee4b1b51fe1dc2a-2026-11-29T13:03:21.006665+00:00 -->
 
 - 최종 학습량은 한국어 140M, 영어 60M이었다. 7개 정기 체크포인트를 원시 로그 SHA-256과 대조했다. [전체 24,480 updates 손실 곡선](results/language-loss-200m/loss.png) · [10M 단위 가중평균](results/language-loss-200m/interval-ce.csv). 190M–200M Train CE 4.774953. 22:04 KST에 C4 Alignment의 실제 optimizer step 8을 확인했다. 실행 명령은 `bash scripts/run_alignment_to_teacher.sh`, 로그는 `runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d/metrics.jsonl`이다.
+
+## 2026-11-29 22:07 KST — C4 Alignment 첫 50 updates 및 일정 추정
+
+- 학습 소스 `9ca2c8364e78f214a614fc893c4fefe533d43403`. 명령 `.venv-tools/vlm-python/bin/python -m training.multimodal --stage alignment --data data-cache/multimodal --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --runs runs/vlm-series-20261128/alignment-c4 --vision runs/c4-full-20261128T001549Z-45f517c8/cp-1-vision-c4.pt --language runs/cp1-language-299ca2b2f83b/cp-1-language-200m.pt`. 로그와 중간 체크포인트는 `runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d/{metrics.jsonl,step-000063.pt}`에 있다. 두 부모 체크포인트와 Train/VAL manifest 해시를 대조했다. [원시 로그 구간 SHA-256 및 실측](results/alignment-c4-first50.json)
+- C4 첫 50 updates(800장, 응답 10,056 targets)에서 학습 2.728초/update, 5.87장/초, 73.73 targets/초, PyTorch 최대 allocated/reserved VRAM 1.178/1.215 GiB를 측정했다. 63번째 update의 첫 Caption VAL CE는 5.549115였다. 검증 28.26초와 저장·해시 확인 0.65초를 20회로 환산하면 C4는 약 66.5분이다. 처리량의 분모는 50개 update의 동기화된 학습 시간 합계 136.390초다. 추정식은 1,250 × 평균 학습 초/update + 20 × 첫 검증·저장 경과시간이며 시작·후처리 시간은 제외했다.
+- C4와 같은 속도라면 세 후보 정렬은 약 3시간 19분으로 11월 30일 01:23 KST 전후 종료 예상이다. 이후 12월 1일 말까지 약 46시간 37분, 12월 2일 말까지 약 70시간 37분이 남는다. Joint·SFT, Teacher 생성 및 사람 검수, CP-5와 최종 평가의 실측에 따라 전체 완료 전망을 갱신한다.
