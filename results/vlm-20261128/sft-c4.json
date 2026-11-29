@@ -1,0 +1,66 @@
+{
+  "run": "runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c",
+  "stage": "sft",
+  "variant": "c4",
+  "parent": {
+    "parent": "26b09b5fa7c13460b6911258b4a49f0294d6347d7d70c7c13438b32b9f63eec0"
+  },
+  "seed": 42,
+  "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "train_manifest": "d673a6957c2c882c2ad3cb8940827fc1c4ee808a7045376c6d8ace528062cb08",
+  "val_manifest": "a6773d2529432fafbdd4c0ee32bc257d9899ccd03cd550ebfa5d2ee4e81ddf09",
+  "scheduler": {
+    "epochs": 1,
+    "microbatch": 1,
+    "accumulation": 16,
+    "peak_lr": 0.0001,
+    "min_lr": 1e-06,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "adam_eps": 1e-08,
+    "weight_decay": 0.05,
+    "warmup_fraction": 0.05,
+    "val_fraction": 0.05,
+    "clip_norm": 1.0,
+    "precision": "bf16",
+    "gradient_checkpointing": true
+  },
+  "lr_schedule_sha256": "2f2017b9ded92e45d2b192e02616e6c68bd2a8c7f21892abf2bd9b8e9653e51b",
+  "exposures_sha256": "da714512b6a9fb614c408bf9d72efd8c23ac3f47f82021d2eaa1690a8e77d805",
+  "initial_connector_sha256": null,
+  "checkpoint": "runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt",
+  "checkpoint_sha256": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06",
+  "code": "92d8d63943c42f2556354ee365a989e32fa4d9d7",
+  "exposures": 10000,
+  "steps": 625,
+  "target_tokens": 606541,
+  "final_val_ce": 3.6032780020459714,
+  "by_task": {
+    "en_vqa": {
+      "ce": 1.5831509703590023,
+      "targets": 558
+    },
+    "ko_caption": {
+      "ce": 4.235157414998118,
+      "targets": 4317
+    },
+    "en_caption": {
+      "ce": 4.447586339981101,
+      "targets": 2061
+    },
+    "ko_vqa": {
+      "ce": 3.3312040793739226,
+      "targets": 13483
+    },
+    "docvqa": {
+      "ce": 4.072908168365507,
+      "targets": 788
+    },
+    "textvqa": {
+      "ce": 3.512662834973417,
+      "targets": 468
+    }
+  }
+}
