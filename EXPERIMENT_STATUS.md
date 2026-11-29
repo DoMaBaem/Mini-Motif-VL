@@ -1,5 +1,16 @@
 # Experiment status
 
+## 2026-11-29 15:25 KST — Decoder 150M 체크포인트 및 160M까지 정기 검증
+
+- 110M, step 13,464. VAL task CE 4.974636 (한국어 4.879752, 영어 5.196030), auxiliary loss 0.00170317.
+- 120M, step 14,688. VAL task CE 4.909022 (한국어 4.811172, 영어 5.137336), auxiliary loss 0.00170826.
+- 130M, step 15,912. VAL task CE 4.856160 (한국어 4.757387, 영어 5.086629), auxiliary loss 0.00171133.
+- 140M, step 17,136. VAL task CE 4.816884 (한국어 4.715821, 영어 5.052697), auxiliary loss 0.00171940.
+- 150M, step 18,360. VAL task CE 4.778097 (한국어 4.677070, 영어 5.013826), auxiliary loss 0.00172123.
+- 160M, step 19,584. VAL task CE 4.748747 (한국어 4.646990, 영어 4.986180), auxiliary loss 0.00172244.
+- 150M 체크포인트 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt`의 SHA-256 `a32b905e2efed18266cdfa6b01ba1777bdb93b2b2c9c7b6f616fef2efe7ebd1c`이 로그와 일치했다. 다음 정기 검증은 170M, 다음 저장은 최종 200M이다.
+- 실행 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`, 학습 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 원시 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 누적 검증표 `results/language-validation-200m.csv`.
+
 ## 2026-11-29 06:15 KST — 실데이터 Alignment·Joint·SFT 목록 준비 및 검증
 
 - `configs/multimodal/caption-prompts.json`에 한국어 “이미지를 설명해 주세요.”와 영어 “Describe the image.”를 고정했다. Google 연구계획서의 Alignment 방법 표에도 반영했다.
