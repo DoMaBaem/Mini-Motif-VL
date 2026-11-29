@@ -6,17 +6,16 @@ from pathlib import Path
 
 import torch
 import transformers
-from PIL import Image, ImageDraw
 
 from data.teacher import MODEL, REVISION, Teacher
+from evaluation.generation_profile import PROFILE_PROMPT, reference_image
 from evaluation.reference_models import SMOL, SMOL_REVISION
 from evaluation.smolvlm import SmolGenerator
 
 
 def check():
-    image = Image.new("RGB", (256, 192), "white")
-    ImageDraw.Draw(image).rectangle((70,35,180,145), fill="red")
-    prompt = "What color is the square? Answer briefly."
+    image = reference_image()
+    prompt = PROFILE_PROMPT
     results = []
     for repo, revision, cls in [(SMOL,SMOL_REVISION,SmolGenerator),(MODEL,REVISION,Teacher)]:
         torch.cuda.reset_peak_memory_stats()

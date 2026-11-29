@@ -3,6 +3,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -10,10 +11,15 @@ import yaml
 from datasets import Dataset, disable_progress_bars
 from jinja2 import Environment, StrictUndefined
 
-from evaluation.language import HARNESS_REVISION, prompt_and_choices
+from tokenizers import Tokenizer
+
+from data.language import file_hash
+from evaluation.language import HARNESS_REVISION, encode_pair, prompt_and_choices
 
 
-def check(harness, ids, sources):
+def check(harness, ids, sources, tokenizer_path=None):
+    tokenizer = Tokenizer.from_file(str(tokenizer_path)) if tokenizer_path else None
+    candidates = maximum_length = overflow_rows = changed_rows = changed_choices = 0
     tasks = harness / "lm_eval" / "tasks"
     spec = importlib.util.spec_from_file_location("reference_kobest", tasks / "kobest/utils.py")
     utils = importlib.util.module_from_spec(spec)
@@ -62,15 +68,48 @@ def check(harness, ids, sources):
             gold = choices.index(target) if target in choices else int(target)
             if prompt_and_choices(task, raw) != (text, choices, gold):
                 raise ValueError(f"prompt, choices or gold label mismatch for {task}/{loc['id']}")
+            if tokenizer:
+                lengths = []
+                changed = False
+                for choice in choices:
+                    prefix, continuation = encode_pair(tokenizer, text, choice)
+                    recovered = tokenizer.decode(prefix + continuation, skip_special_tokens=False)
+                    if not prefix or not continuation or recovered != unicodedata.normalize("NFC", text + " " + choice):
+                        raise ValueError(f"candidate input changed for {task}/{loc['id']}")
+                    whole = tokenizer.encode(text + " " + choice, add_special_tokens=False).ids
+                    if prefix + whole[len(prefix):] != prefix + continuation:
+                        changed = True
+                        changed_choices += 1
+                    lengths.append(len(prefix) + len(continuation))
+                changed_rows += int(changed)
+                candidates += len(choices)
+                maximum_length = max(maximum_length, *lengths)
+                overflow_rows += int(max(lengths) > 512)
             total += 1
     if total != 6361:
         raise ValueError(f"unexpected sample count {total}")
     print(f"{total} prompts, choice lists and targets match harness {HARNESS_REVISION}")
+    if tokenizer:
+        report = dict(harness_revision=HARNESS_REVISION, question_manifest_sha256=file_hash(ids / "questions.jsonl"),
+                      tokenizer_sha256=file_hash(tokenizer_path), questions=total, candidates=candidates,
+                      max_positions=maximum_length, overflow_rows=overflow_rows, nfc_roundtrip_failures=0,
+                      rows_changed_from_previous_length_slicing=changed_rows,
+                      choices_changed_from_previous_length_slicing=changed_choices)
+        print(json.dumps(report))
+        return report
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for field in ("harness", "ids", "sources"):
         cli.add_argument("--" + field, type=Path, required=True)
+    cli.add_argument("--tokenizer", type=Path, help="also verify every tokenized continuation against the NFC input")
+    cli.add_argument("--output", type=Path, help="save the frozen-tokenizer round-trip audit report")
     args = cli.parse_args()
-    check(args.harness, args.ids, args.sources)
+    if args.output and not args.tokenizer:
+        cli.error("--output requires --tokenizer")
+    report = check(args.harness, args.ids, args.sources, args.tokenizer)
+    if args.output:
+        with args.output.open("x") as stream:
+            json.dump(report, stream, indent=2)
+            stream.write("\n")

@@ -8,6 +8,7 @@ import torch
 from PIL import Image
 from torchvision.transforms import functional as T
 
+from data.mm_questions import PROTOCOL
 from data.imagenet100 import image_hash
 from data.language import file_hash
 from training.targets import multimodal_labels
@@ -21,6 +22,25 @@ QUOTAS = {
     "sft": {"ko_vqa": 7000, "en_vqa": 1000, "textvqa": 1000, "docvqa": 1000},
     "paired": {"ko_vqa": 1400, "en_vqa": 200, "textvqa": 200, "docvqa": 200},
 }
+
+
+def require_verified_data(data):
+    """Verify the version and exact manifests attested by the independent input audit."""
+    metadata = json.loads((data / "dataset.json").read_text())
+    config_path = Path(__file__).resolve().parents[1] / "configs/multimodal/stages.json"
+    if metadata.get("protocol_version") != PROTOCOL or json.loads(config_path.read_text())["data_protocol"] != PROTOCOL:
+        raise ValueError("Expected the approved dataset with canonical questions and observed training images")
+    verification = json.loads((data / "input-verification.json").read_text())
+    if verification["dataset_sha256"] != file_hash(data / "dataset.json"):
+        raise ValueError("The dataset differs from its independent verification")
+    if verification["reserve_manifest_sha256"] != file_hash(data / "teacher-reserve/candidates.jsonl"):
+        raise ValueError("The Teacher reserve differs from its independent verification")
+    if verification["question_identities_sha256"] != file_hash(data / "teacher-reserve/question-identities.jsonl"):
+        raise ValueError("The source question identities differ from the verified inputs")
+    for name in ("alignment", "joint", "sft", "val", "test", "teacher_candidates"):
+        if file_hash(data / f"{name}.jsonl") != metadata["stages"][name]["sha256"]:
+            raise ValueError(f"Changed verified manifest: {name}")
+    return metadata
 
 
 def pixels(image):
@@ -93,10 +113,14 @@ class Samples:
             image_tensor = pixels(image).unsqueeze(0).to(device)
         return (image_tensor, *(torch.tensor([values], device=device) for values in self.tokens[i]))
 
+    def question_order(self):
+        order = list(range(len(self.rows)))
+        random.Random(42).shuffle(order)
+        return order
+
     def schedule(self, steps):
+        order = self.question_order()
         if self.paired:
-            order = list(range(len(self.rows)))
-            random.Random(42).shuffle(order)
             remaining = min(sum(self.lengths), sum(self.other_lengths))
             result = []
             for index in order:
@@ -106,8 +130,6 @@ class Samples:
                 if not remaining:
                     break
             return result
-        order = list(range(len(self.rows)))
         if steps is not None and steps != (len(order) + 15) // 16:
             raise ValueError("the approved stage budget is exactly one epoch")
-        random.Random(42).shuffle(order)
         return [(i, self.lengths[i]) for i in order]

@@ -9,19 +9,29 @@ from tokenizers import Tokenizer
 
 from data.language import file_hash
 from data.mm_partition import partition
+from data.mm_questions import PROTOCOL, identity_lines
 from data.multimodal import QUOTAS
 from data.prepare_multimodal import media
 from data.teacher import eligible, read_rows
+
+
+def write_identities(root, stage):
+    path = stage / "question-identities.jsonl"
+    with path.open("x",encoding="utf8") as out:
+        out.writelines(identity_lines(root, stage / "candidates.jsonl"))
+    return file_hash(path)
 
 
 def prepare(args):
     root = args.root
     output = root / "teacher-reserve"
     meta = json.loads((root / "dataset.json").read_text())
+    if meta["protocol_version"] != PROTOCOL or file_hash(args.pool) != meta["source_pool_sha256"] or file_hash(args.screening / "questions.jsonl") != meta["screening_sha256"]:
+        raise ValueError("dataset protocol or partition inputs changed")
     if file_hash(args.tokenizer) != meta["tokenizer_sha256"] or file_hash(args.external / "metadata.json") != meta["external_sha256"]:
         raise ValueError("reserve inputs differ from the frozen experiment")
     frozen = {}
-    for stage in ("val", "test", "joint", "sft", "teacher_candidates"):
+    for stage in ("val", "test", "alignment", "joint", "sft", "teacher_candidates"):
         path = root / (stage + ".jsonl")
         if file_hash(path) != meta["stages"][stage]["sha256"]:
             raise ValueError(f"frozen manifest changed: {stage}")
@@ -49,7 +59,7 @@ def prepare(args):
             for row in candidates:
                 stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
         eligible(root, manifest)
-        summary = dict(counts=counts, new_images=len(new_images), seed=42, manifest_sha256=file_hash(manifest),
+        summary = dict(protocol_version=PROTOCOL, question_identities_sha256=write_identities(root, stage), review_modes=Counter(r["review_mode"] for r in candidates), counts=counts, new_images=len(new_images), seed=42, manifest_sha256=file_hash(manifest),
                        dataset_sha256=file_hash(root / "dataset.json"), source_pool_sha256=file_hash(args.pool),
                        screening_sha256=file_hash(args.screening / "questions.jsonl"))
         (stage / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

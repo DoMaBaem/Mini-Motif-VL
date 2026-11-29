@@ -12,7 +12,7 @@ from tokenizers.pre_tokenizers import Whitespace
 
 from data.imagenet100 import image_hash
 from data.language import file_hash
-from data.teacher import export_review, generate, read_rows, write_rows
+from data.teacher import export_review, generate, read_rows, verify_paired, write_rows
 from scripts import replenish_teacher as rounds
 
 
@@ -22,10 +22,10 @@ class ReplenishmentTest(unittest.TestCase):
             folder = Path(tmp)
             write_rows(folder/"review-requests.jsonl", [{"review_key":"a"},{"review_key":"b"}])
             path = folder/"review-decisions.jsonl"
-            write_rows(path, [dict(review_key="a", reviewer="fixture", decision="accepted")])
+            write_rows(path, [dict(review_key="a", reviewer="fixture", confirmed_mode="freeform", decision="accepted")])
             def finish_review(_):
                 with path.open("a") as stream:
-                    stream.write(json.dumps(dict(review_key="b", reviewer="fixture", decision="rejected"))+"\n")
+                    stream.write(json.dumps(dict(review_key="b", reviewer="fixture", confirmed_mode="freeform", decision="rejected"))+"\n")
             with patch.object(rounds.time, "sleep", side_effect=finish_review) as wait:
                 self.assertEqual(rounds.decisions(None, folder, path), path)
                 wait.assert_called_once()
@@ -37,7 +37,7 @@ class ReplenishmentTest(unittest.TestCase):
             reserve = root / "teacher-reserve"
             work.mkdir()
             reserve.mkdir()
-            for name in ("sft", "val", "test"):
+            for name in ("joint","sft", "val", "test"):
                 write_rows(root / (name + ".jsonl"), [])
             token_path = root / "tokenizer.json"
             tokenizer = Tokenizer(WordLevel({"unknown": 0}, unk_token="unknown"))
@@ -47,10 +47,11 @@ class ReplenishmentTest(unittest.TestCase):
             def row(i, task):
                 image = Image.new("RGB", (1, 1), (i, 1, 1))
                 image.save(root / f"{i}.png")
-                return dict(id=str(i), prompt=f"item{i}", answer="yes", task=task, revision="fixture",
+                return dict(id=str(i), prompt=f"item{i}", answer="long source" if task=="ko_vqa" else "yes", task=task, revision="fixture",
                             image=f"{i}.png", image_sha256=image_hash(image), image_group=f"group{i}",
                             review_mode="freeform" if task=="ko_vqa" else "ocr")
 
+            write_rows(root/"alignment.jsonl", [dict(image_group=f"group{i}",id=f"caption{i}") for i in range(1,7)])
             first = root / "teacher_candidates.jsonl"
             write_rows(first, [row(1,"ko_vqa"), row(2,"ko_vqa"), row(3,"docvqa")])
             path = reserve / "candidates.jsonl"
@@ -76,7 +77,7 @@ class ReplenishmentTest(unittest.TestCase):
                     export_review(cache, requests)
                 if not decisions_path.exists():
                     rows = read_rows(requests)
-                    write_rows(decisions_path, [dict(review_key=r["review_key"], reviewer="unit-test",
+                    write_rows(decisions_path, [dict(review_key=r["review_key"], reviewer="unit-test",confirmed_mode="freeform",
                                            decision="rejected" if r["id"]=="2" else "accepted") for r in rows])
                 return real_decisions(cache, folder, decisions_path)
 
@@ -102,10 +103,16 @@ class ReplenishmentTest(unittest.TestCase):
                 rounds.replenish(*args)
                 self.assertEqual([r["id"] for r in read_rows(work/"round-002/candidates.jsonl")], ["6"])
                 self.assertEqual({r["id"] for r in read_rows(root/"paired.jsonl")},{"1","5","6"})
+                self.assertEqual(verify_paired(root)["counts"], {"ko_vqa":2,"docvqa":1})
                 digest = file_hash(root/"paired.jsonl")
                 rounds.replenish(*args)
                 self.assertEqual(file_hash(root/"paired.jsonl"),digest)
                 self.assertCountEqual(generations,[f"item{i}" for i in range(1,7)])
+                changed = read_rows(root/"paired.jsonl")
+                changed[0]["teacher_answer"] = "edited after review"
+                (root/"paired.jsonl").write_text("".join(json.dumps(r)+"\n" for r in changed))
+                with self.assertRaisesRegex(ValueError, "bound to its review"):
+                    verify_paired(root)
             with sqlite3.connect(work/"responses.sqlite") as db:
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM responses").fetchone()[0],3)
 

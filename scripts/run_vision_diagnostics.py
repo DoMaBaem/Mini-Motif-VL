@@ -91,6 +91,10 @@ def main(args):
             ["--root", reps, "--title", "Vision pretraining"], args.output / "representations",
             ["hidden.csv", "attention.csv", "weights.csv", "provenance.json", "val-ids.txt",
              "spectra.png", "attention.png", "outliers.png"])
+    subprocess.run([sys.executable, "-m", "analysis.vision_mapping_outliers",
+                    "--representations", str(args.output / "representations"),
+                    "--output", str(args.output / "mapping-outliers-cpu"),
+                    "--device", "cpu"], check=True)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,22 @@
 {
-  "counts": {
-    "ko_vqa": 6682,
-    "en_vqa": 2897,
-    "textvqa": 2511,
-    "docvqa": 2175
+  "protocol_version": "canonical-questions-observed-train-v1",
+  "question_identities_sha256": "c18d87f5cca5de289b01e184d2c30168e97542de23c3dbb896288ac92598b2d1",
+  "review_modes": {
+    "freeform": 5343,
+    "count": 627,
+    "choice": 924,
+    "ocr": 1560
   },
-  "new_images": 4856,
+  "counts": {
+    "ko_vqa": 4745,
+    "en_vqa": 2149,
+    "textvqa": 545,
+    "docvqa": 1015
+  },
+  "new_images": 0,
   "seed": 42,
-  "manifest_sha256": "c151e50cd33a0084ec938b3fbd37941d57e8e4c81586ddd8902de6f205ca0ee8",
-  "dataset_sha256": "72e72b136ff8e78389f867f65c4a86c1f203d53ef37cd3822b11b6679f53fb3b",
+  "manifest_sha256": "80e39879e8df7e1ab52ea9c02f25e14d30474429850846c440e2e3f20bff1768",
+  "dataset_sha256": "ef96b04f57818864389e0cb5011ca06d5e16da3148c9e045394726fb770cb932",
   "source_pool_sha256": "9d2b0bf2f94d8b98f4827828e04b304ff1b7ae13e35638573bb3307ee41f2107",
   "screening_sha256": "c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6"
 }

@@ -21,6 +21,17 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(canonical_group("COCO_train2014_000000000012.jpg","x"),"coco:12")
         self.assertEqual(canonical_group(None,"x"),"rgb:x")
 
+    def test_question_body_and_exact_types(self):
+        from data.mm_questions import canonical_question, review_mode
+        count = "How many flags are shown?\nAnswer briefly."
+        self.assertEqual(canonical_question(count), "how many flags are shown?")
+        self.assertEqual(review_mode("en_vqa", count, "5."), "count")
+        self.assertEqual(review_mode("en_vqa", "Which? 1) red 2) blue", "2"), "choice")
+        self.assertEqual(review_mode("en_vqa", "Which team, red or yellow?", "Yellow."), "choice")
+        self.assertEqual(review_mode("ko_vqa", "사진에 몇 명이 있나요?", "두 명."), "count")
+        self.assertEqual(canonical_question("Two lines\noption B"), "two lines option b")
+        self.assertEqual(review_mode("ko_vqa", "그림을 설명해 주세요.", "여러 사람이 있다"), "freeform")
+
     def test_global_holdout_and_new_questions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -30,7 +41,7 @@ class PartitionTests(unittest.TestCase):
                 for j in range(40):
                     key = str(j)
                     store(db,key,"etri","a"*40,"coco:"+key,"rgb"+key,{"repo":"etri"},
-                          [dict(id=key,prompt="Q"+key,answer="1")])
+                          [dict(id=key+suffix,prompt="Q"+key+suffix,answer="1") for suffix in ("","a","b","c")])
             holdout = root/"holdout-groups.jsonl"
             holdout.write_text(json.dumps(dict(task="K-MMBench",group="100",image_sha256="rgb0"))+"\n")
             benchmarks = root/"questions.jsonl"

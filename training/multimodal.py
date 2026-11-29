@@ -12,7 +12,8 @@ import torch
 from tokenizers import Tokenizer
 
 from data.language import file_hash, require_final_cp1
-from data.multimodal import Samples
+from data.multimodal import Samples, require_verified_data
+from evaluation.artifacts import atomic_json
 from models.decoder import Decoder
 from models.vision import VisionClassifier
 from models.vlm import Student
@@ -29,6 +30,73 @@ PARENT = {"joint": "alignment", "sft": "joint", "extra_sft": "sft", "kd": "sft"}
 
 def load(path):
     return torch.load(path, map_location="cpu", weights_only=False, mmap=True)
+
+
+def compatible_setup(saved, current):
+    # Git HEAD is provenance. The training source hashes in the same object
+    # still bind execution to the actual Python code.
+    def settings(info):
+        code = dict(info["code"])
+        code.pop("commit", None)
+        info = {**info, "code": code}
+        info.pop("resume_from", None)
+        info.pop("resume_sha256", None)
+        # Tuples such as AdamW betas become lists in run.json.
+        return json.dumps(info, sort_keys=True, allow_nan=False)
+    return settings(saved) == settings(current)
+
+
+def save_summary(run, *, steps, targets, exposures, name, digest):
+    atomic_json(run / "summary.json", dict(steps=steps, target_tokens=targets, exposures=exposures,
+                                          checkpoint=name, checkpoint_sha256=digest))
+
+
+def verify_resume(path, saved, info):
+    parent_run = path.parent
+    if not compatible_setup(saved["info"], info) or not compatible_setup(
+            json.loads((parent_run / "run.json").read_text()), info):
+        raise ValueError("incompatible resume checkpoint or run metadata")
+    checksum = file_hash(path)
+    valid = stamped = False
+    log = parent_run / "metrics.jsonl"
+    torn = None
+    with log.open("rb") as stream:
+        while line := stream.readline():
+            offset = stream.tell() - len(line)
+            try:
+                event = json.loads(line)
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                if valid and not stream.read().strip():
+                    torn = offset
+                    break
+                raise
+            if event.get("step") == saved["step"] and event.get("target_tokens") == saved["targets"]:
+                if event["event"] == "validation":
+                    valid = True
+                if event["event"] == "checkpoint" and event["path"] == path.name:
+                    if event["sha256"] != checksum:
+                        raise ValueError("resume checkpoint digest differs from the log")
+                    stamped = True
+            if stamped and valid:
+                break
+    if not valid:
+        raise ValueError("no validation record for the checkpoint cursor")
+    if saved.get("complete") and not stamped:
+        # Recover the evidence for a terminal checkpoint published just before a
+        # shutdown. Keep the interrupted bytes separately before replacing its stamp.
+        if torn is not None:
+            with log.open("rb+") as stream:
+                stream.seek(torn)
+                fragment = stream.read()
+                (parent_run / "metrics-terminal-fragment.bin").write_bytes(fragment)
+                stream.truncate(torn)
+        with log.open("rb+") as stream:
+            stream.seek(-1, 2)
+            if stream.read(1) != b"\n":
+                stream.write(b"\n")
+        record(parent_run,"checkpoint",step=saved["step"],target_tokens=saved["targets"],
+               path=path.name,sha256=checksum)
+    return checksum
 
 
 def assemble(args, tokenizer_hash):
@@ -92,15 +160,17 @@ def train(args):
     stage = args.stage
     tokenizer = Tokenizer.from_file(str(args.tokenizer))
     digest = file_hash(args.tokenizer)
+    if require_verified_data(args.data)["tokenizer_sha256"] != digest:
+        raise ValueError("tokenizer differs from the verified dataset")
     model, variant, parent = assemble(args, digest)
     source = Samples(args.data, stage, "train", tokenizer)
     val = Samples(args.data, stage, "val", tokenizer)
     if source.groups & val.groups or source.ids & val.ids:
         raise ValueError("train/VAL overlap")
     if source.paired:
-        sft = Samples(args.data, "sft", "train", tokenizer)
-        if sft.keys & source.keys or sft.ids & source.ids:
-            raise ValueError("CP-4 questions reused in CP-5")
+        from data.teacher import verify_paired
+        if verify_paired(args.data)["sha256"] != source.digest:
+            raise ValueError("CP-5 training samples differ from the reviewed pairs")
     budgets = json.loads((ROUTING_CONFIG.parents[1] / "multimodal/stages.json").read_text())
     budget = budgets[stage]
     if source.paired:
@@ -112,14 +182,12 @@ def train(args):
     steps = math.ceil(len(schedule)/16)
     if source.paired and args.steps is not None:
         raise ValueError("CP-5 step count is derived from matched target budget")
-    cfg = replace(TrainingConfig(), microbatch=1, accumulation=16, peak_lr=1e-5 if source.paired else 1e-4)
+    cfg = replace(TrainingConfig(), epochs=1, microbatch=1, accumulation=16, peak_lr=1e-5 if source.paired else 1e-4)
     val_steps = {math.ceil(steps * i / 20) for i in range(1,21)}
     policy = RoutingPolicy(args.routing, device)
     optimize_aux = stage != "alignment"
     model.to(device).set_stage(stage)
     optimizer = optimizer_for(model, cfg)
-    run = args.runs / f"{CP[stage]}-{uuid4().hex[:12]}"
-    run.mkdir(parents=True)
     schedule_hash = hashlib.sha256()
     for index, count in schedule:
         record_id = json.dumps([source.rows[index]["id"], count], ensure_ascii=False)
@@ -140,18 +208,34 @@ def train(args):
                 train=source.digest, val=val.digest, code=code_provenance(), steps=steps, seed=42,
                 routing=json.loads(args.routing.read_text()), stage_budget=budget,
                 scheduler=asdict(cfg), optimize_aux=optimize_aux)
-    write_json(run / "run.json",info)
-    print(run, flush=True)
+    if source.paired:
+        all_ids = [source.rows[i]["id"] for i in source.question_order()]
+        info["paired_question_order_sha256"] = hashlib.sha256(
+            json.dumps(all_ids, ensure_ascii=False).encode("utf8")).hexdigest()
     start = targets = texts = 0
+    resume_hash = None
     if args.resume:
         saved = load(args.resume)
-        if saved["info"] != info or saved["complete"]:
-            raise ValueError("incompatible resume checkpoint")
+        resume_hash = verify_resume(args.resume, saved, info)
+        if saved["complete"]:
+            if saved["step"] != steps or saved["targets"] != sum(n for _, n in schedule):
+                raise ValueError("incomplete final checkpoint")
+            save_summary(args.resume.parent, steps=steps, targets=saved["targets"],
+                         exposures=len(schedule), name=args.resume.name, digest=resume_hash)
+            return
         model.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])
         start, targets, texts = saved["step"], saved["targets"], saved["texts"]
         torch.set_rng_state(saved["rng"])
         torch.cuda.set_rng_state(saved["cuda_rng"])
+        del saved
+    run = args.runs / f"{CP[stage]}-{uuid4().hex[:12]}"
+    run.mkdir(parents=True)
+    write_json(run / "run.json", {**info, "resume_from": str(args.resume.resolve()) if args.resume else None,
+                                 "resume_sha256": resume_hash})
+    if args.resume:
+        record(run, "resume", step=start, target_tokens=targets, parent_sha256=resume_hash)
+    print(run, flush=True)
     for step in range(start+1,steps+1):
         batch = schedule[(step-1)*16:step*16]
         denominator = sum(n for _,n in batch)
@@ -199,7 +283,9 @@ def train(args):
                        optimizer=optimizer.state_dict(), variant=variant, vision_config=asdict(model.vision.config), post_multiplier=model.vision.post_multiplier,
                        stage=stage,tokenizer=digest,targets=targets,texts=texts,step=step,
                        rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state()))
-    write_json(run / "summary.json",dict(steps=steps,target_tokens=targets,exposures=len(schedule),checkpoint=CP[stage]+".pt"))
+            checkpoint_digest = file_hash(run / (name+".pt"))
+            record(run, "checkpoint", step=step,target_tokens=targets,path=name+".pt",sha256=checkpoint_digest)
+    save_summary(run, steps=steps, targets=targets, exposures=len(schedule), name=CP[stage]+".pt", digest=checkpoint_digest)
 
 
 if __name__ == "__main__":

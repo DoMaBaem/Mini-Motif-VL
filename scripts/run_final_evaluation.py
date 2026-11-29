@@ -9,7 +9,16 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from data.language import FINAL_CHECKPOINT, file_hash
-from scripts.run_vlm_series import keep, load, logged
+from evaluation.artifacts import atomic_json, read_summary
+from scripts.run_vlm_series import load, logged
+
+
+def keep(path, value):
+    existing = read_summary(path)
+    if existing is None:
+        atomic_json(path, value)
+    elif existing != value:
+        raise ValueError(f"final evaluation provenance differs: {path}")
 
 
 def checked(item):
@@ -58,42 +67,50 @@ def evaluate(args):
     profile_selected_vision(out, aligned, vision, vision_hashes)
     def internal(tag,track,ckpt,data):
         dst=out/f"{tag}-internal.json"
-        if not dst.exists():
-            cmd=["evaluation.internal","--track",track,"--checkpoint",ckpt,"--data",data,"--output",dst]
-            if track=="multimodal":
-                cmd += ["--tokenizer",args.tokenizer]
-            logged(tag+"-test",cmd)
+        cmd=["evaluation.internal","--track",track,"--checkpoint",ckpt,"--data",data,"--output",dst]
+        if track=="multimodal":
+            cmd += ["--tokenizer",args.tokenizer]
+        logged(tag+"-test",cmd)
     for v,p in vision.items():
         internal(v,"vision",p,Path("data-cache/imagenet100"))
     internal("lm","language",lm,Path("data-cache/language-packed-200m"))
-    if not (out/"language/summary.json").exists():
-        logged("language-benchmarks",["evaluation.language","--inputs","data-cache/benchmark-inputs",
-               "--ids","data-cache/evaluation-ids","--checkpoint",lm,"--tokenizer",args.tokenizer,
-               "--output",out/"language"])
+    logged("language-benchmarks",["evaluation.language","--inputs","data-cache/benchmark-inputs",
+           "--ids","data-cache/evaluation-ids","--checkpoint",lm,"--tokenizer",args.tokenizer,
+           "--output",out/"language"])
     for s,p in models.items():
         internal(s,"multimodal",p,args.data)
     for s in [*models,"smol"]:
         dest=out/("visual-"+s)
-        if not (dest/"summary.json").exists():
-            cmd=["evaluation.visual","--data","data-cache/visual-benchmarks","--references","data-cache/lmms-eval",
-                 "--output",dest]
-            cmd += ["--smol"] if s=="smol" else ["--checkpoint",models[s],"--tokenizer",args.tokenizer]
-            logged("visual-benchmarks-"+s,cmd)
-    if not (out/"demo.json").exists():
-        from demo.generate import Generator
-        from PIL import Image
-        model=Generator(models[demo["stage"]],args.tokenizer,"cuda")
-        examples={}
-        with (args.data/"val.jsonl").open() as stream:
-            for line in stream:
-                row=json.loads(line)
-                if row["task"] in examples:
-                    continue
-                with Image.open(args.data/row["image"]) as im:
-                    answer,stats=model.answer_with_stats(im,row["prompt"],64)
-                examples[row["task"]]=dict(id=row["id"],image=row["image"],image_sha256=row["image_sha256"],
-                    prompt=row["prompt"],reference=row["answer"],answer=answer,stats=stats)
-        keep(out/"demo.json",dict(selection=demo,rule="first manifest row per VAL task",examples=examples))
+        cmd=["evaluation.visual","--data","data-cache/visual-benchmarks","--references","data-cache/lmms-eval",
+             "--output",dest]
+        cmd += ["--smol"] if s=="smol" else ["--checkpoint",models[s],"--tokenizer",args.tokenizer]
+        logged("visual-benchmarks-"+s,cmd)
+    rows = {}
+    with (args.data/"val.jsonl").open() as stream:
+        for row in map(json.loads, stream):
+            rows.setdefault(row["task"], row)
+    rule = "first manifest row per VAL task"
+    previous = read_summary(out/"demo.json")
+    if previous is not None:
+        if previous.get("selection") != demo or previous.get("rule") != rule or previous["examples"].keys() != rows.keys():
+            raise ValueError("saved demo belongs to a different checkpoint or task set")
+        for task, row in rows.items():
+            example = previous["examples"][task]
+            if (any(example[k] != row[k] for k in ("id","prompt","image","image_sha256"))
+                    or example["reference"] != row["answer"] or not isinstance(example["answer"], str)
+                    or "generated_positions" not in example["stats"]):
+                raise ValueError("saved demo differs from the selected VAL row")
+        return
+    from demo.generate import Generator
+    from PIL import Image
+    model=Generator(models[demo["stage"]],args.tokenizer,"cuda")
+    examples={}
+    for task,row in rows.items():
+        with Image.open(args.data/row["image"]) as im:
+            answer,stats=model.answer_with_stats(im,row["prompt"],64)
+        examples[task]=dict(id=row["id"],image=row["image"],image_sha256=row["image_sha256"],
+                            prompt=row["prompt"],reference=row["answer"],answer=answer,stats=stats)
+    keep(out/"demo.json",dict(selection=demo,rule=rule,examples=examples))
 
 
 if __name__=="__main__":

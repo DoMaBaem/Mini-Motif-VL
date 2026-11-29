@@ -1,0 +1,61 @@
+{
+  "multimodal": {
+    "joint": {
+      "rows": 10000,
+      "blocked_whole_question": 0,
+      "blocked_first_line_of_two": 0
+    },
+    "sft": {
+      "rows": 10000,
+      "blocked_whole_question": 0,
+      "blocked_first_line_of_two": 0
+    },
+    "teacher_candidates": {
+      "rows": 2000,
+      "blocked_whole_question": 0,
+      "blocked_first_line_of_two": 0,
+      "tag_freeform": 1371,
+      "numeric_freeform_subset": 0,
+      "outside_observed_train_groups": 0,
+      "same_image_question_first_line_as_sft": 0,
+      "same_image_whole_question_as_joint": 0,
+      "tag_ocr": 400,
+      "tag_count": 141,
+      "tag_choice": 88
+    },
+    "teacher-reserve/candidates": {
+      "rows": 8454,
+      "blocked_whole_question": 0,
+      "blocked_first_line_of_two": 0,
+      "tag_freeform": 5343,
+      "numeric_freeform_subset": 0,
+      "outside_observed_train_groups": 0,
+      "same_image_question_first_line_as_sft": 0,
+      "same_image_whole_question_as_joint": 0,
+      "tag_count": 627,
+      "tag_choice": 924,
+      "tag_ocr": 1560
+    },
+    "val": {
+      "rows": 1000,
+      "blocked_whole_question": 0,
+      "blocked_first_line_of_two": 0
+    },
+    "test": {
+      "rows": 1000,
+      "blocked_whole_question": 0,
+      "blocked_first_line_of_two": 0
+    }
+  },
+  "language": {
+    "totals": {
+      "rows": 6361,
+      "choices": 17322,
+      "changed_choices": 0,
+      "changed_rows": 0,
+      "changed_rows_in_context": 0,
+      "nfc_only_choices": 28
+    },
+    "changed_rows_by_task": {}
+  }
+}
