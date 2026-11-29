@@ -76,7 +76,32 @@ class Teacher:
         with torch.inference_mode():
             inputs=self.processor.apply_chat_template([{"role":"user","content":contents}],tokenize=True,
                 add_generation_prompt=True,return_dict=True,return_tensors="pt").to("cuda")
-            generated=self.model.generate(**inputs,do_sample=False,num_beams=1,max_new_tokens=64)
+            options=dict(do_sample=False,num_beams=1,max_new_tokens=64)
+            try:
+                generated=self.model.generate(**inputs,**options)
+            except torch.cuda.OutOfMemoryError:
+                generated=None
+            if generated is None:
+                # Only change weight residency. Both towers still execute on the GPU.
+                torch.cuda.empty_cache()
+                layers=self.model.model.language_model.layers
+                layers.cpu()
+                torch.cuda.empty_cache()
+                def load_layer(module, args):
+                    module.cuda()
+                def release_layer(module, args, output):
+                    module.cpu()
+                hooks=[]
+                print("Teacher CUDA OOM: retrying same input with layer-wise CUDA execution",flush=True)
+                try:
+                    for layer in layers:
+                        hooks.append(layer.register_forward_pre_hook(load_layer))
+                        hooks.append(layer.register_forward_hook(release_layer))
+                    generated=self.model.generate(**inputs,**options)
+                finally:
+                    for hook in hooks:
+                        hook.remove()
+                    layers.cuda()
             tokens=generated[:,inputs["input_ids"].shape[1]:]
             text=self.processor.batch_decode(tokens,skip_special_tokens=True,clean_up_tokenization_spaces=False)[0]
             ended=int(tokens[0,-1]) in self.stops
