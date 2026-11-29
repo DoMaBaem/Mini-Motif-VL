@@ -435,3 +435,10 @@ Ubuntu 26.04.1 LTS, GPU·드라이버·PyTorch 기록은 각 run의 `environment
 - CP-0 기록부터 VAL 종료까지 31.101시간, 직전 10M 구간 1.777시간. 학습 커밋 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`. 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 마지막 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt` (SHA-256 `a32b905e2efed18266cdfa6b01ba1777bdb93b2b2c9c7b6f616fef2efe7ebd1c`). [누적 검증표](results/language-validation-200m.csv) · [실측 근거](results/language-milestones-180-200m.json)
 
 <!-- cp1-language-val-180000000-1e6570648da88a638c02db96fee4b1b51fe1dc2a-2026-11-29T09:36:19.284534+00:00 -->
+
+## 2026-11-29 20:19 KST — Decoder 190M 정기 VAL
+
+- Step 23,256, 고정 VAL 한국어 350,000 / 영어 150,000 targets. Task CE 4.706505, 한국어 4.604557, 영어 4.944386, auxiliary loss 0.00172649.
+- CP-0 기록부터 VAL 종료까지 32.824시간, 직전 10M 구간 1.723시간. 학습 커밋 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`. 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 마지막 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt` (SHA-256 `a32b905e2efed18266cdfa6b01ba1777bdb93b2b2c9c7b6f616fef2efe7ebd1c`). [누적 검증표](results/language-validation-200m.csv) · [실측 근거](results/language-milestones-180-200m.json)
+
+<!-- cp1-language-val-190000000-1e6570648da88a638c02db96fee4b1b51fe1dc2a-2026-11-29T11:19:42.993998+00:00 -->
