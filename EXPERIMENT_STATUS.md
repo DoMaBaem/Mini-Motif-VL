@@ -1,5 +1,11 @@
 # Experiment status
 
+## 2026-11-29 16:51 KST — 계획·코드·입력 감사와 170M VAL
+
+- [감사 결과](results/protocol-audit-20261129.md)에 실제 질문 중복, CP-5 검수 분류, KoBEST 인코딩과 재개·보고 문제를 기록했다. 16:21 기록의 외부 문항·SFT 질문 배제 검사는 지시문까지 포함한 전체 문자열 기준이었다. 원천 질문 기준 검사의 결과와 차이가 있다. 감사 재현 명령은 `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 .venv-tools/vlm-python/bin/python -m scripts.audit_protocol_inputs`이다. 연구 코드 기준 `490e5cd12f1eeae110171c2b0e68437dc1c2569a`. 기존 manifest와 대기열은 감사 시점 상태를 유지한다.
+- CP-1 170M, step 20,808. 고정 500K-target VAL task CE 4.727549, 한국어 4.626129, 영어 4.964193, auxiliary loss 0.00172537. [누적 검증표](results/language-validation-200m.csv)와 Google 연구계획서 §3.6.4 기존 결과 셀에 갱신했다. 다음 정기 VAL은 180M, 다음 체크포인트는 200M이다.
+- 학습 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`, 학습 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. 원시 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 최근 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt`.
+
 ## 2026-11-29 16:21 KST — CP-5 과제별 보충 질문 확보 및 대기열 연결
 
 - 최초 후보 2,000건과 훈련·평가 manifest 6개의 기존 해시를 확인했다. 별도 예비 질문 14,265건(한국어 VQA 6,682, 영어 VQA 2,897, TextVQA 2,511, DocVQA 2,175)을 고정했다. 예비 목록은 `data-cache/multimodal/teacher-reserve/candidates.jsonl`, SHA-256 `c151e50cd33a0084ec938b3fbd37941d57e8e4c81586ddd8902de6f205ca0ee8`, 공개용 집계는 `results/teacher-reserve.json`이다. 신규 이미지 4,856장을 준비했고 나머지는 기존 이미지 파일을 재사용한다.
