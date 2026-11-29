@@ -1,0 +1,17 @@
+{
+  "source": {
+    "exporter_sha256": "15a4c80cdc29b3307a3fbeb51796e06ca0341647b77973cabd9a801042fa34d5",
+    "optimizer_updates": 1250,
+    "targets": 253497,
+    "validation_intervals": 20,
+    "history_sha256": "4d3589c39ddf17cda8f7f7b71766dac785b0663ee803bf4268511f1d275f1e6a",
+    "run_sha256": "1428a66d95a1fdbd7c21cea16155d21dd76b8167a7f9515dab12067cb296ee0b",
+    "through_validation_targets": null,
+    "include_raw_csv": true
+  },
+  "products": {
+    "interval-ce.csv": "c708fa7c2242accc0173306c67a74e50972ca72a2b9ac3c621891c1e34688ff7",
+    "loss.csv": "51e92b618f6a9f696c3f0973573a4f1b0499085d0d75107613deadd620a9f232",
+    "loss.png": "92a257b849288090fa5e9cbab326656a268ff7db6c9e00e4e35948de283fb0a7"
+  }
+}
