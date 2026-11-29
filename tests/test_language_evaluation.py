@@ -38,6 +38,14 @@ class LanguageEvaluation(unittest.TestCase):
         self.assertEqual((answers, gold), (list("ABCD"), 1))
         self.assertEqual(encode_pair(Letters(), "a ", "b"), ([97], [32,32,98]))
 
+    def test_superword_cannot_merge_the_prompt_with_its_candidate(self):
+        class MergeAcrossBoundary(Letters):
+            def encode(self, s, add_special_tokens=False):
+                if s == "a b":
+                    return types.SimpleNamespace(ids=[10])
+                return super().encode(s, add_special_tokens)
+        self.assertEqual(encode_pair(MergeAcrossBoundary(), "a", "b"), ([97], [32, 98]))
+
     def test_all_candidates_fit_and_scores(self):
         device = torch.device("cpu")
         model = ConstantModel()

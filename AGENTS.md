@@ -13,6 +13,8 @@ Read PROJECT_CONTEXT.md and EXPERIMENT_STATUS.md before work; use linked researc
 
 CP-1 Language uses the 200M checkpoint. Save 10/20/50/75/100/150/200M, run VAL every 10M, and calculate the 5% linear warmup and cosine decay over the full run. Keep tokenizer training at 200 MiB / 32K vocabulary and VAL/Test at 0.5M targets each.
 
+For CP-2 through CP-5 use the verified canonical-question dataset. Preserve original prompts. Compare external blocked question bodies separately from decoded-image/group holdouts. CP-5 uses previously observed Train image groups and questions unseen at both Joint and SFT. Bind both branches to the same reviewed pairs, seed-order digest and effective target budget. Strict review types require normalized reference agreement. For language evaluation encode the fixed context and continuation independently, preserving the official delimiter.
+
 ## Implementation order
 1. Environment check + project skeleton, reproducible dataset manifests, config validation.
 2. Baseline Vision and common modules; unit tests for dimensions, RoPE/masks/windows, gradients, Differential pairings, mHC mapping/Sinkhorn/schedule, PolyNorm.

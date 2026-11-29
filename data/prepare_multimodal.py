@@ -16,10 +16,11 @@ from tokenizers import Tokenizer
 from data.imagenet100 import image_hash
 from data.language import file_hash
 from data.mm_partition import partition
+from data.mm_questions import PROTOCOL
 from data.multimodal import QUOTAS
 
 
-def media(root, stages, coco):
+def media(root, stages, coco, reuse=None):
     records = {}
     for samples in stages.values():
         for r in samples:
@@ -28,6 +29,18 @@ def media(root, stages, coco):
     base = root/"images"
     base.mkdir()
     for digest,row in records.items():
+        if reuse:
+            cached = next((path for folder in (reuse / "images", reuse / "teacher-reserve/images")
+                           if (path := folder / (digest+".img")).is_file()), None)
+            if cached is not None:
+                with Image.open(cached) as image:
+                    if image_hash(image) != digest:
+                        raise ValueError(f"cached image hash mismatch: {cached}")
+                try:
+                    os.link(cached, base / (digest+".img"))
+                except OSError:
+                    shutil.copyfile(cached, base / (digest+".img"))
+                continue
         loc = row["locator"]
         if "shard" in loc:
             key = (loc["repo"],row["revision"],loc["shard"])
@@ -92,7 +105,7 @@ def build(args):
     with TemporaryDirectory(dir=args.output.parent) as tmp:
         root = Path(tmp)/"ready"
         root.mkdir()
-        media(root,stages,args.coco)
+        media(root,stages,args.coco,args.reuse_images)
         metadata = {}
         for stage, samples in stages.items():
             target = root/(stage+".jsonl")
@@ -102,7 +115,8 @@ def build(args):
             metadata[stage] = dict(counts=Counter(r["task"] for r in samples),
                 groups=len({r["image_group"] for r in samples}), images=len({r["image_sha256"] for r in samples}),
                 sha256=file_hash(target))
-        report = dict(seed=42,caption_prompts=prompts,tokenizer_sha256=file_hash(args.tokenizer),
+        report = dict(protocol_version=PROTOCOL, screening_sha256=file_hash(args.screening/"questions.jsonl"),
+                      source_pool_sha256=file_hash(args.pool),seed=42,caption_prompts=prompts,tokenizer_sha256=file_hash(args.tokenizer),
                       external_sha256=file_hash(args.external/"metadata.json"),
                       source_revision=sorted({r["revision"] for rows in stages.values() for r in rows}),
                       stages=metadata)
@@ -115,5 +129,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for flag in ("pool","external","screening","tokenizer","caption-prompts","coco","output"):
         cli.add_argument("--"+flag,type=Path,required=True)
+    cli.add_argument("--reuse-images",type=Path,help="reuse checked RGB images from a prior local corpus")
     cli.add_argument("--teacher-counts",type=Path)
     build(cli.parse_args())

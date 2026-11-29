@@ -8,6 +8,10 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 - 11월 28일 KST 인수인계 기준으로 B0와 Ubuntu Pilot 스크립트는 `vision-b0-pilot`의 [Draft PR #2](https://github.com/DoMaBaem/Mini-Motif-VL/pull/2)에 있다. 초기 구현 커밋은 `7a09412`다. CPU 테스트 9개 통과, CUDA 테스트 1개 건너뜀까지 확인했다. RTX 5070 실행, 실제 데이터 준비, Pilot 성능은 당시 미확인이다.
 - 내부 실험 목표는 2026년 12월 1일, 예비 일정은 12월 2일이고 최종 과제 제출은 12월 9일 23:55 KST다. Pilot과 첫 실험의 시간·VRAM·처리량을 근거로 남은 일정과 병목을 다시 계산한다.
 
+## 11월 29일 운영 상태
+
+CP-1 실행 로그는 `runs/cp1-latest.log`다. `data-cache/multimodal`은 대용량 볼륨의 `multimodal-canonical-v2`를 가리킨다. 기존 데이터 버전은 같은 볼륨에 보존했다. Alignment는 CP-1 완료 후 verified manifest로 시작하고, Joint 진입 전에 해시를 다시 검사한다. CP-5 두 분기는 동일한 CP-4와 사람 검수를 마친 2,000쌍을 사용한다. [구현·검증·실행 경로](EXPERIMENT_STATUS.md)
+
 ## 체크아웃과 첫 GPU Pilot
 
 1. 저장소 루트에서 `git status --short --branch`와 `git remote -v`로 위치와 로컬 변경을 확인하고 `git fetch origin`으로 최신 참조를 가져온다. 기존 체크아웃과 로그를 우선 활용한다. 작업 중인 변경이 다른 브랜치에 있을 경우 그대로 보존하고 필요하면 별도 worktree를 사용한다.

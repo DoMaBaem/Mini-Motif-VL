@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT))
 from tokenizers import Tokenizer
 
 from data.language import file_hash
-from data.mm_partition import normalized
+from data.mm_questions import PROTOCOL, canonical_question, identity_lines, review_mode
 from data.multimodal import EVAL, QUOTAS, Samples
 from data.teacher import eligible
 
@@ -23,7 +23,7 @@ def load(path):
 def verify(args):
     meta = load(args.data / "dataset.json")
     prompts = load(args.prompts)
-    if (meta["caption_prompts"] != prompts or meta["tokenizer_sha256"] != file_hash(args.tokenizer)
+    if (meta.get("protocol_version") != PROTOCOL or meta["caption_prompts"] != prompts or meta["tokenizer_sha256"] != file_hash(args.tokenizer)
             or meta["external_sha256"] != file_hash(args.external / "metadata.json")):
         raise ValueError("dataset and audit inputs differ")
     holdouts = args.external / "holdout-groups.jsonl"
@@ -31,15 +31,41 @@ def verify(args):
     if (file_hash(holdouts) != load(args.external / "metadata.json")["holdout_groups_sha256"]
             or file_hash(questions) != load(args.screening / "metadata.json")["sha256"]):
         raise ValueError("benchmark manifests changed")
+    if meta["screening_sha256"] != file_hash(questions):
+        raise ValueError("dataset screening index changed")
+    reserve = args.data / "teacher-reserve"
+    reserve_meta = load(reserve / "summary.json")
+    if (reserve_meta.get("protocol_version") != PROTOCOL
+            or reserve_meta["dataset_sha256"] != file_hash(args.data / "dataset.json")
+            or reserve_meta["screening_sha256"] != file_hash(questions)
+            or reserve_meta["source_pool_sha256"] != meta["source_pool_sha256"]):
+        raise ValueError("reserve provenance mismatch")
+    identities = reserve / "question-identities.jsonl"
+    if reserve_meta["question_identities_sha256"] != file_hash(identities):
+        raise ValueError("canonical question sidecar checksum differs")
+    identity_count = 0
+    with identities.open(encoding="utf8") as stream:
+        for expected in identity_lines(args.data, reserve / "candidates.jsonl"):
+            if stream.readline() != expected:
+                raise ValueError("canonical question body differs from the source manifest")
+            identity_count += 1
+        if stream.read(1):
+            raise ValueError("unexpected extra canonical question")
     with holdouts.open() as stream:
         banned_images = {json.loads(line)["image_sha256"] for line in stream}
     with questions.open() as stream:
         banned_questions = {json.loads(line) for line in stream}
 
     groups, images = {}, {}
-    for name in ("val", "test", "alignment", "joint", "sft", "teacher_candidates"):
+    review_modes = {}
+    for name in ("val", "test", "alignment", "joint", "sft", "teacher_candidates", "teacher_reserve"):
         path = args.data / (name + ".jsonl")
-        manifest = meta["stages"][name]
+        if name == "teacher_reserve":
+            path = reserve / "candidates.jsonl"
+            manifest = dict(sha256=reserve_meta["manifest_sha256"], counts=reserve_meta["counts"])
+        else:
+            manifest = meta["stages"][name]
+        modes = Counter()
         if file_hash(path) != manifest["sha256"]:
             raise ValueError(f"manifest hash mismatch: {name}")
         counts = Counter()
@@ -55,12 +81,19 @@ def verify(args):
                 if task.endswith("_caption"):
                     if row["prompt"] != prompts[row["language"]]:
                         raise ValueError(f"unexpected caption prompt: {row['id']}")
-                elif normalized(row["prompt"]) in banned_questions:
+                elif canonical_question(row["prompt"]) in banned_questions:
                     raise ValueError(f"benchmark question reused: {row['id']}")
+                if name in ("teacher_candidates", "teacher_reserve"):
+                    mode = review_mode(task, row["prompt"], row["answer"])
+                    if mode != row["review_mode"]:
+                        raise ValueError(f"incorrect review mode: {row['id']}")
+                    modes[mode] += 1
                 groups[name].add(row["image_group"])
                 images[name].add(image)
         required = EVAL if name in ("val", "test") else QUOTAS.get(name, QUOTAS["paired"])
-        if name == "teacher_candidates":
+        if name == "teacher_reserve":
+            complete = set(counts) == set(required) and min(counts.values()) > 0
+        elif name == "teacher_candidates":
             # The candidate pool may contain reserves for same-task replacements.
             complete = set(counts) == set(required) and all(counts[k] >= n for k, n in required.items())
         else:
@@ -68,11 +101,19 @@ def verify(args):
         if (not complete or counts != manifest["counts"]
                 or counts.total() != len(groups[name]) or counts.total() != len(images[name])):
             raise ValueError(f"invalid counts or repeated image groups: {name}")
+        if modes:
+            review_modes[name] = dict(modes)
+    if review_modes["teacher_reserve"] != reserve_meta["review_modes"]:
+        raise ValueError("reserve review type counts differ")
     for keys in (groups, images):
-        training = set.union(*(keys[k] for k in ("alignment", "joint", "sft", "teacher_candidates")))
+        if keys["teacher_candidates"] & keys["teacher_reserve"]:
+            raise ValueError("overlapping initial candidates and reserve")
+
+        training = set.union(*(keys[k] for k in ("alignment", "joint", "sft", "teacher_candidates", "teacher_reserve")))
         if keys["val"] & keys["test"] or (keys["val"] | keys["test"]) & training:
             raise ValueError("overlapping training or holdout groups")
     eligible(args.data, args.data / "teacher_candidates.jsonl")
+    eligible(args.data, reserve / "candidates.jsonl")
 
     tokenizer = Tokenizer.from_file(str(args.tokenizer))
     report = {}
@@ -94,6 +135,9 @@ def verify(args):
                              val_samples=len(val.rows), ordered_exposures_sha256=order.hexdigest())
     return dict(**meta, unique_images=len(set.union(*images.values())),
                 dataset_sha256=file_hash(args.data / "dataset.json"),
+                question_identities_sha256=file_hash(identities),question_identities_count=identity_count,
+                reserve_manifest_sha256=file_hash(reserve / "candidates.jsonl"),
+                reserve_counts=reserve_meta["counts"],review_modes=review_modes,
                 benchmark_screening_sha256=file_hash(questions), training_inputs=report)
 
 

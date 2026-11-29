@@ -1,5 +1,7 @@
 # 연구계획서·구현·실행 기록 대조
 
+이 문서는 수정 전 입력과 구현을 점검한 기록이다. 이후 승인된 기준의 [교정 결과](../EXPERIMENT_STATUS.md)와 [수정 후 실데이터 재검사](protocol-inputs-corrected-20261129.json)를 함께 참조한다.
+
 2026-11-29 KST. 검토 기준은 GitHub `main`의 `490e5cd12f1eeae110171c2b0e68437dc1c2569a`와 당시 [Google 연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit)다. 실제 학습 manifest, 고정 평가 입력, 학생 SuperBPE 32K, 실행 중인 CP-1 로그와 Vision 결과를 대조했다. 외부 평가 입력 검사는 모델 예측을 생성하거나 Test 점수를 산출하는 과정 없이 CPU에서 수행했다.
 
 ## 후속 학습과 평가 전에 해결할 사항

@@ -9,6 +9,8 @@ from PIL import Image
 
 from data.imagenet100 import image_hash
 from data.language import file_hash
+from evaluation.artifacts import finish_external
+from evaluation.generation_profile import TIMING_SCOPES, profile, timing_summary
 from evaluation.vqa_metrics import REVISION, anls, consensus, dependencies, extract, prompt
 
 
@@ -16,16 +18,16 @@ def generate(row, root, answer, reference):
     from demo.generate import ContextOverflow
 
     text, limit = prompt(row)
-    result = dict(task=row["task"], id=row["id"], group=row["group"], response=None, failure=None, score=0.0)
+    result = dict(task=row["task"], id=row["id"], group=row["group"], response=None, failure=None, score=0.0, max_new_tokens=limit)
     with Image.open(root / row["image"]) as image:
         if image_hash(image) != row["image_sha256"]:
             raise ValueError(f"image content changed: {row['task']}/{row['id']}")
         try:
             response, stats = answer(image, text, limit)
         except ContextOverflow as exc:
-            result.update(failure="context_overflow", detail=str(exc))
+            result.update(failure="context_overflow", detail=str(exc), processor=exc.stats)
             return result
-    result.update(response=response, processor=stats, max_new_tokens=limit)
+    result.update(response=response, processor=stats)
     if not response.strip():
         result["failure"] = "empty_answer"
     elif row["task"] == "DocVQA":
@@ -61,6 +63,9 @@ def summarize(results):
         metrics[name] = dict(metric=metric, score=sum(values)/len(values), scoring_denominator=len(values),
                              row_count=len(rows), failure_counts=dict(failure),
                              context_overflow_fraction=failure["context_overflow"]/len(rows))
+        timed = [r["processor"] for r in rows if r.get("processor", {}).get("generated_positions", 0) > 0]
+        if timed:
+            metrics[name]["generation_timing"] = timing_summary(timed)
     return metrics
 
 
@@ -77,18 +82,22 @@ def score(args):
         raise ValueError("benchmark image/question manifest changed")
     reference = dependencies(args.references)
     if args.smol:
-        model = SmolGenerator()
-        answer = model.answer
         source = dict(model=SMOL, revision=SMOL_REVISION, processor=SMOL_REVISION)
     else:
-        model = Generator(args.checkpoint, args.tokenizer, "cuda")
-        answer = model.answer_with_stats
         source = dict(checkpoint=str(args.checkpoint), sha256=file_hash(args.checkpoint), tokenizer=file_hash(args.tokenizer))
     provenance = dict(model=source, benchmark=meta, evaluator=REVISION, torch=str(torch.__version__),
                       transformers=transformers.__version__, gpu=torch.cuda.get_device_name(), shots=0,
-                      greedy=True, max_new_tokens={"DocVQA":64, "TextVQA":64, "K-MMBench":8},
+                      greedy=True, timing_scopes=TIMING_SCOPES, max_new_tokens={"DocVQA":64, "TextVQA":64, "K-MMBench":8},
                       implementation={name:file_hash(Path(name)) for name in ("evaluation/visual.py","evaluation/vqa_metrics.py",
-                            "evaluation/smolvlm.py","demo/generate.py","data/multimodal.py")})
+                            "evaluation/smolvlm.py","evaluation/generation_profile.py","demo/generate.py","data/multimodal.py")})
+    if finish_external(args.output, "visual", root / "questions.jsonl", provenance, summarize):
+        return
+    if args.smol:
+        model = SmolGenerator()
+        answer = model.answer
+    else:
+        model = Generator(args.checkpoint, args.tokenizer, "cuda")
+        answer = model.answer_with_stats
     args.output.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(args.output / "responses.sqlite") as db:
         db.execute("create table if not exists metadata (id integer primary key,value text)")
@@ -98,6 +107,14 @@ def score(args):
         if db.execute("select value from metadata where id=1").fetchone()[0] != blob:
             raise ValueError("resume requires the same model, evaluation data, implementation and runtime")
         db.commit()
+        db.execute("create table if not exists generation_profile (id integer primary key, value text)")
+        prior_profile = db.execute("select value from generation_profile where id=1").fetchone()
+        if prior_profile:
+            generation_profile = json.loads(prior_profile[0])
+        else:
+            generation_profile = profile(answer)
+            db.execute("insert into generation_profile values (1,?)", (json.dumps(generation_profile, allow_nan=False),))
+            db.commit()
         rows = []
         with (root / "questions.jsonl").open() as stream:
             for line in stream:
@@ -116,9 +133,9 @@ def score(args):
     counts = Counter(x["task"] for x in rows)
     if counts != {"K-MMBench":4329,"DocVQA":1000,"TextVQA":1000}:
         raise ValueError(f"incomplete external evaluation: {counts}")
-    result = {"provenance":provenance, "metrics":summarize(rows)}
-    (args.output / "summary.json").write_text(json.dumps(result, indent=2)+"\n")
-    print(json.dumps(result["metrics"], indent=2), flush=True)
+    if not finish_external(args.output, "visual", root / "questions.jsonl", provenance, summarize):
+        raise ValueError("missing committed visual responses")
+    print(json.dumps(summarize(rows), indent=2), flush=True)
 
 
 if __name__ == "__main__":

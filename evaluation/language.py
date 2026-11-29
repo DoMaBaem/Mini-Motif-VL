@@ -10,6 +10,7 @@ from pathlib import Path
 import torch
 
 from data.language import file_hash, require_final_cp1
+from evaluation.artifacts import finish_external
 from models.decoder import Decoder
 
 HARNESS_REVISION = "d6de81643928d653435c431bae19945d41d32520"
@@ -37,12 +38,12 @@ def prompt_and_choices(task, row):
 
 
 def encode_pair(tokenizer, context, choice):
-    # Match harness causal _encode_pair: move trailing context whitespace onto the continuation.
+    # Preserve the harness delimiter and fix one tokenized context for all SuperBPE choices.
     prefix = context.rstrip()
     continuation = context[len(prefix):] + " " + choice
     prefix_ids = tokenizer.encode(prefix, add_special_tokens=False).ids
-    whole_ids = tokenizer.encode(prefix + continuation, add_special_tokens=False).ids
-    return prefix_ids, whole_ids[len(prefix_ids):]
+    answer_ids = tokenizer.encode(continuation, add_special_tokens=False).ids
+    return prefix_ids, answer_ids
 
 
 @torch.inference_mode()
@@ -109,21 +110,24 @@ def score(args):
     if (file_hash(manifest) != selection["question_ids_sha256"]
             or file_hash(args.inputs / "metadata.json") != selection["input_metadata_sha256"]):
         raise ValueError("evaluation inputs have changed")
+    device = torch.device(args.device)
+    provenance = dict(ids=selection, harness=HARNESS_REVISION, torch=str(torch.__version__),
+                      model=file_hash(args.checkpoint), tokenizer=file_hash(args.tokenizer),
+                      implementation=file_hash(Path(__file__)), device=str(device),
+                      gpu=torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+                      max_context=512, shots=0, target_delimiter=" ",
+                      continuation_tokenization="independent context and continuation, trailing context whitespace on continuation; NFC")
+    if finish_external(args.output, "language", manifest, provenance, summarize):
+        return
     checkpoint = torch.load(args.checkpoint, mmap=True, weights_only=False, map_location="cpu")
     require_final_cp1(checkpoint)
     if checkpoint["provenance"]["data"]["tokenizer_sha256"] != file_hash(args.tokenizer):
         raise ValueError("CP-1 tokenizer mismatch")
-    device = torch.device(args.device)
     decoder = Decoder()
     decoder.load_state_dict(checkpoint["model"])
     del checkpoint
     decoder.to(device).eval()
     tokenizer = Tokenizer.from_file(str(args.tokenizer))
-    provenance = dict(ids=selection, harness=HARNESS_REVISION, torch=str(torch.__version__),
-                      model=file_hash(args.checkpoint), tokenizer=file_hash(args.tokenizer),
-                      implementation=file_hash(Path(__file__)), device=str(device),
-                      gpu=torch.cuda.get_device_name(device) if device.type == "cuda" else None,
-                      max_context=512, shots=0, target_delimiter=" ")
     args.output.mkdir(exist_ok=True, parents=True)
     with sqlite3.connect(args.output / "responses.sqlite") as db:
         db.execute("create table if not exists setup (id integer primary key, value text)")
@@ -165,7 +169,8 @@ def score(args):
     metrics = summarize(results)
     if len(results) != 6361 or metrics["KMMLU"]["subjects"] != 45 or metrics["KMMLU"]["n"] != 1800:
         raise ValueError("incomplete fixed evaluation set")
-    (args.output / "summary.json").write_text(json.dumps({"provenance": provenance, "metrics": metrics}, indent=2) + "\n")
+    if not finish_external(args.output, "language", manifest, provenance, summarize):
+        raise ValueError("missing committed language responses")
 
 
 if __name__ == "__main__":

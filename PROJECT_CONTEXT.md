@@ -1,6 +1,6 @@
 # Mini-Motif-VL — 연구 및 구현 인수인계
 
-2026-11-28 기준으로 Ubuntu 26.04.1에서 Vision 4종 Pilot을 완료했다. 공통 LM은 200M 스케줄 검증 단계다.
+2026-11-29 기준 Ubuntu 26.04.1에서 Vision 13개 본학습을 완료했고 C4·G*·B0를 Alignment 후보로 선정했다. 공통 LM은 200M 학습 중이며 170M 정기 VAL CE는 4.727549다.
 상세 명세: [최종 연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit). Work/Codex 시작 시 이 파일과 AGENTS.md, EXPERIMENT_STATUS.md 및 계획서 PDF(수식·그림 포함)를 함께 확인. 접근 불가 시 사용자에게 PDF 요청. 본 문서와 원문 충돌 시 기록하고 사용자에게 확인.
 
 ## 목적 및 범위
@@ -61,13 +61,13 @@ AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제�
 5. 공통 LM NTP 200M, checkpoints 10/20/50/75/100/150/200M, CP-1 Language=200M. 전체 24,480 step의 첫 1,224 step(5%) 선형 warmup 후 cosine decay. VAL 매 10M, 총 20회. 합성 GPU 처리량 환산 35.23시간, 잠정 예산 40시간. Vision CP-1 별도.
 6. 상위 Vision2 + B0(중복 제외) 동일 CP-1 LM, 동일 connector init, Vision/Decoder frozen, Connector만 학습; caption20K/VAL500 CE로 최종 하나 선정(CP-2). Frozen decoder를 통한 입력 gradient 유지.
 7. 최종 하나 Joint10K 전체 업데이트(CP-3), Instruction SFT10K 전체 업데이트(CP-4). 응답 토큰만 CE, prompt/pad/visual mask.
-8. CP-4에서 두 분기: CP-5-SFT 원천 정답 vs CP-5-KD frozen teacher 생성·검수 응답. 동일 신규 질문2K(KO ETRI1400 + 영어 각200), CP-4 SFT 미사용 및 평가 제외. Teacher https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct ; eval/no_grad, greedy max_new_tokens64, 원문 이미지·질문, 간결한 답. 원천 정답 대조, OCR/수량/객관식 정규화 일치, 자유형 사람 검수. 오답·환각·형식·길이 초과 제외/동일 과제 보충. source ID/revision/prompt/response/검수 기록. 생성 캐시 후 Teacher GPU 제거. Student SuperBPE 재토큰화, hard-label response CE(Teacher logits KL 아님). 동일 CP-4, 전체 student 업데이트, 동일 질문 순서 및 유효 target budget=min(두 데이터 1회 순회 토큰 합계), 마지막 초과 target mask; 질문 노출수·step·시간 차이 기록. KD 효과는 CP-5-SFT 대비. CP-3/4/5-SFT/5-KD VAL 비교, 데모 checkpoint VAL 선정 후 Test로 변경 금지.
+8. CP-4에서 두 분기: CP-5-SFT 원천 정답 vs CP-5-KD frozen teacher 생성·검수 응답. 동일 신규 질문2K(KO ETRI1400 + 영어 각200), Alignment·Joint·SFT에 실제 등장한 이미지 그룹에서 같은 이미지의 Joint·SFT 미사용 질문만 선정하고 외부 금지 질문 및 평가 이미지 그룹을 제외한다. Teacher https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct ; eval/no_grad, greedy max_new_tokens64, 원문 이미지·질문, 간결한 답. 원천 정답 대조, OCR/수량/객관식 유형별 정규화 일치(객관식은 원천 선택지 ID), 자유형 사람 검수 및 유형 확인. 오답·환각·형식·길이 초과 제외/동일 과제 보충. source ID/revision/prompt/response/검수 기록. 생성 캐시 후 Teacher GPU 제거. Student SuperBPE 재토큰화, hard-label response CE(Teacher logits KL 아님). 동일 CP-4, 전체 student 업데이트, 동일 질문 순서 및 유효 target budget=min(두 데이터 1회 순회 토큰 합계), 마지막 초과 target mask; 질문 노출수·step·시간 차이 기록. KD 효과는 CP-5-SFT 대비. CP-3/4/5-SFT/5-KD VAL 비교, 데모 checkpoint VAL 선정 후 Test로 변경 금지.
    보충은 고정 예비 목록에서 탈락한 과제의 부족분만 라운드별로 생성한다. 이미 검수한 응답과 판단은 유지하고, 보충 응답에도 동일한 필터 및 자유형 사람 검수를 적용한다.
 9. 최종 평가/분석/데모. 모든 Test 최종 선택 후 1회; 결과를 보고 구조 재선정 금지.
 
 ## 평가/분석
 - ImageNet100 Test5000: B0/최종/DeiT-S Top1 및 비용. 내부 LM Test .5M, VLM Test1000 CE; 유효 target 합계로 평균, 언어/과제별 로그.
-- KoBEST 공식 Test 5 task(BoolQ/COPA/WiC/HellaSwag/SentiNeg) Macro-F1, Accuracy, HellaSwag acc_norm. KMMLU 45분야×40=1800, 분야 macro accuracy. 공통 CP-1 0-shot, lm-evaluation-harness 공식 prompt/후보 log-likelihood. 길이 초과 실패 sentinel -1, 기존 labels만 macro-F1, 실패는 FN.
+- KoBEST 공식 Test 5 task(BoolQ/COPA/WiC/HellaSwag/SentiNeg) Macro-F1, Accuracy, HellaSwag acc_norm. KMMLU 45분야×40=1800, 분야 macro accuracy. 공통 CP-1 0-shot, 공식 prompt·구분 공백을 보존하고 질문과 후보를 독립 인코딩해 후보 토큰의 log-likelihood를 계산한다. 길이 초과 실패 sentinel -1, 기존 labels만 macro-F1, 실패는 FN.
 - TextVQA 공식 VAL1000(VQA consensus), DocVQA VAL1000(ANLS), K-MMBench 공개 dev4329 rows(회전 포함, CircularEval 원 질문 모든 회전 정답). CP-3/4/5-SFT/5-KD 및 SmolVLM-256M-Instruct(native processor; 사전학습/해상도 차이 명시). 0-shot, greedy, max_new_tokens64(VQA/doc), 8(K-MMBench), 공개 한국어 template/static extraction. 문맥512 초과 임의 절단/제외 금지, 0점 및 실패율 기록. 평가 목록 Seed42 고정; 데이터셋 실제 revision/공식 채점 확인.
 - Loss/efficiency: raw Train/VAL CE, Tokens@Loss=연속 두 VAL checkpoint에서 목표 이하인 첫 시점(보간/외삽 없음), 미도달/N/A 명시. 누적 patch/merged/text/target tokens 분리. Rank: stable rank ||W||F²/||W||2², spectral entropy p_i=σ_i²/Σσ², exp(H), normalized 기준; zero energy N/A. 동일 VAL256 이미지, 비중심화 hidden, padding/special 제외. GELU gate 비교 없음.
 - Attention entropy: 허용 keys log-normalization; MHA 및 signal/noise 각각, signed D 직접 Shannon 금지, abs-normalized proxy 보조. Landscape B0/R1/R2 filter-normalized 21×21 ±.1; RMS outlier τ6, F2 포함. 대표 checkpoints 0/10/25/50/75/100%. GPU params/FLOPs/VRAM/latency/throughput, warmup20+100 repeats median/p95, actual backend/dtype; optional kernel/roofline supported counters only. 수식 정확한 정의는 PDF 2.6 참조.

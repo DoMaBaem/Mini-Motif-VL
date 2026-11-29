@@ -35,6 +35,4 @@ if [e["target_tokens"] for e in saved]!=list(CHECKPOINT_TARGETS): raise ValueErr
 for e in saved:
     if not any((p/e["path"]).exists() and file_hash(p/e["path"])==e["sha256"] for p in parents): raise ValueError(e["path"])
 PY
-if [[ ! -e results/language-loss-200m ]]; then
-    bash scripts/run_logged.sh cp1-curves .venv/bin/python -m analysis.language_curves --run "$r" --output results/language-loss-200m
-fi
+bash scripts/run_logged.sh cp1-curves .venv/bin/python -m analysis.language_curves --run "$r" --output results/language-loss-200m

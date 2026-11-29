@@ -2,10 +2,10 @@
 import json
 import random
 import sqlite3
-import unicodedata
 from collections import defaultdict
 
 from data.language import file_hash
+from data.mm_questions import canonical_question, normalized, review_mode
 from data.multimodal import EVAL, QUOTAS
 
 TASKS = {"ko_caption":"captions","en_caption":"captions","ko_vqa":"etri",
@@ -26,10 +26,6 @@ class Groups:
     def connect(self, a, b):
         a, b = sorted((self.find(a), self.find(b)))
         self.parent[b] = a
-
-
-def normalized(text):
-    return " ".join(unicodedata.normalize("NFC", text).casefold().split())
 
 
 def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candidates, *, frozen=None):
@@ -60,7 +56,10 @@ def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candi
     reserved = set()
     output = {}
     excluded_questions = set()
-    def pick(stage, task, count, used_images):
+    observed = set()
+    caption_groups = set()
+
+    def pick(stage, task, count, used_images, *, reference=False):
         rows = list(sources[TASKS[task]])
         rng = random.Random(f"42:{stage}:{task}")
         rng.shuffle(rows)
@@ -69,6 +68,11 @@ def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candi
             gid = groups.find(native)
             if gid in forbidden or gid in reserved or gid in used_images:
                 continue
+            teacher = stage in ("teacher_candidates", "teacher_reserve")
+            if teacher and gid not in observed:
+                continue
+            if stage in ("val", "test") and not reference and gid in caption_groups:
+                continue
             if task.endswith("_caption"):
                 lang = task[:2]
                 options = [(j,caption_prompts[lang],a) for j,a in enumerate(opts[lang])]
@@ -76,8 +80,8 @@ def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candi
                 options = [(item.get("id",item.get("annotation_index")),item["prompt"],item["answer"]) for item in opts]
             rng.shuffle(options)
             for j,prompt,answer in options:
-                pair = (gid, normalized(prompt))
-                if not task.endswith("_caption") and (pair in excluded_questions or normalized(prompt) in phrases):
+                question = normalized(prompt) if reference else canonical_question(prompt)
+                if not task.endswith("_caption") and (question in phrases or (teacher and (gid, question) in excluded_questions)):
                     continue
                 # CP-2..5 expand one image into 49 connector tokens; four text specials plus EOS.
                 if 54 + len(tokenizer.encode(prompt).ids) + len(tokenizer.encode(answer).ids) > 512:
@@ -88,10 +92,7 @@ def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candi
                          image_group=gid, native_group=native, image="images/"+rgb+".img",
                          prompt=prompt,answer=answer,locator=locator)
                 if stage in ("teacher_candidates", "teacher_reserve"):
-                    # Exact OCR and count matches can be audited automatically; other responses require review.
-                    stripped = answer.strip()
-                    numeric = stripped.isdecimal() and any(v in normalized(prompt) for v in ("how many","몇 개","몇 명","몇 마리"))
-                    row["review_mode"] = "ocr" if task in ("textvqa","docvqa") else "count" if numeric else "freeform"
+                    row["review_mode"] = review_mode(task, prompt, answer)
                 result.append(row)
                 break
             if len(result)==count:
@@ -106,21 +107,41 @@ def partition(pool, visual, screening, tokenizer, caption_prompts, teacher_candi
                 if stage in ("teacher_candidates", "val", "test"):
                     reserved.add(gid)
                 else:
-                    excluded_questions.add((gid, normalized(row["prompt"])))
+                    observed.add(gid)
+                    if stage in ("joint", "sft"):
+                        excluded_questions.add((gid, canonical_question(row["prompt"])))
         used = set()
         return {"teacher_reserve": [r for task in teacher_candidates
                                     for r in pick("teacher_reserve", task, None, used)]}
-    for stage, quotas in [("val",EVAL),("test",EVAL),("alignment",QUOTAS["alignment"]),("joint",QUOTAS["joint"]),
-                          ("sft",QUOTAS["sft"]),("teacher_candidates",teacher_candidates)]:
-        # All strata share distinct image groups within a partition; training stages may reuse groups.
-        used_images = set()
-        rows = []
+    # Reconstruct the original fixed caption cohorts before correcting non-caption
+    # holdouts. These IDs, their captions and ordering are already published.
+    captions = {}
+    for stage, quotas in (("val", EVAL), ("test", EVAL), ("alignment", QUOTAS["alignment"])):
+        used = set()
+        captions[stage] = []
         for task, count in quotas.items():
-            rows.extend(pick(stage,task,count,used_images))
-        if stage in ("val","test"):
+            rows = pick(stage, task, count, used, reference=True)
+            if task.endswith("_caption"):
+                captions[stage].extend(rows)
+        if stage in ("val", "test"):
+            reserved.update(used)
+    caption_groups.update(r["image_group"] for rows in captions.values() for r in rows)
+    reserved.clear()
+
+    for stage, quotas in (("val", EVAL), ("test", EVAL), ("alignment", QUOTAS["alignment"]),
+                          ("joint", QUOTAS["joint"]), ("sft", QUOTAS["sft"]), ("teacher_candidates", teacher_candidates)):
+        rows = list(captions.get(stage, ()))
+        used_images = {r["image_group"] for r in rows}
+        for task, count in quotas.items():
+            if stage in captions and task.endswith("_caption"):
+                continue
+            rows.extend(pick(stage, task, count, used_images))
+        if stage in ("val", "test"):
             reserved.update(used_images)
-        if stage=="sft":
-            excluded_questions.update((r["image_group"], normalized(r["prompt"])) for r in rows)
+        elif stage != "teacher_candidates":
+            observed.update(used_images)
+            if stage in ("joint", "sft"):
+                excluded_questions.update((r["image_group"], canonical_question(r["prompt"])) for r in rows)
         random.Random(f"42:{stage}:manifest").shuffle(rows)
         output[stage] = rows
     return output

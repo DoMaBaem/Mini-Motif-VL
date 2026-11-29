@@ -1,4 +1,5 @@
 {
+  "data_protocol": "canonical-questions-observed-train-v1",
   "alignment": {"examples":20000, "epochs":1},
   "joint": {"examples":10000, "epochs":1},
   "sft": {"examples":10000, "epochs":1},

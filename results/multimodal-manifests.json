@@ -1,4 +1,7 @@
 {
+  "protocol_version": "canonical-questions-observed-train-v1",
+  "screening_sha256": "c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6",
+  "source_pool_sha256": "9d2b0bf2f94d8b98f4827828e04b304ff1b7ae13e35638573bb3307ee41f2107",
   "seed": 42,
   "caption_prompts": {
     "ko": "이미지를 설명해 주세요.",
@@ -23,7 +26,7 @@
       },
       "groups": 1000,
       "images": 1000,
-      "sha256": "76b5974bc84d59500348952524a51a05d5b09eedef275bd7b00617581aa645e1"
+      "sha256": "a6773d2529432fafbdd4c0ee32bc257d9899ccd03cd550ebfa5d2ee4e81ddf09"
     },
     "test": {
       "counts": {
@@ -36,7 +39,7 @@
       },
       "groups": 1000,
       "images": 1000,
-      "sha256": "fd14f574a8953cff25d0fc2531a495bde36c743468fb75f98bf8b951d52b772f"
+      "sha256": "9285ece3ee753c3ff98c2ac2f501816d3a00a5870ea9c91e492cd7ff13b12bfb"
     },
     "alignment": {
       "counts": {
@@ -58,7 +61,7 @@
       },
       "groups": 10000,
       "images": 10000,
-      "sha256": "1f5d20e678079536a57f34a81ddd15be6d617059664a7d6eeae363225afbf8ff"
+      "sha256": "f74ea841f38be3fc5758bbe8470a36b3921ce82875ace0f028983592a6f790ec"
     },
     "sft": {
       "counts": {
@@ -69,7 +72,7 @@
       },
       "groups": 10000,
       "images": 10000,
-      "sha256": "60bfe5d80c5f14e02d90cb62e7b503bacf52eb9502fed0731f6f9e9dd67e90e4"
+      "sha256": "d673a6957c2c882c2ad3cb8940827fc1c4ee808a7045376c6d8ace528062cb08"
     },
     "teacher_candidates": {
       "counts": {
@@ -80,11 +83,34 @@
       },
       "groups": 2000,
       "images": 2000,
-      "sha256": "4a3e66cd648d4887d264e67df690e5283307a60ca3143a628450f5aa3decb692"
+      "sha256": "41e823f40727cb99cc70041943c4dc8181c6ea26773ca561fba05a9d5ff1aaec"
     }
   },
-  "unique_images": 34154,
-  "dataset_sha256": "72e72b136ff8e78389f867f65c4a86c1f203d53ef37cd3822b11b6679f53fb3b",
+  "unique_images": 33536,
+  "dataset_sha256": "ef96b04f57818864389e0cb5011ca06d5e16da3148c9e045394726fb770cb932",
+  "question_identities_sha256": "c18d87f5cca5de289b01e184d2c30168e97542de23c3dbb896288ac92598b2d1",
+  "question_identities_count": 27454,
+  "reserve_manifest_sha256": "80e39879e8df7e1ab52ea9c02f25e14d30474429850846c440e2e3f20bff1768",
+  "reserve_counts": {
+    "ko_vqa": 4745,
+    "en_vqa": 2149,
+    "textvqa": 545,
+    "docvqa": 1015
+  },
+  "review_modes": {
+    "teacher_candidates": {
+      "freeform": 1371,
+      "ocr": 400,
+      "count": 141,
+      "choice": 88
+    },
+    "teacher_reserve": {
+      "freeform": 5343,
+      "count": 627,
+      "choice": 924,
+      "ocr": 1560
+    }
+  },
   "benchmark_screening_sha256": "c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6",
   "training_inputs": {
     "alignment": {
@@ -97,16 +123,16 @@
     "joint": {
       "samples": 10000,
       "updates": 625,
-      "effective_target_tokens": 236215,
+      "effective_target_tokens": 236080,
       "val_samples": 1000,
-      "ordered_exposures_sha256": "aecf23611edeabdf2e78b2c8b40383f0d4ef10e0ba5006f4e9956aeb8214eae0"
+      "ordered_exposures_sha256": "fc96e72c704edb124b4fa1158f37bc2125422637173f19b8f25626c6e8cad527"
     },
     "sft": {
       "samples": 10000,
       "updates": 625,
-      "effective_target_tokens": 606440,
+      "effective_target_tokens": 606541,
       "val_samples": 1000,
-      "ordered_exposures_sha256": "6dfabfb6e8d368a5d5428eafdd3149dc96e26bca75aa92b61c065cc0dd9bbe44"
+      "ordered_exposures_sha256": "da714512b6a9fb614c408bf9d72efd8c23ac3f47f82021d2eaa1690a8e77d805"
     }
   }
 }

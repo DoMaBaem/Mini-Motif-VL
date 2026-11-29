@@ -47,3 +47,38 @@ class SpectrumAndEntropy(unittest.TestCase):
                     expected = untile_windows(expected, model.grid, model.window)
                 expected = model.out(expected.transpose(1,2).flatten(-2))
                 torch.testing.assert_close(expected, model(x,cos,sin), rtol=3e-4, atol=1e-5)
+
+
+class MappingOutliers(unittest.TestCase):
+    def test_pre_post_sites_and_stream_axis(self):
+        from collections import Counter
+        from contextlib import ExitStack
+        from analysis.vision_mapping_outliers import observe_block, outlier_totals
+        from analysis.vision_representations import outliers
+        from models.vision import Rotary2D, VisionBlock
+        from training.config import VISION_VARIANTS
+        for variant in ("b0", "r1"):
+            cfg = VISION_VARIANTS[variant]
+            block = VisionBlock(cfg, 7, 42).eval()
+            x = torch.randn(1,196,384, generator=torch.Generator().manual_seed(42))
+            if block.uses_streams:
+                x = x.unsqueeze(2).expand(-1,-1,4,-1)
+            history = {}
+            events = Counter()
+            def capture(site, tensor):
+                events[site] += 1
+                history[site] = tensor
+            with torch.no_grad(), ExitStack() as stack:
+                observe_block(block, capture, stack)
+                result = block(x, *Rotary2D(14,64,10000)(x.device))
+                stack.close()
+                self.assertIs(history["attention_input"], x)
+                self.assertIs(history["ffn_post"], result)
+                if block.uses_streams:
+                    self.assertEqual(history["attention_pre_reduced"].shape, (1,196,384))
+                    pre, _, _ = block.ffn_map(history["attention_post_ffn_input"], 2.0)
+                    torch.testing.assert_close(history["ffn_pre_reduced"], pre)
+                self.assertTrue(all(n == 1 for n in events.values()))
+                totals = outlier_totals(result, cfg.norm_eps)
+                values = result[:,:,0] if block.uses_streams else result
+                torch.testing.assert_close(totals[0], torch.tensor(outliers(values,cfg.norm_eps), dtype=torch.float64))

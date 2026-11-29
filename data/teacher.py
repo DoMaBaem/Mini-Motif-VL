@@ -5,7 +5,6 @@ import json
 import random
 import sqlite3
 import time
-import unicodedata
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
@@ -16,14 +15,10 @@ from PIL import Image
 from data.imagenet100 import image_hash
 from data.language import file_hash
 from data.multimodal import QUOTAS
+from data.mm_questions import MODES, canonical_question, review_mode, same_answer
 
 MODEL="Qwen/Qwen3-VL-2B-Instruct"
 REVISION="89644892e4d85e24eaac8bacfd4f463576704203"
-MODES=("freeform","ocr","count","choice")
-
-
-def normalized(text):
-    return " ".join(unicodedata.normalize("NFC",text).casefold().split())
 
 
 def read_rows(path):
@@ -36,18 +31,25 @@ def eligible(root, path):
     invalid_ids=set()
     invalid_pairs=set()
     heldout=set()
-    for split in ("sft","val","test"):
+    observed=set()
+    for split in ("alignment","joint","sft","val","test"):
         for row in read_rows(root/(split+".jsonl")):
-            invalid_ids.add(row["id"])
-            invalid_pairs.add((row["image_sha256"], normalized(row["prompt"])))
-            if split!="sft":
-                heldout.update((("rgb",row["image_sha256"]),("group",row["image_group"])))
+            group=row["image_group"]
+            if split in ("val","test"):
+                heldout.update((("rgb",row["image_sha256"]),("group",group)))
+            else:
+                observed.add(group)
+            if split != "alignment":
+                invalid_ids.add(row["id"])
+                invalid_pairs.add((group,canonical_question(row["prompt"])))
     for row in source:
-        key=(row["image_sha256"],normalized(row["prompt"]))
-        if (row["id"] in invalid_ids or key in invalid_pairs or
-            ("rgb",row["image_sha256"]) in heldout or ("group",row["image_group"]) in heldout):
-            raise ValueError("candidate question duplicates another question or overlaps evaluation")
-        if row["task"] not in QUOTAS["paired"] or row["review_mode"] not in MODES or not row["revision"]:
+        group=row["image_group"]
+        key=(group,canonical_question(row["prompt"]))
+        if (row["id"] in invalid_ids or key in invalid_pairs or group not in observed or
+            ("rgb",row["image_sha256"]) in heldout or ("group",group) in heldout):
+            raise ValueError("candidate is outside observed Train, duplicates another question or overlaps evaluation")
+        if (row["task"] not in QUOTAS["paired"] or not row["revision"]
+                or row["review_mode"] != review_mode(row["task"],row["prompt"],row["answer"])):
             raise ValueError("invalid task, provenance or review mode")
         invalid_ids.add(row["id"])
         invalid_pairs.add(key)
@@ -86,7 +88,8 @@ def review_status(row,text,complete):
         return "rejected"
     if row["review_mode"]=="freeform":
         return "needs_human"
-    return "accepted" if normalized(row["answer"])==normalized(text) else "rejected"
+    mode = row["review_mode"]
+    return "accepted" if same_answer(mode, row.get("prompt", ""), row["answer"], text) else "rejected"
 
 
 def generate(root,source,cache):
@@ -98,6 +101,7 @@ def generate(root,source,cache):
         db.execute("CREATE TABLE IF NOT EXISTS responses (id TEXT PRIMARY KEY, record TEXT NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS run (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         metadata={"source":file_hash(source),"model":MODEL,"revision":REVISION,"max_new_tokens":64,
+                  "processor_model":MODEL,"processor_revision":REVISION,"quantization":"none",
                   "precision":"bfloat16","transformers":transformers.__version__,"torch":str(torch.__version__),
                   "gpu":torch.cuda.get_device_name(),"generation":"greedy"}
         serial=json.dumps(metadata,sort_keys=True)
@@ -136,7 +140,7 @@ def reviewed(root,source,cache,reviews,quotas):
     if reviews:
         for verdict in read_rows(reviews):
             key=verdict["review_key"]
-            if key in humans or verdict["decision"] not in ("accepted","rejected") or not verdict["reviewer"].strip():
+            if key in humans or verdict["decision"] not in ("accepted","rejected") or not verdict["reviewer"].strip() or verdict.get("confirmed_mode") not in MODES:
                 raise ValueError("invalid or repeated human review")
             humans[key]=verdict
     counts=Counter()
@@ -158,7 +162,13 @@ def reviewed(root,source,cache,reviews,quotas):
                 verdict=humans.get(item["review_key"])
                 if verdict is None:
                     raise ValueError("missing human review for "+str(item["id"]))
-                item.update(review=verdict["decision"], reviewer=verdict["reviewer"])
+                confirmed = verdict["confirmed_mode"]
+                decision = verdict["decision"]
+                if decision == "accepted" and confirmed != "freeform":
+                    decision = review_status(dict(row, review_mode=confirmed), item["teacher_answer"], True)
+                item.update(review=decision, reviewer=verdict["reviewer"], confirmed_mode=confirmed)
+            elif item["review"] == "accepted" and row["review_mode"] != "freeform":
+                item["review"] = review_status(row, item["teacher_answer"], True)
             if item["review"]=="accepted":
                 counts[item["task"]]+=1
                 result.append(item)
@@ -180,6 +190,58 @@ def write_rows(path, rows):
             temp.unlink()
 
 
+def verify_paired(root):
+    """Bind both CP-5 branches to the same checked source rows and review outcomes."""
+    path = root / "paired.jsonl"
+    rows = eligible(root, path)
+    meta = json.loads((root / "dataset.json").read_text())
+    reserve = root / "teacher-reserve"
+    reserve_meta = json.loads((reserve / "summary.json").read_text())
+    if reserve_meta["dataset_sha256"] != file_hash(root / "dataset.json"):
+        raise ValueError("reserve and paired dataset differ")
+    candidates = {}
+    for source, digest in ((root / "teacher_candidates.jsonl", meta["stages"]["teacher_candidates"]["sha256"]),
+                           (reserve / "candidates.jsonl", reserve_meta["manifest_sha256"])):
+        if file_hash(source) != digest:
+            raise ValueError(f"CP-5 candidate manifest changed: {source}")
+        for row in read_rows(source):
+            if row["id"] in candidates:
+                raise ValueError("duplicate frozen candidate")
+            candidates[row["id"]] = row
+    modes = Counter()
+    counts = Counter()
+    seen = set()
+    for row in rows:
+        candidate = candidates.get(row["id"])
+        if not candidate or any(row.get(k) != v for k, v in candidate.items()):
+            raise ValueError("paired sample differs from frozen candidate")
+        if (row["image_group"] in seen or row.get("review") != "accepted" or not row.get("review_key")
+                or row.get("teacher_revision") != REVISION or row.get("teacher_model") != MODEL
+                or not row.get("teacher_answer","").strip()):
+            raise ValueError("invalid reviewed pair")
+        generated = dict(row)
+        saved_key = generated.pop("review_key")
+        generated.pop("confirmed_mode", None)
+        generated.pop("reviewer", None)
+        generated["review"] = "needs_human" if row["review_mode"] == "freeform" else "accepted"
+        expected_key = hashlib.sha256(json.dumps(generated,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        if expected_key != saved_key:
+            raise ValueError("paired response differs from the response bound to its review")
+        seen.add(row["image_group"])
+        mode = row["review_mode"]
+        if mode == "freeform":
+            mode = row.get("confirmed_mode")
+            if mode not in MODES or not row.get("reviewer","").strip():
+                raise ValueError("unconfirmed freeform response or question type")
+        if mode != "freeform" and review_status(dict(row, review_mode=mode),row["teacher_answer"],True) != "accepted":
+            raise ValueError("objective teacher response differs from the reference")
+        counts[row["task"]] += 1
+        modes[mode] += 1
+    if counts != QUOTAS["paired"]:
+        raise ValueError(f"incorrect reviewed CP-5 task quotas: {counts}")
+    return dict(counts=dict(counts),review_modes=dict(modes),sha256=file_hash(path))
+
+
 def finalize(root,source,cache,reviews,output):
     quotas=QUOTAS["paired"]
     result=reviewed(root,source,cache,reviews,quotas)
@@ -192,7 +254,7 @@ def finalize(root,source,cache,reviews,output):
 def export_review(cache,output):
     with closing(sqlite3.connect(f"{cache.resolve().as_uri()}?mode=ro",uri=True)) as db:
         rows=(json.loads(value) for (value,) in db.execute("SELECT record FROM responses ORDER BY rowid"))
-        write_rows(output,(dict(row,decision="",reviewer="") for row in rows if row["review"]=="needs_human"))
+        write_rows(output,(dict(row,decision="",reviewer="",confirmed_mode="") for row in rows if row["review"]=="needs_human"))
 
 
 if __name__=="__main__":

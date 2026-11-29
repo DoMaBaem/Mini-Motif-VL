@@ -14,6 +14,7 @@ from tokenizers import Tokenizer
 
 from data.language import file_hash
 from data.multimodal import QUOTAS
+from data.mm_questions import MODES
 from data.teacher import eligible, export_review, read_rows, reviewed, write_rows
 
 
@@ -60,6 +61,7 @@ def decisions(cache, folder, path):
                 if keys - expected or len(keys) != len(rows):
                     raise ValueError("unexpected or repeated review key")
                 if keys == expected and all(r.get("decision") in ("accepted", "rejected")
+                                            and r.get("confirmed_mode") in MODES
                                             and isinstance(r.get("reviewer"), str)
                                             and r["reviewer"].strip() for r in rows):
                     return path
