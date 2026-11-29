@@ -15,3 +15,10 @@ if [[ ! -s "$data/paired.jsonl" ]]; then
 fi
 "$py" scripts/run_vlm_series.py --phase cp5 --data "$data" --runs "$work"
 bash scripts/run_logged.sh final-evaluation "$py" scripts/run_final_evaluation.py --data "$data"
+bash scripts/run_logged.sh final-report "$py" -m analysis.final_report --data "$data" --teacher "$teacher"
+bundle="$work/submission/student-demo"
+bash scripts/run_logged.sh submission-model "$py" scripts/package_demo.py --output "$bundle"
+bash scripts/run_logged.sh submission-source-and-card python3 scripts/prepare_submission.py --revision refs/remotes/origin/main --bundle "$bundle"
+presentation_py=${PRESENTATION_PYTHON:-.venv-tools/submission-python/bin/python}
+bash scripts/run_logged.sh submission-slides "$presentation_py" scripts/build_presentation.py --mode final --data "$data"
+bash scripts/run_logged.sh submission-video nice -n 10 "$presentation_py" scripts/build_presentation_video.py --mode final
