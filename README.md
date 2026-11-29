@@ -133,7 +133,11 @@ Alignment의 한국어·영어 지시문은 `configs/multimodal/caption-prompts.
 
 단계별 연속 실행에는 `bash scripts/run_common_decoder.sh`와 `bash scripts/run_alignment_to_teacher.sh`를 사용한다. 기본 VLM 실행 위치는 `runs/vlm-series-20261128`이며 `VLM_RUNS`로 체크포인트 저장 경로를 지정할 수 있다. 후자는 모든 Alignment 후보의 동일한 표본 순서·학습량·scheduler를 확인한 뒤 마지막 Caption VAL CE로 선정하고 CP-3·4와 Teacher 응답 생성으로 이어간다. 사람 검수를 완료해 `paired.jsonl`을 확정한 뒤 `.venv-tools/vlm-python/bin/python scripts/run_vlm_series.py --phase cp5`를 실행한다. 각 분기는 같은 CP-4에서 출발하며, 최종 VAL을 기준으로 데모 체크포인트를 기록한다.
 
-Teacher 검수 파일은 기본적으로 `runs/vlm-series-20261128/teacher/review-requests.jsonl`에 생성된다. 검수 결정 파일 `review-decisions.jsonl` 또는 확정된 `paired.jsonl`이 준비되면 `bash scripts/run_reviewed_cp5_and_evaluation.sh`로 CP-5와 최종 평가를 이어간다. `scripts/run_final_evaluation.py`는 VAL 선정 결과·체크포인트 해시를 확인한 뒤 ImageNet-100, 내부 LM/VLM, KoBEST·KMMLU, TextVQA·DocVQA·K-MMBench를 평가한다. 고정 VAL manifest의 과제별 첫 표본에서 실제 데모 응답을 생성한다.
+CP-5의 최초 Teacher 후보는 한국어 VQA 1,400건과 영어 VQA·TextVQA·DocVQA 각 200건이다. 예비 목록은 `.venv-tools/vlm-python/bin/python -m data.teacher_reserve --root data-cache/multimodal`로 고정한다. 기본 대기열은 예비 목록을 재사용하며, 없는 경우 생성한다. 정규화한 Joint·SFT 문답과 최초 후보 이미지 그룹, 내부·외부 평가 자료를 제외한다. 예비 후보 수와 해시는 `results/teacher-reserve.json`에 있다.
+
+`bash scripts/run_reviewed_cp5_and_evaluation.sh`는 검수 결과를 적용해 부족한 과제에서만 새 질문을 가져온다. 최초의 `responses.sqlite`와 검수 기록은 `runs/vlm-series-20261128/teacher/`에 보존한다. 추가 생성은 그 아래 `round-001/`, `round-002/` 순서로 각 라운드의 후보, 생성 캐시, 요청과 결정을 남긴다. 자유형 질문은 해당 폴더의 `review-requests.jsonl`을 보고 `review_key`, `decision`(accepted 또는 rejected), `reviewer`를 포함하는 `review-decisions.jsonl`을 작성하면 재개한다. 최초 결정 파일 경로만 `TEACHER_REVIEWS`로 바꿀 수 있다. 각 라운드의 `replacement-audit.jsonl`에는 누적 통과 건수, 과제별 부족분, Student 문맥 초과 ID가 기록된다. 원래 과제별 정원을 채운 2,000건을 `paired.jsonl`로 저장한 뒤 두 분기가 같은 목록과 유효 target-token 예산을 사용한다.
+
+`scripts/run_final_evaluation.py`는 VAL 선정 결과와 체크포인트 해시를 확인하고 내부 Test 및 외부 벤치마크를 평가한다. 고정 VAL의 과제별 첫 표본으로 실제 데모 응답을 생성한다.
 
 ### Teacher 응답 생성과 검수
 

@@ -62,6 +62,7 @@ AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제�
 6. 상위 Vision2 + B0(중복 제외) 동일 CP-1 LM, 동일 connector init, Vision/Decoder frozen, Connector만 학습; caption20K/VAL500 CE로 최종 하나 선정(CP-2). Frozen decoder를 통한 입력 gradient 유지.
 7. 최종 하나 Joint10K 전체 업데이트(CP-3), Instruction SFT10K 전체 업데이트(CP-4). 응답 토큰만 CE, prompt/pad/visual mask.
 8. CP-4에서 두 분기: CP-5-SFT 원천 정답 vs CP-5-KD frozen teacher 생성·검수 응답. 동일 신규 질문2K(KO ETRI1400 + 영어 각200), CP-4 SFT 미사용 및 평가 제외. Teacher https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct ; eval/no_grad, greedy max_new_tokens64, 원문 이미지·질문, 간결한 답. 원천 정답 대조, OCR/수량/객관식 정규화 일치, 자유형 사람 검수. 오답·환각·형식·길이 초과 제외/동일 과제 보충. source ID/revision/prompt/response/검수 기록. 생성 캐시 후 Teacher GPU 제거. Student SuperBPE 재토큰화, hard-label response CE(Teacher logits KL 아님). 동일 CP-4, 전체 student 업데이트, 동일 질문 순서 및 유효 target budget=min(두 데이터 1회 순회 토큰 합계), 마지막 초과 target mask; 질문 노출수·step·시간 차이 기록. KD 효과는 CP-5-SFT 대비. CP-3/4/5-SFT/5-KD VAL 비교, 데모 checkpoint VAL 선정 후 Test로 변경 금지.
+   보충은 고정 예비 목록에서 탈락한 과제의 부족분만 라운드별로 생성한다. 이미 검수한 응답과 판단은 유지하고, 보충 응답에도 동일한 필터 및 자유형 사람 검수를 적용한다.
 9. 최종 평가/분석/데모. 모든 Test 최종 선택 후 1회; 결과를 보고 구조 재선정 금지.
 
 ## 평가/분석
