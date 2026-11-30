@@ -1,0 +1,7 @@
+{
+  "stage": "extra_sft",
+  "checkpoint": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt",
+  "sha256": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+  "metric": "common 1000-example VAL CE",
+  "val_ce": 3.599545495860717
+}

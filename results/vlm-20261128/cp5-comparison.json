@@ -1,0 +1,23 @@
+{
+  "parent_sha256": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06",
+  "target_tokens": 106463,
+  "steps": 125,
+  "train_manifest": "1b3b87dc9a91df1376f56914fec47dce697ef7c847f062ae51ddd1ae1b478e3e",
+  "val_manifest": "a6773d2529432fafbdd4c0ee32bc257d9899ccd03cd550ebfa5d2ee4e81ddf09",
+  "source_audit_sha256": "773eb5aba13d17e513243235c6866a5103e756e9351a1b5dd268bdeff8877d38",
+  "question_order": "f714abb455b9651775a694dd2a6cc95e9349dead774d32576e16c235959d1a28",
+  "exposures_sha256": "84fdb908deca622e919556072e397dface4b78b0bf5f370dece73d1dc13426a2",
+  "lr_schedule_sha256": "818b69ed52d58857c4f1388d007fda06eef88062a5825849d810b8e41d5845f0",
+  "question_exposures": {
+    "extra_sft": 2000,
+    "lora": 2000
+  },
+  "trainable_parameters": {
+    "extra_sft": 179585128,
+    "lora": 466944
+  },
+  "branches": {
+    "extra_sft": 3.599545495860717,
+    "lora": 3.603230488131203
+  }
+}
