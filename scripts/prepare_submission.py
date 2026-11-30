@@ -1,5 +1,6 @@
 """Package an exact Git tree and render a local model card after final evaluation."""
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -14,7 +15,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "Mini-Motif-VL/"
-STAGES = ("joint", "sft", "extra_sft", "kd")
+STAGES = ("joint", "sft", "extra_sft", "lora")
 VQA = {"TextVQA": ("VQA_consensus", 1000), "DocVQA": ("ANLS", 1000), "K-MMBench": ("CircularEval", 4329)}
 
 
@@ -163,7 +164,7 @@ def model_card(root, results, output, archive, tokenizer, bundle):
     selection = read(final / "selection.json")
     demo = read(final / "demo.json")
     variant, chosen = alignment["variant"], selected["stage"]
-    tag = { "joint":"CP-3", "sft":"CP-4", "extra_sft":"CP-5-SFT", "kd":"CP-5-KD" }
+    tag = { "joint":"CP-3", "sft":"CP-4", "extra_sft":"CP-5 Full SFT", "lora":"CP-5 LoRA SFT" }
     tasks = {"ko_caption", "en_caption", "ko_vqa", "en_vqa", "textvqa", "docvqa"}
     if selection["demo"] != selected or demo["selection"] != selected or set(demo["examples"]) != tasks:
         raise ValueError("completed six-task demo and selection must agree")
@@ -204,12 +205,28 @@ def model_card(root, results, output, archive, tokenizer, bundle):
             or sha256(root / winner["checkpoint"]) != selected["sha256"] or selected["val_ce"] != winner["final_val_ce"]
             or any(r["final_val_ce"] <= winner["final_val_ce"] for k,r in stages.items() if k != chosen)):
         raise ValueError("winning checkpoint disagrees with the unique terminal VAL selection")
-    if stages["extra_sft"]["target_tokens"] != stages["kd"]["target_tokens"]:
-        raise ValueError("CP-5 effective target budgets differ")
+    full,adapter=stages["extra_sft"],stages["lora"]
+    if any(full[k] != adapter[k] for k in ("target_tokens","steps","exposures","train_manifest","exposures_sha256",
+                                            "lr_schedule_sha256","parent")) or full["parent"] != {"parent":stages["sft"]["checkpoint_sha256"]}:
+        raise ValueError("CP-5 branches disagree in parent, source answers, order or training budget")
     commit = archive["revision"]
     checkpoint = winner["checkpoint"]
     report_path = results / "final-report/provenance.json"
     portable = verify_bundle(bundle, selected, winner, selection, report_path)
+    post_path = report_path.parent/"post-training.csv"
+    if read(report_path)["outputs"].get("post-training.csv") != sha256(post_path):
+        raise ValueError("model card post-training cost table checksum mismatch")
+    with post_path.open(encoding="utf8",newline="") as stream:
+        post = {row["stage"]:row for row in csv.DictReader(stream)}
+    adaptation = adapter["lora"]
+    cost_table = []
+    for stage in ("extra_sft","lora"):
+        row = post[stage]
+        if row["checkpoint_sha256"] != selection["vlm"][stage] or int(row["trainable_parameters"]) != stages[stage]["trainable_parameters"]:
+            raise ValueError("model card cost source differs from compared checkpoint")
+        cost_table.append(f"| {tag[stage]} | {int(row['trainable_parameters']):,} | {float(row['trainable_pct']):.3f}% | "
+                          f"{float(row['training_wall_hours']):.4f} | {float(row['peak_allocated_gib']):.3f} | "
+                          f"{float(row['targets_per_update_second']):.1f} |")
     demo_cmd = shlex.join(["python", "-m", "demo.generate", "--bundle", "student-demo",
                            "--image", "example.jpg", "--prompt", "이미지를 설명해 주세요."])
     checksums = "\n".join(f"| `{file}` | `{portable[file]}` |" for file in
@@ -241,6 +258,16 @@ Val 및 Test CE는 유효 응답 토큰 기준입니다. 외부 점수는 0–1 
 |---|---:|---:|---:|---:|---:|---:|
 {chr(10).join(table)}
 
+## CP-5 학습 효율
+
+LoRA는 Decoder의 `{", ".join(adaptation['targets'])}` 선형층에 rank {adaptation['rank']}, alpha {adaptation['alpha']}, dropout {adaptation['dropout']}을 사용했습니다. 원래 파라미터와 라우팅 bias는 고정했습니다.
+
+공통 CP-4에서 고정한 원천 정답 {full['exposures']:,}개와 {full['target_tokens']:,}개 유효 응답 토큰을 같은 순서로 {full['steps']:,}회 업데이트했습니다. 시간에는 검증과 저장이 포함됩니다. 처리량은 최적화 업데이트 시간 기준입니다. LoRA의 학습 파라미터 비율은 어댑터를 포함한 학습 시점의 파라미터 수로 계산했습니다.
+
+| 학습 방식 | 학습 파라미터 | 학습 가능 비율 | GPU 시간 (h) | Peak allocated VRAM (GiB) | 유효 토큰/s |
+|---|---:|---:|---:|---:|---:|
+{chr(10).join(cost_table)}
+
 ## 재현
 
 - 공통 CP-1 Language SHA-256 `{selection['lm']}` · 고정 1,800문항 KMMLU 45분야 macro accuracy {lm['metrics']['KMMLU']['macro_accuracy']:.4f}
@@ -271,7 +298,7 @@ Val 및 Test CE는 유효 응답 토큰 기준입니다. 외부 점수는 0–1 
 
 - [ImageNet-100](https://huggingface.co/datasets/clane9/imagenet-100), [FineWeb2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2), [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu)
 - [ko-coco-bal](https://huggingface.co/datasets/kms7530/ko-coco-bal), [Ko-LLaVA-Instruct-150K](https://huggingface.co/datasets/etri-vilab/Ko-LLaVA-Instruct-150K), [The Cauldron](https://huggingface.co/datasets/HuggingFaceM4/the_cauldron), [COCO 이미지 이용 조건](https://cocodataset.org/#termsofuse)
-- KD 비교 분기는 CP-4에서 시작해 검수된 [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) 응답으로 학습했습니다. 비교용 추가 SFT도 같은 유효 target-token 예산을 사용했습니다.
+- CP-5 Full SFT와 LoRA SFT는 동일한 원천 정답 manifest를 사용했습니다. SHA-256 `{full['train_manifest']}`. LoRA 평가는 어댑터를 병합한 Student 가중치를 사용했습니다.
 
 ## 한계
 

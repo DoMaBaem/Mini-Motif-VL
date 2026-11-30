@@ -13,6 +13,8 @@ from data.imagenet100 import image_hash
 from data.language import file_hash
 from training.targets import multimodal_labels
 
+SOURCE_STAGES = ("extra_sft", "lora")
+SOURCE_QUOTAS = {"ko_vqa": 1400, "en_vqa": 200, "textvqa": 200, "docvqa": 200}
 CAP = {"ko_caption": 350, "en_caption": 150}
 EVAL = {**CAP, "ko_vqa": 150, "en_vqa": 150, "textvqa": 100, "docvqa": 100}
 QUOTAS = {
@@ -20,7 +22,8 @@ QUOTAS = {
     "joint": {"ko_caption": 2800, "en_caption": 1200, "ko_vqa": 2000,
              "en_vqa": 2000, "textvqa": 1000, "docvqa": 1000},
     "sft": {"ko_vqa": 7000, "en_vqa": 1000, "textvqa": 1000, "docvqa": 1000},
-    "paired": {"ko_vqa": 1400, "en_vqa": 200, "textvqa": 200, "docvqa": 200},
+    "paired": SOURCE_QUOTAS.copy(),  # Archived Teacher/KD protocol.
+    "cp5-source": SOURCE_QUOTAS,
 }
 
 
@@ -57,8 +60,10 @@ class Samples:
         self.root = root
         self.split = split
         self.kd = stage == "kd" and split == "train"
-        self.paired = stage in ("extra_sft", "kd") and split == "train"
-        name = "paired" if self.paired else stage
+        self.paired = self.kd  # Historical Teacher-backed KD reads its own archived manifest.
+        name = "cp5-source" if stage in SOURCE_STAGES and split == "train" else stage
+        if self.paired:
+            name = "paired"
         self.path = root / (f"{name}.jsonl" if split == "train" else f"{split}.jsonl")
         self.digest = file_hash(self.path)
         self.rows = []

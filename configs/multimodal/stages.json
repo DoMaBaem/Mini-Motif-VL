@@ -3,6 +3,13 @@
   "alignment": {"examples":20000, "epochs":1},
   "joint": {"examples":10000, "epochs":1},
   "sft": {"examples":10000, "epochs":1},
-  "extra_sft": {"budget":"matched_effective_targets"},
-  "kd": {"budget":"matched_effective_targets"}
+  "extra_sft": {"examples":2000, "epochs":1},
+  "lora": {"examples":2000, "epochs":1},
+  "lora_adapter": {
+    "status": "proposed",
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "targets": ["q_down", "q_up", "kv_down", "kv_up", "out"]
+  }
 }

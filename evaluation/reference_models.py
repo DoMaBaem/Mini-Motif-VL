@@ -1,4 +1,4 @@
-"""Cache and verify the native BF16 comparison model and response teacher checkpoints."""
+"""Cache and verify the native BF16 comparison model."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,6 @@ from pathlib import Path
 from huggingface_hub import HfApi, snapshot_download
 
 from data.language import file_hash
-from data.teacher import MODEL as TEACHER, REVISION
 
 SMOL = "HuggingFaceTB/SmolVLM-256M-Instruct"
 SMOL_REVISION = "d039ab0d4b9311b617e8ffec1d06c8464364aeb3"
@@ -44,8 +43,12 @@ def cache(repo, revision):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path, required=True)
+    cli.add_argument("--include-historical-teacher",action="store_true",help="Also reproduce the earlier Teacher pilot")
     args = cli.parse_args()
-    results = [cache(repo, rev) for repo, rev in [(SMOL, SMOL_REVISION), (TEACHER, REVISION)]]
+    results = [cache(SMOL,SMOL_REVISION)]
+    if args.include_historical_teacher:
+        from data.teacher import MODEL, REVISION
+        results.append(cache(MODEL,REVISION))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x") as f:
         json.dump(results, f, indent=2)

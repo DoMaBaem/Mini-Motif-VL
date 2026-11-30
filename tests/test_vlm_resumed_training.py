@@ -1,5 +1,4 @@
-"""Exercise VLM optimizer recovery and paired budgets without touching a GPU."""
-import hashlib
+"""Exercise VLM optimizer recovery and full-source budgets without touching a GPU."""
 import json
 import unittest
 from contextlib import ExitStack, nullcontext
@@ -13,8 +12,10 @@ from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 
 from analysis.language_curves import events
+from data.cp5_source import ordered_exposures
 from data.language import file_hash
 from data.multimodal import Samples
+from models.vlm import Student
 from scripts import run_vlm_series as series
 from training import multimodal as trainer
 from training.config import VisionConfig
@@ -48,7 +49,9 @@ class ToyStudent(torch.nn.Module):
     def __init__(self, generator):
         super().__init__()
         self.generator = generator
-        self.vision = SimpleNamespace(config=VisionConfig(), post_multiplier=2.)
+        self.vision = torch.nn.Module()
+        self.vision.config, self.vision.post_multiplier = VisionConfig(), 2.0
+        self.connector = torch.nn.Identity()
         self.language = torch.nn.Module()
         self.language.blocks = torch.nn.ModuleList([torch.nn.Identity()])
         for _ in range(11):
@@ -56,16 +59,20 @@ class ToyStudent(torch.nn.Module):
             block.ffn = torch.nn.Module()
             block.ffn.register_buffer("expert_bias", torch.zeros(8))
             self.language.blocks.append(block)
+        for block in self.language.blocks:
+            block.attn = torch.nn.Module()
+            for key in ("q_down","q_up","kv_down","kv_up","out"):
+                setattr(block.attn,key,torch.nn.Linear(4,4,bias=False))
         self.embedding = torch.nn.Embedding(8, 4)
         self.head = torch.nn.Linear(4, 8)
 
-    def set_stage(self, stage):
-        self.train()
+    set_stage = Student.set_stage
 
     def forward(self, image, before, after, routing_stats=False):
         hidden = self.embedding(torch.cat((before, after), dim=1))
         if self.training:
             hidden = hidden + torch.rand(hidden.shape) + torch.rand(hidden.shape, generator=self.generator)
+        hidden = hidden + self.language.blocks[0].attn.out(hidden)
         logits = self.head(hidden)
         counts = torch.zeros((11, 8), dtype=torch.long)
         counts[:, :2] = hidden.size(1)
@@ -73,22 +80,20 @@ class ToyStudent(torch.nn.Module):
 
 
 class ToySamples(Samples):
-    """Use production question ordering, paired cap, and train loop with small tensors."""
+    """Use production one-epoch source ordering and train loop with small tensors."""
     def __init__(self, root, stage, split, seen):
         self.seen = seen
         self.split = split
-        self.paired = split == "train"
-        path = root/("paired.jsonl" if self.paired else "val.jsonl")
+        self.paired = False
+        path = root/("cp5-source.jsonl" if split == "train" else "val.jsonl")
         self.digest = file_hash(path)
         self.rows = [json.loads(line) for line in path.read_text().splitlines()]
         self.ids = {r["id"] for r in self.rows}
         self.groups = set(self.ids)
-        length = 3 if stage == "kd" and self.paired else 2
-        self.lengths = [length] * len(self.rows)
-        self.other_lengths = [5-length] * len(self.rows)
+        self.lengths = [2] * len(self.rows)
 
     def batch(self, index, device):
-        if self.paired:
+        if self.split == "train":
             self.seen.append(self.rows[index]["id"])
         response = [(index+i) % 8 for i in range(self.lengths[index])]
         before = torch.tensor([[1]])
@@ -97,29 +102,43 @@ class ToySamples(Samples):
 
 
 class VLMResumeTest(unittest.TestCase):
-    def test_interrupted_cp5_matches_uninterrupted_optimizer_and_question_exposures(self):
+    def test_full_resume(self):
+        self.exercise_branch("extra_sft")
+
+    def test_lora_resume(self):
+        self.exercise_branch("lora")
+
+    def exercise_branch(self, branch):
         with TemporaryDirectory() as tmp, ExitStack() as stack, torch.random.fork_rng(devices=[]):
             root = Path(tmp)
             parent = root/"cp-4.pt"
             parent.write_bytes(b"frozen parent fixture")
             tokenizer = root/"tokenizer.json"
             Tokenizer(WordLevel({"A":0})).save(str(tokenizer))
-            for name, count in (("paired",65), ("val",2)):
+            for name, count in (("cp5-source",65), ("val",2)):
                 rows = [dict(id=f"{name}-{i}", task="toy") for i in range(count)]
                 (root/(name+".jsonl")).write_text("".join(json.dumps(r)+"\n" for r in rows))
             cpu = CPUTraining()
             seen = []
-            source = ToySamples(root, "kd", "train", seen)
+            source = ToySamples(root, "extra_sft", "train", seen)
             ref_ids = [source.rows[i]["id"] for i in source.question_order()]
-            paired_hash = file_hash(root/"paired.jsonl")
+            source_hash = file_hash(root/"cp5-source.jsonl")
+            questions, exposures = ordered_exposures([r["id"] for r in source.rows], source.lengths)
+            receipt = dict(sha256=source_hash, question_order_sha256=questions, exposures_sha256=exposures,
+                           target_tokens=130, exposures=65, steps=5, tokenizer_sha256=file_hash(tokenizer))
+            settings = root/"stages.json"
+            fixture_config = json.loads(trainer.STAGE_CONFIG.read_text())
+            fixture_config["lora_adapter"]["status"] = "approved"
+            fixture_config[branch] = {"epochs":1,"examples":65}
+            settings.write_text(json.dumps(fixture_config))
             shared_sources = {"training/multimodal.py":"unchanged source digest"}
             code = {"commit":"first", "source_sha256":shared_sources}
             stack.enter_context(patch.multiple(trainer, torch=cpu, runtime=lambda:{"device":"CPU fixture"},
                 assemble=lambda args,digest:(ToyStudent(cpu.generator), "b0", {"parent":file_hash(args.parent)}),
                 Samples=lambda data,stage,split,tok:ToySamples(data,stage,split,seen),
-                code_provenance=lambda:dict(code),
+                code_provenance=lambda:dict(code), STAGE_CONFIG=settings,
                 require_verified_data=lambda data:{"tokenizer_sha256":file_hash(tokenizer)}))
-            stack.enter_context(patch("data.teacher.verify_paired", return_value={"sha256":paired_hash}))
+            stack.enter_context(patch("data.cp5_source.verify_source", return_value=receipt))
 
             launches = []
             def launch(_label, command):
@@ -135,21 +154,16 @@ class VLMResumeTest(unittest.TestCase):
                 args.results.mkdir(parents=True, exist_ok=True)
                 return series.stage_run(args, name, "b0", "--parent", parent)
 
-            gold = stage("gold", "extra_sft")
+            expected = stage("full", branch)
             self.assertEqual(seen, ref_ids)
-            seen.clear()
-            expected = stage("full", "kd")
-            self.assertEqual(seen, ref_ids[:44])
-            self.assertEqual(gold["target_tokens"], expected["target_tokens"])
             self.assertEqual(expected["target_tokens"], 130)
-            self.assertEqual(expected["paired_question_order_sha256"], hashlib.sha256(
-                json.dumps(ref_ids, ensure_ascii=False).encode()).hexdigest())
-            self.assertEqual(gold["paired_question_order_sha256"], expected["paired_question_order_sha256"])
-            self.assertEqual(gold["train_manifest"], paired_hash)
+            self.assertEqual(expected["question_order_sha256"], questions)
+            self.assertEqual(expected["train_manifest"], source_hash)
             seen.clear()
             launches.clear()
 
-            stops = ["step-000002.pt", "cp-5-kd.pt"]
+            terminal_name = trainer.CP[branch]+".pt"
+            stops = ["step-000002.pt", terminal_name]
             save = trainer.checkpoint
             def interrupt_after_rename(path, data):
                 save(path, data)
@@ -160,33 +174,37 @@ class VLMResumeTest(unittest.TestCase):
                     raise InterruptedError("power loss during checkpoint log stamp")
             stack.enter_context(patch.object(trainer, "checkpoint", interrupt_after_rename))
             with self.assertRaises(InterruptedError):
-                stage("recovery", "kd")
-            stage_root = root/"recovery/runs/kd-b0"
-            intermediate = series.last_checkpoint(stage_root, "kd")
+                stage("recovery", branch)
+            stage_root = root/"recovery/runs"/f"{branch}-b0"
+            intermediate = series.last_checkpoint(stage_root, branch)
             self.assertEqual(intermediate.name, "step-000002.pt")
             code["commit"] = "results-only commit"
             with self.assertRaises(InterruptedError):
-                stage("recovery", "kd")
-            final = series.last_checkpoint(stage_root, "kd")
-            self.assertEqual(final.name, "cp-5-kd.pt")
+                stage("recovery", branch)
+            final = series.last_checkpoint(stage_root, branch)
+            self.assertEqual(final.name, terminal_name)
             final_hash = file_hash(final)
             resumed_setup = json.loads((final.parent/"run.json").read_text())
             self.assertEqual(resumed_setup["resume_sha256"], file_hash(intermediate))
             self.assertEqual(Path(resumed_setup["resume_from"]), intermediate)
-            recovered = stage("recovery", "kd")
+            recovered = stage("recovery", branch)
             self.assertEqual(launches, [None, intermediate, final])
-            self.assertEqual(seen, ref_ids[:44])
+            self.assertEqual(seen, ref_ids)
             self.assertEqual((final.parent/"metrics-terminal-fragment.bin").read_bytes(), b'{"event":"checkp')
             self.assertEqual(file_hash(final), final_hash)
             self.assertEqual(recovered["checkpoint_sha256"], final_hash)
-            self.assertEqual(stage("recovery","kd"), recovered)
+            self.assertEqual(stage("recovery",branch), recovered)
             self.assertEqual(len(launches), 3)
             for key in ("target_tokens", "scheduler", "lr_schedule_sha256", "exposures_sha256", "steps",
-                        "exposures", "final_val_ce", "by_task", "paired_question_order_sha256", "parent"):
+                        "exposures", "final_val_ce", "by_task", "question_order_sha256", "parent"):
                 self.assertEqual(recovered[key], expected[key], key)
             one, two = [trainer.load(Path(info["checkpoint"])) for info in (expected,recovered)]
             self.assertTrue(one["optimizer"]["state"])
-            self.assertTrue(one["model"]["language.blocks.1.ffn.expert_bias"].abs().any())
+            self.assertEqual(bool(one["model"]["language.blocks.1.ffn.expert_bias"].abs().any()),branch == "extra_sft")
+            if branch == "lora":
+                self.assertTrue(one["lora_unmerged"]["language.blocks.0.attn.out.lora_b"].abs().any())
+                torch.testing.assert_close(one["lora_unmerged"],two["lora_unmerged"],rtol=0,atol=0)
+                self.assertFalse(any("lora_" in k for k in one["model"]))
             for key in ("model","optimizer","rng","cuda_rng"):
                 torch.testing.assert_close(one[key], two[key], rtol=0, atol=0, msg=key)
             for key in ("texts","targets","step"):
@@ -195,11 +213,11 @@ class VLMResumeTest(unittest.TestCase):
             def history(result):
                 return [tuple(row[f] for f in fields) for row in events(Path(result["run"])) if row["event"]=="train"]
             self.assertEqual(history(expected), history(recovered))
-            self.assertEqual([row[3] for row in history(recovered)], [48,96,130])
+            self.assertEqual([row[3] for row in history(recovered)], [32,64,96,128,130])
             with final.open("ab") as f:
                 f.write(b"damaged")
             with self.assertRaisesRegex(ValueError, "digest"):
-                stage("recovery", "kd")
+                stage("recovery", branch)
             self.assertEqual(len(launches), 3)
 
     def test_cp5_never_dispatches_against_replaced_cp4(self):
@@ -210,8 +228,8 @@ class VLMResumeTest(unittest.TestCase):
             (root/"alignment-selection.json").write_text(json.dumps({"variant":"b0"}))
             (root/"sft-b0.json").write_text(json.dumps({"checkpoint":str(parent), "checkpoint_sha256":file_hash(parent)}))
             parent.write_bytes(b"replacement")
-            args = SimpleNamespace(data=root, results=root, phase="cp5")
-            with patch.object(series, "require_verified_data"), patch("data.teacher.verify_paired"), \
+            args = SimpleNamespace(data=root, results=root, phase="cp5-full", tokenizer=root/"tokenizer.json")
+            with patch.object(series, "require_verified_data"), patch("data.cp5_source.verify_source"), \
                     patch.object(series, "stage_run") as dispatch:
                 with self.assertRaises(ValueError):
                     series.run(args)

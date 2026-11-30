@@ -1,5 +1,14 @@
 # Experiment status
 
+## 2026-12-01 KST — CP-5 원천 문답 검증 및 두 학습 방식 구현
+
+- 완료한 마지막 학습은 C4 CP-4 Instruction SFT다. 공통 VAL 1,000문항의 CE는 3.603278이었다. 두 CP-5 분기의 부모는 `runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt`이며 SHA-256은 `2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06`이다. [CP-4 측정 기록](results/vlm-20261128/sft-c4.json)
+- 원천 문답을 고유 이미지 그룹 2,000개에서 확정했다. 한국어 VQA 1,400건, 영어 VQA·TextVQA·DocVQA 각 200건이다. 응답과 EOS는 과제별 102,940 / 767 / 1,138 / 1,618개, 합계 106,463개다. 두 학습 로더에서 Seed 42의 표본 순서와 표본별 유효 토큰 수가 일치했다. 분기당 한 번씩 전체를 순회해 125회 업데이트한다. [원천 데이터 감사](results/cp5-source.json)
+- 생성·검증 명령은 `.venv-tools/vlm-python/bin/python -m data.cp5_source --data data-cache/multimodal`과 같은 명령에 `--verify`를 붙인 것이다. 실제 manifest는 `data-cache/multimodal/cp5-source.jsonl`, SHA-256은 `1b3b87dc9a91df1376f56914fec47dce697ef7c847f062ae51ddd1ae1b478e3e`다. 로그는 `runs/cp5-source-preparation.log`, `runs/cp5-source-verification.log`다.
+- CP-4 기준 Full SFT는 179,585,128개를 학습한다. LoRA 제안값인 rank 8, alpha 16, dropout 0을 GDLA 60개 투영층에 적용하면 466,944개를 학습한다. 이 수치는 파라미터 수다. 분기별 VAL·Test, 소요시간, VRAM은 본학습과 평가 후 기입한다. 학습은 아직 시작 전이며 LoRA 세부 설정은 승인 대기다. [설정](configs/multimodal/stages.json)
+- Full SFT 진입점은 `bash scripts/run_cp5_full.sh`, 두 분기 및 최종 평가 진입점은 `bash scripts/run_cp5_and_evaluation.sh`다. 두 분기는 동일한 CP-4에서 개별 학습 이력을 만든다. 실행 시 로그는 `runs/vlm-series-20261128/{extra_sft,lora}-c4/`에 기록된다. [실행 안내](README.md#cp-5-full-sft와-lora-sft)
+- `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 HF_HUB_OFFLINE=1 .venv-tools/vlm-python/bin/python -m unittest discover -s tests -v`에서 107개 중 102개 통과, 5개 환경 조건으로 생략했다. 이 중 고정 SuperBPE fork 전용 1개는 전용 환경에서 통과했다. 원천 QA 동등성, 두 분기의 중단·재개, LoRA 동결·병합, 최종 보고·데모 경로를 검증했다. 전체 로그는 `runs/cp5-method-change/unittest-cpu.log`, `runs/cp5-method-change/unittest-superbpe.log`다.
+
 ## 2026-11-29 17:41 KST — CP-1 진행, Alignment 입력 점검 및 후속 결과 보존
 
 - CP-1은 step 21,394, 174,787,574 / 200,000,000 targets까지 학습했다. 170M 고정 VAL task CE는 4.727549이다. CP-0 저장부터 170M 검증까지 실제 29시간 19분, 최근 세 10M 구간은 6,204 / 6,213 / 6,257초였다. 중앙값을 적용한 200M 검증 예상은 11월 29일 22:00 KST다. Alignment부터 최종 평가까지의 실측 시간은 해당 단계에서 추가한다. 연구계획서의 GPU 예산 표에 경과시간과 예상의 기준을 반영했다.
@@ -14,7 +23,6 @@
 
 - **학습 상태.** 17:11 KST의 CP-1 원시 로그는 step 21,051, 171,985,270 targets였다. 실행 명령은 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`, 학습 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`, 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 최근 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt`. Vision 본학습 13개·Tokenizer·LM은 기존 이력을 사용한다. 확인 당시 CP-2~5, Teacher 생성 및 최종 Test는 시작 전이었다. 과거 CP-1의 공통 설정 직렬화에는 Vision 기본 epochs 필드가 남아 있으며 실제 학습량은 200M target 기준으로 관리된다.
 - **멀티모달 데이터.** `data-cache/multimodal`을 새로 검증한 `/mnt/mini-motif-storage/Mini-Motif-VL/data-cache/multimodal-canonical-v2`에 원자적으로 연결했다. 이전 데이터는 같은 볼륨의 `multimodal`에 보존했다. 동일한 고정 원천·Seed 42에서 Alignment 20K 및 VAL/Test 캡션 각 500건의 내용과 순서가 바이트 단위로 일치한다. 새 Joint·SFT는 각 10K, 각각 625 updates다. 원문 질문·지시문의 관계를 비캡션 27,454건에 기록했다. 실제 6개 목록 및 예비에서 외부 금지 질문 본문 중복 0, Teacher 최초·예비에서 Joint/SFT의 동일 이미지·질문 재사용과 기존 Train에서 보지 않은 이미지 그룹 모두 0이다. [입력 검증](results/multimodal-manifests.json) · [교정 후 감사](results/protocol-inputs-corrected-20261129.json)
-- **CP-5.** 최초 2,000건의 검수 유형은 자유형 1,371, OCR 400, 수량 141, 객관식 88건이다. 한국어 VQA 4,745, 영어 VQA 2,149, TextVQA 545, DocVQA 1,015 등 총 8,454건을 예비로 확보했다. 모호한 선택지 ID는 자동 채택에서 제외한다. Teacher 생성·검수 후 과제별 1,400/200/200/200을 충족한 동일 쌍과 질문 순서·CP-4 해시·유효 target 예산을 양 분기에서 검증한다. 데이터셋 SHA-256 `ef96b04f57818864389e0cb5011ca06d5e16da3148c9e045394726fb770cb932`, 예비 `80e39879e8df7e1ab52ea9c02f25e14d30474429850846c440e2e3f20bff1768`. [Teacher 예비](results/teacher-reserve.json)
 - **언어 평가 및 Loss.** `python -m evaluation.check_language_templates`로 고정 문항 6,361개·후보 17,322개를 전수 대조했다. 공식 구분 공백을 보존한 독립 인코딩 후 NFC 문자 손실·문맥 초과 모두 0. `python -m analysis.language_curves --run runs/cp1-language-299ca2b2f83b --output results/language-loss-through-170m --through-validation-targets 170000000 --compact`로 17개 구간을 산출했다. 160–170M 가중평균 Train CE 4.684551, 170M VAL CE 4.727549. 같은 RNG로 실제 CP-0 router 67,584개 가중치를 공식 초기화와 비교한 최대 절대차는 0이었다. [입력 복원](results/language-evaluation-input-audit.json) · [곡선](results/language-loss-through-170m/loss.png) · [초기화 대조](results/router-initialization-parity.json)
 - **mHC 보조 분석.** `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=3 nice -n 12 taskset -c 5,6,7 .venv/bin/python -m analysis.vision_mapping_outliers --representations results/vision-full-20261128/diagnostics/representations --output results/vision-full-20261128/diagnostics/mapping-outliers-cpu --device cpu`. 기존 체크포인트 18개, 고정 VAL 256장으로 CPU BF16에서 1,776행을 측정했다. L8·18,750 step FFN 전후 RMS는 R1 10.26517 → 6.55241, R2 7.78610 → 5.15873. 기존 GPU 측정은 별도 보존. [측정표](results/vision-full-20261128/diagnostics/mapping-outliers-cpu/mapping-outliers.csv) · [그래프](results/vision-full-20261128/diagnostics/mapping-outliers-cpu/mapping-outliers.png). 실행 로그 `runs/vision-mapping-outliers-cpu-20261129.log`.
 - **중단·재개 및 최종 평가.** 축소 CPU 학습에서 중간·최종 저장 직후 각각 로그 쓰기를 끊고 재개했다. 연속 학습과 가중치·AdamW·RNG·LR·표본 노출 이력이 일치했다. 축소 CP-5는 추가 SFT 65문항과 KD 44문항으로 각각 유효 target 130개를 달성했다. 손상된 CP-5와 바뀐 CP-4를 거부했다. 최종 평가의 문항·배치 재개, 불완전한 결과 JSON 복구와 분모·해시를 검사했다. Student와 SmolVLM의 전처리·모델·전체 소요시간과 GPU VRAM 측정은 최종 평가 진입점에 연결했다. 실제 VLM 벤치마크 점수·GPU 비용은 해당 체크포인트 평가 시 기록한다.
@@ -26,13 +34,6 @@
 - [감사 결과](results/protocol-audit-20261129.md)에 실제 질문 중복, CP-5 검수 분류, KoBEST 인코딩과 재개·보고 문제를 기록했다. 16:21 기록의 외부 문항·SFT 질문 배제 검사는 지시문까지 포함한 전체 문자열 기준이었다. 원천 질문 기준 검사의 결과와 차이가 있다. 감사 재현 명령은 `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 .venv-tools/vlm-python/bin/python -m scripts.audit_protocol_inputs`이다. 연구 코드 기준 `490e5cd12f1eeae110171c2b0e68437dc1c2569a`. 기존 manifest와 대기열은 감사 시점 상태를 유지한다.
 - CP-1 170M, step 20,808. 고정 500K-target VAL task CE 4.727549, 한국어 4.626129, 영어 4.964193, auxiliary loss 0.00172537. [누적 검증표](results/language-validation-200m.csv)와 Google 연구계획서 §3.6.4 기존 결과 셀에 갱신했다. 다음 정기 VAL은 180M, 다음 체크포인트는 200M이다.
 - 학습 명령 `.venv/bin/python -m training.language --data data-cache/language-packed-200m --routing configs/language/motif-routing.json`, 학습 코드 `1e6570648da88a638c02db96fee4b1b51fe1dc2a`. 원시 로그 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`, 최근 저장 `runs/cp1-language-299ca2b2f83b/cp-1-language-150m.pt`.
-
-## 2026-11-29 16:21 KST — CP-5 과제별 보충 질문 확보 및 대기열 연결
-
-- 최초 후보 2,000건과 훈련·평가 manifest 6개의 기존 해시를 확인했다. 별도 예비 질문 14,265건(한국어 VQA 6,682, 영어 VQA 2,897, TextVQA 2,511, DocVQA 2,175)을 고정했다. 예비 목록은 `data-cache/multimodal/teacher-reserve/candidates.jsonl`, SHA-256 `c151e50cd33a0084ec938b3fbd37941d57e8e4c81586ddd8902de6f205ca0ee8`, 공개용 집계는 `results/teacher-reserve.json`이다. 신규 이미지 4,856장을 준비했고 나머지는 기존 이미지 파일을 재사용한다.
-- 생성 명령 `HF_HUB_OFFLINE=1 .venv-tools/vlm-python/bin/python -m data.teacher_reserve`. 생성 로그 `runs/teacher-reserve-console-73MZNUEw/console.log`. 예비 질문 전체의 디코딩 이미지 SHA-256, 최초 후보와 ID·이미지·그룹 중복 배제, 내부 평가 그룹·외부 평가 문항과 이미지 배제 및 Joint·SFT 질문 배제 확인. 검증 로그 `runs/teacher-reserve-audit-console-IJmy65kS/console.log`.
-- CP-4 완료 후 최초 후보를 생성·검수한다. 검수·문맥 제한을 통과한 수량으로 과제별 부족분을 계산한다. 부족분만 새 라운드에 배정하고 동일한 검수 기준으로 반복한다. 과제별 1,400/200/200/200 달성 시 두 분기의 공통 `paired.jsonl`이 확정된다. 생성 캐시·결정 파일과 부족분은 `runs/vlm-series-20261128/teacher/` 및 하위 `round-NNN/`에 기록한다.
-- 통합 코드와 예비 생성 코드는 `scripts/replenish_teacher.py` 및 `data/teacher_reserve.py`. `PYTHONPATH=tests .venv-tools/vlm-python/bin/python -m unittest -v test_teacher_replenishment test_teacher test_mm_partition` 7개 통과. 대역 Teacher로 재탈락·동일 과제 보충, 불완전한 검수 대기, 중단·재실행 시 중복 생성 방지, 예비 소진 시 다른 과제로 대체하지 않는 동작을 확인했다. 테스트 로그 `runs/teacher-replacement-final-tests-console-KTgKsp5q/console.log`. 이 시점에 CP-5 실제 Teacher 생성·검수는 시작 전이다.
 
 ## 2026-11-29 15:25 KST — Decoder 150M 체크포인트 및 160M까지 정기 검증
 
@@ -182,7 +183,6 @@
 
 - `python -m analysis.vision_curves --runs runs/b0-full-20261127T191253Z-cbf37dd3 --output runs/b0-full-curve-20261128 --thresholds 4.50 4.00`. 18,750 train step 및 20개 정기 VAL을 확인하고 실측 곡선과 요약 CSV를 생성했다. 결과 `results/vision-full-20261128/curves/b0-ce.png`, `b0-summary.csv`, 전체 step별 값 `runs/b0-full-curve-20261128/ce-by-step.csv`. 로그 `runs/b0-full-curve-console-oXl1ARLr/console.log`.
 - B0 CP-1의 코드·측정값은 PR #22, 200M packing 및 CP-2~5 연속 실행 코드는 PR #23에 기록했다. 승인된 MoE 계수 배열이 한 층씩 밀린 파일을 거부하는 테스트 통과. `runs/routing-config-guard-console-hHc9kMR8/console.log`.
-- `mini-motif-final-20261128`은 Teacher 응답과 실제 사람 검수 산출물 준비 후 CP-5 두 분기, 최종 벤치마크와 VAL 선정 데모를 실행하도록 대기한다. 최종 성능표는 실제 평가 완료 후 채운다.
 
 ## 2026-11-28 04:33 KST — LM 실제 학습 입력 완성
 
@@ -482,21 +482,4 @@ Ubuntu 26.04.1 LTS, GPU·드라이버·PyTorch 기록은 각 run의 `environment
 ## 2026-11-30 04:24 KST — CP-4 Instruction SFT 1 epoch 완료
 
 - C4, 10,000표본, 응답 606,541 targets, 625 updates. 실행 02:49:03~04:24:48 KST(95분 45초). 첫 업데이트 시작부터 마지막 체크포인트 기록까지 1.594 GPU h, 최대 할당 3.451 GiB. 공통 내부 VAL 1,000표본(21,675 targets)의 CE 3.603278. CP-3보다 0.127797 감소했다. 한국어 VQA CE는 3.780877에서 3.331204로 감소했고 나머지 다섯 과제의 CE는 상승했다. [과제별 결과](results/vlm-20261128/sft-c4.json) · [곡선](results/vlm-20261128/curves/sft-c4/loss.png).
-- 소스 `92d8d63943c42f2556354ee365a989e32fa4d9d7`, 명령 `/home/wang/visual/Mini-Motif-VL/.venv-tools/vlm-python/bin/python -m training.multimodal --stage sft --data data-cache/multimodal --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --runs runs/vlm-series-20261128/sft-c4 --parent runs/vlm-series-20261128/joint-c4/cp-3-8966ae4442e4/cp-3.pt`. 원시 로그 `runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/metrics.jsonl`, 체크포인트 `runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt`, SHA-256 `2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06`. 최초 후보 2,000건의 Teacher 생성이 시작됐다. 진행 로그 `runs/teacher-responses-latest.log`, 생성 캐시 `runs/vlm-series-20261128/teacher/responses.sqlite`.
-
-## 2026-11-30 04:33 KST — Teacher의 781번째 문항 CUDA OOM 복구
-
-- 최초 2,000개 후보 중 780개를 저장한 뒤 5,361×7,165 DocVQA 이미지의 Vision rotary 연산에서 254 MiB 추가 할당에 실패했다. 생성 서비스 종료로 후속 대기 서비스도 종료됐다. 실패 로그 `runs/teacher-responses-console-On0Lqxj6/console.log`. Vision 계산 중에만 Decoder를 내린 첫 재시도는 언어 Decoder에서 추가 190 MiB가 필요해 실패했다. 로그 `runs/teacher-responses-console-TRWPSlVC/console.log`.
-- CUDA OOM이 발생하면 동일한 전처리 입력으로 재시도하고 Decoder 블록의 가중치를 순차적으로 GPU에 올려 CUDA에서 계산한다. 공개 Teacher revision, BF16·SDPA, 이미지 해상도 정책, 원문 지시, greedy/64-token 한도 및 검수 규칙은 유지했다. 781번째 문항의 6-token 응답이 기존 유형별 자동 검사를 통과해 SQLite에 저장됐으며 다음 문항도 이어서 생성했다. 정상 복구 로그 `runs/teacher-responses-console-iTctcbeB/console.log`.
-- CP-4 체크포인트 SHA-256 `2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06`. 캐시 `runs/vlm-series-20261128/teacher/responses.sqlite` 무결성, 원래 순서의 첫 780개 record 연결 SHA-256 `01b91c6dd5f163974245b39c23051b00e1eb445abecfa0be834d30b4ce9d978f`의 복구 전후 일치, 개별 review_key를 확인했다. `systemctl --user start mini-motif-vlm-20261128` 후 `systemctl --user start mini-motif-final-20261128`로 두 대기열을 복구했다. 재개 명령은 `.venv-tools/vlm-python/bin/python -m data.teacher generate --root data-cache/multimodal --source data-cache/multimodal/teacher_candidates.jsonl --cache runs/vlm-series-20261128/teacher/responses.sqlite`. CPU 회귀 검증 92개 중 88개 통과, 환경 의존 4개 skip. Teacher 관련 7개 통과. `runs/teacher-recovery-full-tests-20261130.log`, `runs/teacher-recovery-tests-20261130.log`.
-
-## 2026-11-30 04:40 KST — Teacher 초기 2,000건 생성 및 사람 검수 대기
-
-- 생성 로그 `runs/teacher-responses-console-iTctcbeB/console.log`에서 2,000/2,000 및 종료 코드 0을 확인했다. 복구 코드는 `295fe62eafa8a3c88d230b8c86704a62b9080681`에 병합했다. 캐시의 고유 ID를 최초 후보 전체와 대조했다. 자동 채택 366건, 자동 제외 422건, 사람 검수 1,212건(한국어 VQA 1,119, 영어 VQA 93). 04:41 확인 시 저장된 사람 결정 0건. [초기 라운드 집계](results/teacher-initial-review.json)
-- `.venv-tools/vlm-python/bin/python -m data.teacher export-review --root data-cache/multimodal --source data-cache/multimodal/teacher_candidates.jsonl --cache runs/vlm-series-20261128/teacher/responses.sqlite --output runs/vlm-series-20261128/teacher/review-requests.jsonl`. 검수 요청 SHA-256 `a3dcdb560405d1d1c03e25ad82f9d0340143ce4ccc78049c952949860c1a042b`. 원본 캐시와 모든 요청 및 review_key를 대조했다. 로그 `runs/teacher-export-console-5FzpinvH/console.log`.
-- 검수 화면은 노트북 그래픽 세션에서 `.venv-tools/vlm-python/bin/python scripts/review_teacher.py`로 연다. 한 건마다 같은 폴더의 `review-decisions.jsonl`에 저장된다. 후속 서비스는 사람 결정이 완료되면 동일 과제의 부족분을 보충한다. 두 분기의 시작 체크포인트는 기존 CP-4이며 CP-5 학습은 검수된 2,000쌍 확정 후 진행한다.
-
-## 2026-11-30 — Teacher 초기 자유형 검수 30건 AI 보조 파일럿
-
-- 기존 요청 대기열의 앞 30건을 원래 순서로 선택했다. 이미지·질문·원천 정답·Teacher 응답을 대조하여 채택 권고 13건, 제외 권고 12건, 판단 유보 5건과 문항별 한국어 근거를 기록했다. 30개 이미지의 디코딩 RGB 해시와 요청의 review_key를 확인했다. [AI 1차 의견](results/teacher-ai-pilot-30.jsonl)의 SHA-256은 `9ba2c37af5840f41db30fcc3767280a9e5eb8798fa34897f5ee7f1eaa233e614`이다. 사람 검수와의 일치도 및 시간 절감은 미측정이다.
-- 노트북에서 `.venv-tools/vlm-python/bin/python scripts/review_teacher.py`로 열면 `runs/vlm-series-20261128/teacher/ai-previews.jsonl`의 의견을 확인할 수 있다. 다른 체크아웃에서는 위 결과 파일을 같은 이름으로 해당 라운드 폴더에 복사한다. 최종 유형과 결정·서명은 사람이 입력한다. AI 의견 생성 직후 실제 사람 결정은 0/1,212건이었다. CP-5는 기존 검수 완료 조건을 따른다.
+- 소스 `92d8d63943c42f2556354ee365a989e32fa4d9d7`, 명령 `/home/wang/visual/Mini-Motif-VL/.venv-tools/vlm-python/bin/python -m training.multimodal --stage sft --data data-cache/multimodal --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --runs runs/vlm-series-20261128/sft-c4 --parent runs/vlm-series-20261128/joint-c4/cp-3-8966ae4442e4/cp-3.pt`. 원시 로그 `runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/metrics.jsonl`, 체크포인트 `runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt`, SHA-256 `2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06`.

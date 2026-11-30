@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from data.language import FINAL_CHECKPOINT, file_hash
 from evaluation.artifacts import atomic_json, read_summary
+from evaluation.cp5_selection import STAGES, validate_cp5
 from scripts.run_vlm_series import load, logged
 
 
@@ -50,7 +51,13 @@ def evaluate(args):
     out.mkdir(parents=True,exist_ok=True)
     aligned=load(args.vlm/"alignment-selection.json")["variant"]
     demo=load(args.vlm/"demo-selection.json")
-    stages={s:load(args.vlm/f"{s}-{aligned}.json") for s in ("joint","sft","extra_sft","kd")}
+    stages={s:load(args.vlm/f"{s}-{aligned}.json") for s in STAGES}
+    comparison = load(args.vlm/"cp5-comparison.json")
+    audit_path = args.data/"cp5-source-audit.json"
+    audit = load(audit_path)
+    if file_hash(audit_path) != comparison["source_audit_sha256"] or file_hash(args.data/"cp5-source.jsonl") != audit["sha256"]:
+        raise ValueError("CP-5 source-answer inputs changed before evaluation")
+    validate_cp5(stages,comparison,audit)
     if stages[demo["stage"]]["checkpoint_sha256"] != demo["sha256"]:
         raise ValueError("demo selection and measured stage differ")
     models={s:checked(info) for s,info in stages.items()}

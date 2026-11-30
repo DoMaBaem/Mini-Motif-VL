@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from data.language import FINAL_CHECKPOINT, TRAIN_TARGETS, file_hash
-from data.multimodal import require_verified_data
+from data.cp5_source import AUDIT, MANIFEST, verify_source
+from data.multimodal import SOURCE_STAGES, require_verified_data
 from evaluation.artifacts import atomic_json, read_summary
 
 
@@ -67,7 +68,7 @@ def stage_run(args, stage, variant, *inputs):
     parent = {key.removeprefix("--"): file_hash(Path(path)) for key,path in input_paths.items()}
     if parent != setup["parent"]:
         raise ValueError(f"different checkpoint parent: {label}")
-    training_data = "paired" if stage in ("extra_sft", "kd") else stage
+    training_data = Path(MANIFEST).stem if stage in SOURCE_STAGES else stage
     if (setup["train"] != file_hash(args.data / f"{training_data}.jsonl") or
             setup["val"] != file_hash(args.data / "val.jsonl")):
         raise ValueError(f"different existing training or validation manifest: {label}")
@@ -109,8 +110,11 @@ def stage_run(args, stage, variant, *inputs):
                   checkpoint=str(ckpt),checkpoint_sha256=digest,
                   code=setup["code"]["commit"],exposures=summary["exposures"],steps=summary["steps"],
                   target_tokens=summary["target_tokens"],final_val_ce=end["ce"],by_task=end["by_task"])
-    if training_data == "paired":
-        result["paired_question_order_sha256"] = setup["paired_question_order_sha256"]
+    if stage in SOURCE_STAGES:
+        result.update({k:setup[k] for k in ("question_order_sha256","trainable_parameters","total_parameters",
+                                            "update_routing_bias","adaptation")})
+        if stage=="lora":
+            result["lora"] = setup["lora"]
     keep(args.results/(label+".json"),result)
     return result
 
@@ -154,25 +158,47 @@ def run(args):
         joint=stage_run(args,"joint",winner["variant"],"--parent",winner["checkpoint"])
         stage_run(args,"sft",winner["variant"],"--parent",joint["checkpoint"])
     else:
-        from data.teacher import verify_paired
-        paired = verify_paired(args.data)
         variant=load(args.results/"alignment-selection.json")["variant"]
         sft_result=load(args.results/f"sft-{variant}.json")
         cp4=sft_result["checkpoint"]
-        if file_hash(Path(cp4)) != sft_result["checkpoint_sha256"]:
+        parent_hash=file_hash(Path(cp4))
+        if parent_hash != sft_result["checkpoint_sha256"]:
             raise ValueError("CP-4 differs from the selected parent checkpoint")
-        branches=[stage_run(args,stage,variant,"--parent",cp4) for stage in ("extra_sft","kd")]
-        fields = ("parent", "seed", "tokenizer", "train_manifest", "val_manifest", "scheduler",
-                  "paired_question_order_sha256", "target_tokens")
-        if branches[0]["train_manifest"] != paired["sha256"] or any(
-                branches[0][key] != branches[1][key] for key in fields):
-            raise ValueError("CP-5 branches differ in reviewed questions, ordering, parents, settings or target budget")
+        if args.phase == "cp5":
+            from training.multimodal import STAGE_CONFIG, approved_lora
+            from dataclasses import asdict
+            approved = asdict(approved_lora(load(STAGE_CONFIG)))
+        source = verify_source(args.data,args.tokenizer)
+        branches = []
+        for stage in SOURCE_STAGES if args.phase=="cp5" else ("extra_sft",):
+            result=stage_run(args,stage,variant,"--parent",cp4)
+            identity = dict(parent={"parent":parent_hash}, seed=42, tokenizer=source["tokenizer_sha256"],
+                            train_manifest=source["sha256"],val_manifest=source["validation_sha256"],
+                            question_order_sha256=source["question_order_sha256"],exposures_sha256=source["exposures_sha256"],
+                            target_tokens=source["target_tokens"],exposures=source["exposures"],steps=source["steps"])
+            if any(result[k]!=v for k,v in identity.items()):
+                raise ValueError("CP-5 branch differs from the fixed source, exposure order or effective token budget")
+            if stage=="extra_sft":
+                if result["adaptation"]!="full" or result["trainable_parameters"]!=result["total_parameters"]:
+                    raise ValueError("additional SFT must update the full Student")
+            elif (result["adaptation"]!="lora" or result["update_routing_bias"]
+                  or not 0 < result["trainable_parameters"] < result["total_parameters"]
+                  or json.loads(json.dumps(approved))!=result["lora"]):
+                raise ValueError("adapter training differs from the approved LoRA configuration")
+            branches.append(result)
+        if args.phase=="cp5-full":
+            return
+        if any(branches[0][k]!=branches[1][k] for k in ("scheduler","lr_schedule_sha256")):
+            raise ValueError("CP-5 branches used different optimizer or learning rate schedules")
         keep(args.results/"cp5-comparison.json",dict(
-            parent_sha256=file_hash(Path(cp4)),target_tokens=branches[0]["target_tokens"],
-            train_manifest=paired["sha256"],question_order=branches[0]["paired_question_order_sha256"],
+            parent_sha256=parent_hash,target_tokens=source["target_tokens"],steps=source["steps"],
+            train_manifest=source["sha256"],val_manifest=source["validation_sha256"],
+            source_audit_sha256=file_hash(args.data/AUDIT),question_order=source["question_order_sha256"],
+            exposures_sha256=source["exposures_sha256"],lr_schedule_sha256=branches[0]["lr_schedule_sha256"],
             question_exposures={r["stage"]:r["exposures"] for r in branches},
+            trainable_parameters={r["stage"]:r["trainable_parameters"] for r in branches},
             branches={r["stage"]:r["final_val_ce"] for r in branches}))
-        candidates=[load(args.results/f"{stage}-{variant}.json") for stage in ("joint","sft","extra_sft","kd")]
+        candidates=[load(args.results/f"{stage}-{variant}.json") for stage in ("joint","sft",*SOURCE_STAGES)]
         best=min(candidates,key=lambda r:r["final_val_ce"])
         if sum(r["final_val_ce"]==best["final_val_ce"] for r in candidates)!=1:
             raise ValueError("exact tie in demo checkpoint validation; selection requires review")
@@ -183,7 +209,7 @@ def run(args):
 if __name__=="__main__":
     os.chdir(ROOT)
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--phase",choices=("alignment-sft","cp5"),required=True)
+    p.add_argument("--phase",choices=("alignment-sft","cp5-full","cp5"),required=True)
     p.add_argument("--data",type=Path,default=Path("data-cache/multimodal"))
     p.add_argument("--tokenizer",type=Path,default=Path("data-cache/tokenizers-200m/super32/tokenizer.json"))
     p.add_argument("--vision",type=Path,default=Path("results/vision-full-20261128"))

@@ -4,6 +4,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from models.decoder import Decoder
+from models.lora import LoRALinear
 from models.vision import VisionEncoder, seeded_generator
 
 
@@ -35,13 +36,20 @@ class Student(nn.Module):
         self.connector = Connector()
 
     def set_stage(self, stage):
-        if stage not in ("alignment", "joint", "sft", "extra_sft", "kd"):
+        if stage not in ("alignment", "joint", "sft", "extra_sft", "lora"):
             raise ValueError(f"unknown training stage {stage}")
-        self.requires_grad_(True)
+        self.requires_grad_(stage != "lora")
         self.train()
         if stage == "alignment":
             self.vision.requires_grad_(False).eval()
             self.language.requires_grad_(False).eval()
+        elif stage == "lora":
+            self.vision.eval()
+            self.connector.eval()
+            for layer in self.language.modules():
+                if isinstance(layer, LoRALinear):
+                    layer.lora_a.requires_grad_(True)
+                    layer.lora_b.requires_grad_(True)
         # Gradients through frozen language operations train the Connector.
 
     def forward(self, image, before, after, routing_stats=False):
