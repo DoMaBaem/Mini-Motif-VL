@@ -8,6 +8,7 @@
 - CP-4 기준 Full SFT는 179,585,128개를 학습한다. LoRA 제안값인 rank 8, alpha 16, dropout 0을 GDLA 60개 투영층에 적용하면 466,944개를 학습한다. 이 수치는 파라미터 수다. 분기별 VAL·Test, 소요시간, VRAM은 본학습과 평가 후 기입한다. 학습은 아직 시작 전이며 LoRA 세부 설정은 승인 대기다. [설정](configs/multimodal/stages.json)
 - Full SFT 진입점은 `bash scripts/run_cp5_full.sh`, 두 분기 및 최종 평가 진입점은 `bash scripts/run_cp5_and_evaluation.sh`다. 두 분기는 동일한 CP-4에서 개별 학습 이력을 만든다. 실행 시 로그는 `runs/vlm-series-20261128/{extra_sft,lora}-c4/`에 기록된다. [실행 안내](README.md#cp-5-full-sft와-lora-sft)
 - `CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 HF_HUB_OFFLINE=1 .venv-tools/vlm-python/bin/python -m unittest discover -s tests -v`에서 107개 중 102개 통과, 5개 환경 조건으로 생략했다. 이 중 고정 SuperBPE fork 전용 1개는 전용 환경에서 통과했다. 원천 QA 동등성, 두 분기의 중단·재개, LoRA 동결·병합, 최종 보고·데모 경로를 검증했다. 전체 로그는 `runs/cp5-method-change/unittest-cpu.log`, `runs/cp5-method-change/unittest-superbpe.log`다.
+- 원천 데이터 감사와 두 학습 분기 구현의 검증 버전은 `8d0e0d53da6fd1c46493c6a59df539ceecc5bac9`다. [구현 PR #58](https://github.com/DoMaBaem/Mini-Motif-VL/pull/58)
 
 ## 2026-11-29 17:41 KST — CP-1 진행, Alignment 입력 점검 및 후속 결과 보존
 
