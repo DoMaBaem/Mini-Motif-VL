@@ -1,0 +1,48 @@
+{
+  "track": "multimodal",
+  "split": "test",
+  "checkpoint": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt",
+  "checkpoint_sha256": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+  "torch": "2.7.1+cu128",
+  "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "seed": 42,
+  "data_sha256": "9285ece3ee753c3ff98c2ac2f501816d3a00a5870ea9c91e492cd7ff13b12bfb",
+  "manifest_sha256": "ef96b04f57818864389e0cb5011ca06d5e16da3148c9e045394726fb770cb932",
+  "evaluator_sha256": "87b05e01977f7a54edd1c051ce20a8567e626d0816da974d2b0935ad6af0294f",
+  "tokenizer_sha256": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "samples": 1000,
+  "metrics": {
+    "ce": 3.707226674869085,
+    "task_ce": 3.707226674869085,
+    "by_task": {
+      "ko_caption": {
+        "ce": 4.277622899528405,
+        "targets": 4265
+      },
+      "en_caption": {
+        "ce": 4.560140076050391,
+        "targets": 2080
+      },
+      "en_vqa": {
+        "ce": 2.008706382598622,
+        "targets": 599
+      },
+      "textvqa": {
+        "ce": 3.263469147981364,
+        "targets": 518
+      },
+      "docvqa": {
+        "ce": 4.115945657872512,
+        "targets": 817
+      },
+      "ko_vqa": {
+        "ce": 3.403235247165091,
+        "targets": 10834
+      }
+    }
+  },
+  "evidence": {
+    "batches": 1000,
+    "responses_sha256": "852bfb8208d5ff8f0bdfda16cea28a9d9577b60666e89b1987e8da6b961dbdd1"
+  }
+}

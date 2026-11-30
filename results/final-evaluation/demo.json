@@ -1,0 +1,204 @@
+{
+  "selection": {
+    "stage": "extra_sft",
+    "checkpoint": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt",
+    "sha256": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+    "metric": "common 1000-example VAL CE",
+    "val_ce": 3.599545495860717
+  },
+  "rule": "first manifest row per VAL task",
+  "examples": {
+    "en_vqa": {
+      "id": "vqav2:vqav2/train-00017-of-00022-c7aa661ee6846e5d.parquet:20:5:en_vqa:4",
+      "image": "images/01e0f96054719955ff9da74b6e6cd198e394d59f91e4d3e6278577be4fa1c334.img",
+      "image_sha256": "01e0f96054719955ff9da74b6e6cd198e394d59f91e4d3e6278577be4fa1c334",
+      "prompt": "What is he doing to the horse?\nShort answer required.",
+      "reference": "Grooming.",
+      "answer": "Surfing.",
+      "stats": {
+        "input_positions": 65,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          640,
+          429
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.003822427010163665,
+        "model_wall_seconds": 0.48359131801407784,
+        "cuda_elapsed_ms": 483.5624694824219,
+        "generated_positions": 5,
+        "generation_wall_seconds": 0.4877603070344776,
+        "peak_allocated_bytes": 1097113088,
+        "peak_reserved_bytes": 1186988032
+      }
+    },
+    "ko_caption": {
+      "id": "captions:data/train-00006-of-00028.parquet:17:13:ko_caption:3",
+      "image": "images/110b212366086f351c7d6fcb91445b5c79cbea567fef6c0b0ca75e2284800806.img",
+      "image_sha256": "110b212366086f351c7d6fcb91445b5c79cbea567fef6c0b0ca75e2284800806",
+      "prompt": "이미지를 설명해 주세요.",
+      "reference": "작은 화장실 문이 열려 있어 화장실 하나를 보여 준다.",
+      "answer": "이 장면은 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거실 공간의 거",
+      "stats": {
+        "input_positions": 57,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          480,
+          640
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0030334830516949296,
+        "model_wall_seconds": 2.4284933420130983,
+        "cuda_elapsed_ms": 2428.47509765625,
+        "generated_positions": 64,
+        "generation_wall_seconds": 2.431788829038851,
+        "peak_allocated_bytes": 1111972864,
+        "peak_reserved_bytes": 1218445312
+      }
+    },
+    "en_caption": {
+      "id": "captions:data/train-00000-of-00028.parquet:5:11:en_caption:1",
+      "image": "images/2819c76a84e78faa1c569b76e89a10019bde205e8edb04a896291b2ddf4003dc.img",
+      "image_sha256": "2819c76a84e78faa1c569b76e89a10019bde205e8edb04a896291b2ddf4003dc",
+      "prompt": "Describe the image.",
+      "reference": "A bunch of food sitting on a tray.",
+      "answer": "A person is holding a tie and tie and tie.",
+      "stats": {
+        "input_positions": 59,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          640,
+          480
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0033854859648272395,
+        "model_wall_seconds": 0.5579843859886751,
+        "cuda_elapsed_ms": 557.976806640625,
+        "generated_positions": 15,
+        "generation_wall_seconds": 0.5616050040116534,
+        "peak_allocated_bytes": 1100082688,
+        "peak_reserved_bytes": 1218445312
+      }
+    },
+    "ko_vqa": {
+      "id": "etri:000000363190.jpg:ko_vqa:etri:60316",
+      "image": "images/2f25d24fcdcab5776ba73dfcf001879597ff203fdc55875520c85185686f29f1.img",
+      "image_sha256": "2f25d24fcdcab5776ba73dfcf001879597ff203fdc55875520c85185686f29f1",
+      "prompt": "제공된 사진의 요소에 대해 자세히 설명해 주시겠어요?",
+      "reference": "이 이미지는 녹색 캐비닛과 황갈색 테마의 레이아웃이 있는 아늑한 주방 공간이 특징입니다. 나무 바닥은 공간의 전체적인 디자인을 보완합니다. 냉장고는 캐비닛 가까이에 배치되어 있고 전자 레인지와 오븐은 카운터에 있습니다. 주방 공간에는 싱크대도 있어 모든 기능을 갖춘 공간입니다.\n\n카운터 중 하나에 인접한 바 의자 3개가 깔끔하게 배치되어 있어 탑승객이 앉을 수 있는 옵션을 제공합니다. 화분 한 개가 실내에 초록빛을 더해 분위기를 한층 더 높여줍니다.\n\n또한 바닥에는 배낭과 핸드백이 놓여 있어 최근에 집에 도착했거나 떠날 준비를 하고 있음을 알 수 있습니다. 주방에는 와인잔 두 개가 놓여 있어 사교 모임이나 간단한 밤을 보내는 거주자의 모습을 엿볼 수 있습니다.",
+      "answer": "이 이미지에는 여러 사람이 식탁에 앉아 식사를 즐기고 있는 모습이 담겨 있습니다. 테이블에는 식탁에 놓인 식탁이 놓여 있습니다. 테이블에는 식탁이 놓여 있어 식사 준비에 적합한 식사 공간을 제공합니다. 테이블 위에는 컵, 그릇, 그릇, 그릇이 놓여 있어 식사 준비에 적합합니다. \n\n테이블 위에는 컵, 그릇, 그릇",
+      "stats": {
+        "input_positions": 65,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          640,
+          423
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0029758550226688385,
+        "model_wall_seconds": 2.350892281974666,
+        "cuda_elapsed_ms": 2350.875,
+        "generated_positions": 64,
+        "generation_wall_seconds": 2.3541236279997975,
+        "peak_allocated_bytes": 1113193472,
+        "peak_reserved_bytes": 1218445312
+      }
+    },
+    "docvqa": {
+      "id": "docvqa:docvqa/train-00011-of-00014-bc153f3ef0f86cc2.parquet:1:51:docvqa:2",
+      "image": "images/818cea9d99ef1ed6175e218bb7a667e2691db78a6a0118f8082b0df2f8370328.img",
+      "image_sha256": "818cea9d99ef1ed6175e218bb7a667e2691db78a6a0118f8082b0df2f8370328",
+      "prompt": "What type slip is it?\nYour response must be concise.",
+      "reference": "Packing slip.",
+      "answer": "S.",
+      "stats": {
+        "input_positions": 65,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          1307,
+          612
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.010185691993683577,
+        "model_wall_seconds": 0.12340494303498417,
+        "cuda_elapsed_ms": 123.40038299560547,
+        "generated_positions": 3,
+        "generation_wall_seconds": 0.13380575994960964,
+        "peak_allocated_bytes": 1094448640,
+        "peak_reserved_bytes": 1218445312
+      }
+    },
+    "textvqa": {
+      "id": "textvqa:textvqa/train-00009-of-00012-28e0317bd329a609.parquet:10:52:textvqa:1",
+      "image": "images/14616a2f465ca1f2aefbc533ed35145e8b53870647aebdc73bb0a87360bbbb5f.img",
+      "image_sha256": "14616a2f465ca1f2aefbc533ed35145e8b53870647aebdc73bb0a87360bbbb5f",
+      "prompt": "What department does this belong to?\nKeep it short and to the point.",
+      "reference": "Police.",
+      "answer": "Department of health.",
+      "stats": {
+        "input_positions": 69,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          1024,
+          768
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.006418228032998741,
+        "model_wall_seconds": 0.26993394596502185,
+        "cuda_elapsed_ms": 269.9285583496094,
+        "generated_positions": 7,
+        "generation_wall_seconds": 0.2765905730193481,
+        "peak_allocated_bytes": 1102747136,
+        "peak_reserved_bytes": 1218445312
+      }
+    }
+  }
+}

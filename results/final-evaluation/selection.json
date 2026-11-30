@@ -1,0 +1,24 @@
+{
+  "demo": {
+    "stage": "extra_sft",
+    "checkpoint": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt",
+    "sha256": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+    "metric": "common 1000-example VAL CE",
+    "val_ce": 3.599545495860717
+  },
+  "vision": {
+    "b0": "970dcb6b41b8886713e81e257e26af39cf06fb74fafc7315906b533714707e4f",
+    "c4": "39120a5fd3ca4697bab64aada9997ca0a22a17de9cee50f0013d570efaf793d3",
+    "deit-s16": "f3859e8117e29f696e912c1b848b4d86215d180cc584f0e76cf89d98cfa39964"
+  },
+  "vlm": {
+    "joint": "26b09b5fa7c13460b6911258b4a49f0294d6347d7d70c7c13438b32b9f63eec0",
+    "sft": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06",
+    "extra_sft": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+    "lora": "58bc2a836aea672a0e024d8df3fe244675b99e0ea4ac1b32338b13e03fda3dce"
+  },
+  "lm": "80694de5de661f60cd3f7c4c3771e4458c56c5607c6660623eb5311453884e69",
+  "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "internal_vlm_test": "9285ece3ee753c3ff98c2ac2f501816d3a00a5870ea9c91e492cd7ff13b12bfb",
+  "benchmark_ids": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df"
+}

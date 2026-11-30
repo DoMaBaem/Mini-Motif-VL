@@ -1,0 +1,22 @@
+{
+  "track": "vision",
+  "split": "test",
+  "checkpoint": "runs/deit-s16-full-20261127T215409Z-31c9da52/cp-1-vision-deit-s16.pt",
+  "checkpoint_sha256": "f3859e8117e29f696e912c1b848b4d86215d180cc584f0e76cf89d98cfa39964",
+  "torch": "2.7.1+cu128",
+  "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "seed": 42,
+  "data_sha256": "70edd0056a4785f15d689fec64398da84dbe400db8f95bf73ea8806e24adf6ad",
+  "manifest_sha256": "d991a59a904bfd506c9ae8459b1632a82d8be5b61b6799bf93ca8a1fb9cb93e5",
+  "evaluator_sha256": "87b05e01977f7a54edd1c051ce20a8567e626d0816da974d2b0935ad6af0294f",
+  "tokenizer_sha256": null,
+  "metrics": {
+    "ce": 3.018708770751953,
+    "top1": 0.2792,
+    "images": 5000
+  },
+  "evidence": {
+    "batches": 313,
+    "responses_sha256": "876cf9fb1a993140a5b901416e5b5bab785d0d161cfdeb5bdcbbdc7c2639c7c9"
+  }
+}
