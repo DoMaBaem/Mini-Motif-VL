@@ -495,3 +495,8 @@ Ubuntu 26.04.1 LTS, GPU·드라이버·PyTorch 기록은 각 run의 `environment
 - 생성 로그 `runs/teacher-responses-console-iTctcbeB/console.log`에서 2,000/2,000 및 종료 코드 0을 확인했다. 복구 코드는 `295fe62eafa8a3c88d230b8c86704a62b9080681`에 병합했다. 캐시의 고유 ID를 최초 후보 전체와 대조했다. 자동 채택 366건, 자동 제외 422건, 사람 검수 1,212건(한국어 VQA 1,119, 영어 VQA 93). 04:41 확인 시 저장된 사람 결정 0건. [초기 라운드 집계](results/teacher-initial-review.json)
 - `.venv-tools/vlm-python/bin/python -m data.teacher export-review --root data-cache/multimodal --source data-cache/multimodal/teacher_candidates.jsonl --cache runs/vlm-series-20261128/teacher/responses.sqlite --output runs/vlm-series-20261128/teacher/review-requests.jsonl`. 검수 요청 SHA-256 `a3dcdb560405d1d1c03e25ad82f9d0340143ce4ccc78049c952949860c1a042b`. 원본 캐시와 모든 요청 및 review_key를 대조했다. 로그 `runs/teacher-export-console-5FzpinvH/console.log`.
 - 검수 화면은 노트북 그래픽 세션에서 `.venv-tools/vlm-python/bin/python scripts/review_teacher.py`로 연다. 한 건마다 같은 폴더의 `review-decisions.jsonl`에 저장된다. 후속 서비스는 사람 결정이 완료되면 동일 과제의 부족분을 보충한다. 두 분기의 시작 체크포인트는 기존 CP-4이며 CP-5 학습은 검수된 2,000쌍 확정 후 진행한다.
+
+## 2026-11-30 — Teacher 초기 자유형 검수 30건 AI 보조 파일럿
+
+- 기존 요청 대기열의 앞 30건을 원래 순서로 선택했다. 이미지·질문·원천 정답·Teacher 응답을 대조하여 채택 권고 13건, 제외 권고 12건, 판단 유보 5건과 문항별 한국어 근거를 기록했다. 30개 이미지의 디코딩 RGB 해시와 요청의 review_key를 확인했다. [AI 1차 의견](results/teacher-ai-pilot-30.jsonl)의 SHA-256은 `9ba2c37af5840f41db30fcc3767280a9e5eb8798fa34897f5ee7f1eaa233e614`이다. 사람 검수와의 일치도 및 시간 절감은 미측정이다.
+- 노트북에서 `.venv-tools/vlm-python/bin/python scripts/review_teacher.py`로 열면 `runs/vlm-series-20261128/teacher/ai-previews.jsonl`의 의견을 확인할 수 있다. 다른 체크아웃에서는 위 결과 파일을 같은 이름으로 해당 라운드 폴더에 복사한다. 최종 유형과 결정·서명은 사람이 입력한다. AI 의견 생성 직후 실제 사람 결정은 0/1,212건이었다. CP-5는 기존 검수 완료 조건을 따른다.
