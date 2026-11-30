@@ -1,4 +1,6 @@
+import contextlib
 import hashlib
+import io
 import json
 import os
 import tempfile
@@ -9,7 +11,8 @@ from PIL import Image
 
 from data.imagenet100 import image_hash
 from data.teacher import read_rows
-from scripts.review_teacher import load_image, next_round, review_keys, save_decision, saved_decisions, window
+from scripts.review_teacher import (load_image, next_round, pending_rows, read_previews, review_keys,
+                                   save_decision, saved_decisions, window)
 
 
 class ReviewerTests(unittest.TestCase):
@@ -52,6 +55,63 @@ class ReviewerTests(unittest.TestCase):
             load_image(self.root,self.rows[0])
         with self.assertRaises(ValueError):
             review_keys([dict(self.rows[0],teacher_answer="different")])
+
+    def test_invalid_and_foreign_previews_leave_human_workflow_usable(self):
+        path = self.root / "ai-previews.jsonl"
+        self.assertEqual(read_previews(path,self.keys),{})
+        k0,k1 = [r["review_key"] for r in self.rows]
+        good = dict(review_key=k1,recommendation="uncertain",reason="이미지가 흐립니다.")
+        conflict = dict(good, review_key=k0)
+        records = [good, good, conflict, dict(conflict,recommendation="reject"),
+                   dict(good,review_key="another round"), [], dict(good,recommendation="yes"),
+                   dict(good,reason=None), dict(good,reason="English only")]
+        path.write_bytes(b"bad json\n\xff\n"+b"".join(json.dumps(r).encode()+b"\n" for r in records))
+        stderr=io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            preview = read_previews(path,self.keys)
+        self.assertEqual(preview,{k1:("uncertain","이미지가 흐립니다.")})
+        self.assertIn("충돌",stderr.getvalue())
+        keys=["a", "b", "c", "d", "e", "f"]
+        requests=[{"review_key":k} for k in keys]
+        pending=pending_rows(requests, {"c":{}, "d":{}}, {"b":True,"c":True,"e":True})
+        self.assertEqual([r["review_key"] for r in pending],["b","e","a","f"])
+        self.assertEqual([r["review_key"] for r in pending_rows(requests,{}, {})], keys)
+        self.assertFalse(self.path.exists())
+
+    @unittest.skipUnless(os.environ.get("DISPLAY"),"Tk desktop integration requires a display")
+    def test_gui_advice_first_and_only_human_decision_is_saved(self):
+        import tkinter as tk
+        from tkinter import ttk
+        root=tk.Tk()
+        try:
+            key=self.rows[1]["review_key"]
+            preview=self.root/"ai-previews.jsonl"
+            preview.write_text(json.dumps(dict(review_key=key,recommendation="reject",
+                                               reason="원천 정답과 대조해 주세요.",decision="rejected")))
+            window(root,self.root,self.path,self.rows,{},self.keys,preview)
+            root.update_idletasks()
+            form=next(w for w in root.winfo_children() if isinstance(w,ttk.Frame))
+            text=next(w for w in root.winfo_children() if isinstance(w,tk.Text))
+            toggle=next(w for w in form.winfo_children() if isinstance(w,ttk.Checkbutton))
+            mode=next(w for w in form.winfo_children() if isinstance(w,ttk.Combobox))
+            reviewer=next(w for w in form.winfo_children() if type(w) is ttk.Entry)
+            buttons={w["text"]:w for w in form.winfo_children() if isinstance(w,ttk.Button)}
+            self.assertIn("거절 권고",text.get("1.0","end"))
+            self.assertIn("원천 정답과 대조해 주세요.",text.get("1.0","end"))
+            self.assertFalse(self.path.exists())
+            self.assertEqual((mode.get(),reviewer.get()),("",""))
+            toggle.invoke()
+            self.assertNotIn("거절 권고",text.get("1.0","end"))
+            toggle.invoke()
+            reviewer.insert(0,"unit-test")
+            mode.set("freeform")
+            buttons["승인"].invoke()
+            self.assertEqual(read_rows(self.path),[dict(review_key=key,reviewer="unit-test",confirmed_mode="freeform",
+                                                       decision="accepted")])
+            self.assertNotIn("AI 사전 의견", text.get("1.0","end"))
+            self.assertEqual(mode.get(),"")
+        finally:
+            root.destroy()
 
     @unittest.skipUnless(os.environ.get("DISPLAY"),"Tk desktop integration requires a display")
     def test_gui_displays_original_and_saves_operator_input(self):

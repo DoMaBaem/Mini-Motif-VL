@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 from PIL import Image
@@ -30,6 +31,55 @@ def review_keys(requests):
     if len(keys) != len(set(keys)):
         raise ValueError("검수 요청 키가 중복되었습니다.")
     return set(keys)
+
+
+AI_RECOMMENDATIONS = {"accept":"승인 권고", "reject":"거절 권고", "uncertain":"판단 유보"}
+
+
+def read_previews(path, expected):
+    """Read advisory text only; ignore unrelated, invalid or conflicting entries."""
+    if path is None:
+        return {}
+    previews, conflicts = {}, set()
+    invalid = 0
+    try:
+        with path.open("rb") as stream:
+            for line in stream:
+                try:
+                    item = json.loads(line)
+                    key, recommendation, reason = item["review_key"], item["recommendation"], item["reason"]
+                    if not isinstance(key, str) or key not in expected:
+                        continue
+                    if not isinstance(recommendation, str) or recommendation not in AI_RECOMMENDATIONS:
+                        raise ValueError("unknown recommendation")
+                    if not isinstance(reason, str):
+                        raise ValueError("missing reason")
+                    reason = unicodedata.normalize("NFC", reason.strip())
+                    reason.encode("utf8")
+                    if ("\x00" in reason or not any("가" <= c <= "힣" for c in reason)):
+                        raise ValueError("missing Korean reason")
+                except (KeyError, TypeError, ValueError):
+                    invalid += 1
+                    continue
+                note = recommendation, reason
+                if key in previews and previews[key] != note:
+                    conflicts.add(key)
+                previews[key] = note
+    except FileNotFoundError:
+        return {}
+    except OSError as exc:
+        print(f"AI 사전 의견을 읽을 수 없습니다. {exc}", file=sys.stderr)
+        return {}
+    for key in conflicts:
+        del previews[key]
+    if invalid or conflicts:
+        print(f"AI 사전 의견에서 형식 오류 {invalid}행과 의견이 충돌하는 문항 {len(conflicts)}건을 제외했습니다.", file=sys.stderr)
+    return previews
+
+
+def pending_rows(requests, saved, previews):
+    remaining = [r for r in requests if r["review_key"] not in saved]
+    return sorted(remaining, key=lambda r: r["review_key"] not in previews)
 
 
 def saved_decisions(path, expected):
@@ -73,7 +123,7 @@ def load_image(data, row):
         return source.convert("RGB")
 
 
-def window(app, data, path, requests, saved, keys):
+def window(app, data, path, requests, saved, keys, preview_path=None):
     import tkinter as tk
     from tkinter import messagebox, ttk
     from PIL import ImageTk
@@ -100,7 +150,9 @@ def window(app, data, path, requests, saved, keys):
     ttk.Label(form, text="확인한 질문 유형").grid(row=0, column=2, padx=6)
     mode = tk.StringVar()
     ttk.Combobox(form, textvariable=mode, values=MODES, width=11, state="readonly").grid(row=0, column=3)
-    pending = iter(row for row in requests if row["review_key"] not in saved)
+    previews = read_previews(preview_path, keys)
+    show_advice = tk.BooleanVar(value=True)
+    pending = iter(pending_rows(requests, saved, previews))
     current = None
     full_image = None
 
@@ -134,14 +186,22 @@ def window(app, data, path, requests, saved, keys):
         picture.photo = ImageTk.PhotoImage(preview, master=app)
         picture.configure(image=picture.photo)
         status.configure(text=f"{path.parent.name}  ·  검수 완료 {len(saved)} / {len(keys)}  ·  {current['task']}")
+        mode.set("")
+        show_details()
+
+    def show_details():
         details.configure(state="normal")
         details.delete("1.0", "end")
         for label, field in (("원천 질문", "prompt"), ("원천 정답", "answer"), ("Teacher 응답", "teacher_answer")):
             details.insert("end", label+"\n", "heading")
             details.insert("end", current[field]+"\n")
+        preview = previews.get(current["review_key"])
+        if show_advice.get() and preview is not None:
+            suggestion, reason = preview
+            details.insert("end", "AI 사전 의견 · 참고용\n", "heading")
+            details.insert("end", AI_RECOMMENDATIONS[suggestion]+"\n"+reason+"\n")
         details.configure(state="disabled")
         details.yview_moveto(0)
-        mode.set("")
 
     def submit(decision):
         try:
@@ -161,6 +221,9 @@ def window(app, data, path, requests, saved, keys):
     ttk.Label(form, text="이미지와 원천 정답을 대조해 오답·환각·형식 오류를 거절하세요. "
                          "freeform 서술형 · ocr 문자 판독 · count 수량 · choice 선택형").grid(
         row=1, column=0, columnspan=7, sticky="w", pady=(8,0))
+    if previews:
+        ttk.Checkbutton(form,text="AI 사전 의견 표시",variable=show_advice,command=show_details).grid(
+            row=0, column=7, padx=4)
     advance()
 
 
@@ -199,7 +262,7 @@ def main():
             app = tk.Tk()
         except tk.TclError as exc:
             raise SystemExit("검수 대기 문항이 있습니다. 노트북의 그래픽 데스크톱 터미널에서 같은 명령을 실행하세요.") from exc
-        window(app, args.data, path, rows, saved, keys)
+        window(app, args.data, path, rows, saved, keys, args.teacher / "ai-previews.jsonl")
         app.mainloop()
         print(f"검수 완료 {len(saved)}/{len(keys)}  {path}")
         if len(saved) == len(keys):
