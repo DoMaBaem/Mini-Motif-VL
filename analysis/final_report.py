@@ -20,10 +20,9 @@ import numpy as np
 from analysis.language_curves import events
 from analysis.vision_flops import count
 from data.language import BUDGETS, file_hash
-from data.multimodal import QUOTAS
+from evaluation.cp5_selection import STAGES, validate_cp5
 from evaluation.reference_models import SMOL, SMOL_REVISION
 
-STAGES = {"joint": "CP-3 Joint", "sft": "CP-4 SFT", "extra_sft": "CP-5-SFT", "kd": "CP-5-KD"}
 VISUAL = {"TextVQA": "VQA_consensus", "DocVQA": "ANLS", "K-MMBench": "CircularEval"}
 GIB = 2 ** 30
 
@@ -226,70 +225,6 @@ def training_cost(source, rec):
                 peak_reserved_gib=max(r["peak_reserved_bytes"] for r in updates)/GIB)
 
 
-def teacher_report(source, data, teacher, expected_hash):
-    pairs = source.rows(data/"paired.jsonl")
-    accepted = {r["id"]:r for r in pairs}
-    quotas = Counter(r["task"] for r in pairs)
-    require(source.files[str(data/"paired.jsonl")] == expected_hash and len(accepted) == len(pairs)
-            and quotas == QUOTAS["paired"], "wrong Teacher pairs or quotas")
-    by_task = Counter()
-    unique = set()
-    over = set()
-    prompt_hash = hashlib.sha256()
-    prompts = {}
-    settings = []
-    review_rounds = []
-    seconds = peak = 0
-    scans = [teacher, *sorted(teacher.glob("round-[0-9][0-9][0-9]"))]
-    for index, folder in enumerate(scans):
-        audit, = source.rows(folder/"replacement-audit.jsonl")
-        require(audit["round"] == index, "missing Teacher round")
-        review_rounds.append(audit)
-        over.update(audit["over_context"])
-        cache = source.track(folder/"responses.sqlite")
-        with sqlite_ro(cache) as db:
-            meta = json.loads(db.execute("select value from run where key='settings'").fetchone()[0])
-            require(meta["source"] == audit["source_sha256"], "Teacher source mismatch")
-            settings.append({k:v for k,v in meta.items() if k != "source"})
-            counts = Counter()
-            for key, blob in db.execute("select id,record from responses order by id"):
-                r = json.loads(blob)
-                require(key == r["id"] and key not in unique and r["teacher_revision"] == meta["revision"],
-                        "duplicate or stale Teacher generation")
-                if key in accepted:
-                    require(accepted[key]["review_key"] == r["review_key"], "reviewed pair references a different response")
-                unique.add(key)
-                counts[r["task"]] += 1
-                seconds += r["seconds"]
-                peak = max(peak, r["peak_allocated_bytes"])
-                require(r["teacher_prompt"].startswith(r["prompt"]+"\n"), "Teacher prompt template differs")
-                suffix = r["teacher_prompt"][len(r["prompt"])+1:]
-                require(prompts.setdefault(r["task"],suffix) == suffix, "inconsistent Teacher prompt")
-                prompt_hash.update(json.dumps([key,r["teacher_prompt"]],ensure_ascii=False).encode()+b"\n")
-            require(counts == audit["attempts_by_task"], "missing Teacher generations")
-            by_task.update(counts)
-    require(accepted.keys() <= unique and over <= unique and accepted.keys().isdisjoint(over)
-            and all(meta == settings[0] for meta in settings) and review_rounds[-1]["cumulative_accepted"] == len(pairs)
-            and not review_rounds[-1]["remaining_by_task"], "incomplete Teacher audit")
-    total, passed = len(unique), len(pairs)+len(over)
-    return dict(generated=total, review_passed=passed, rejected=total-passed, review_rejection_pct=100*(total-passed)/total,
-                over_context=len(over), accepted=len(pairs), excluded_total=total-len(pairs),
-                generation_hours=seconds/3600, peak_allocated_gib=peak/GIB, settings=settings[0],
-                prompt_suffix_by_task=prompts, rendered_prompt_sha256=prompt_hash.hexdigest(), paired_sha256=expected_hash,
-                by_task={t:dict(generated=by_task[t],accepted=n) for t,n in quotas.items()}, rounds=review_rounds)
-
-
-def validate_cp5(stages, paired):
-    a, b = stages["extra_sft"], stages["kd"]
-    fields = ("parent","tokenizer","seed","train_manifest","val_manifest","scheduler","paired_question_order_sha256","target_tokens")
-    require(all(a[k] == b[k] for k in fields) and a["parent"] == {"parent": stages["sft"]["checkpoint_sha256"]}
-            and paired["parent_sha256"] == stages["sft"]["checkpoint_sha256"] and paired["target_tokens"] == a["target_tokens"]
-            and paired["train_manifest"] == a["train_manifest"] and paired["question_order"] == a["paired_question_order_sha256"]
-            and paired["question_exposures"] == {s:stages[s]["exposures"] for s in ("extra_sft","kd")}
-            and paired["branches"] == {s:stages[s]["final_val_ce"] for s in ("extra_sft","kd")},
-            "CP-5 branches differ in parent, target budget, question order, exposure record or validation")
-
-
 def consolidate(args):
     src = Inputs()
     selection = src.json(args.evaluation/"selection.json")
@@ -320,7 +255,12 @@ def consolidate(args):
         require(stages[s]["parent"] == {"parent":parent["checkpoint_sha256"]} and stages[s]["exposures"] == 10_000,
                 f"invalid one-epoch {s} run")
     paired = src.json(args.vlm/"cp5-comparison.json")
-    validate_cp5(stages,paired)
+    audit_path = args.data/"cp5-source-audit.json"
+    audit = src.json(audit_path)
+    source_data = src.track(args.data/"cp5-source.jsonl")
+    require(src.files[str(audit_path)] == paired["source_audit_sha256"] and src.files[str(source_data)] == audit["sha256"],
+            "CP-5 source-answer manifest or audit changed after training")
+    validate_cp5(stages,paired,audit)
     final_demo = src.json(args.evaluation/"demo.json")
     chosen = final_demo["selection"]
     require(chosen == selection["demo"] == src.json(args.vlm/"demo-selection.json") and
@@ -328,7 +268,6 @@ def consolidate(args):
             chosen["val_ce"] == stages[chosen["stage"]]["final_val_ce"] and
             all(chosen["val_ce"] < r["final_val_ce"] for s,r in stages.items() if s != chosen["stage"]),
             "demo checkpoint disagrees with validation selection")
-    teacher = teacher_report(src,args.data,args.teacher,paired["train_manifest"])
     alignment = [dict(variant=r["variant"],selected=r["variant"] == winner,val_ce=r["final_val_ce"],
                       target_tokens=r["target_tokens"],question_exposures=r["exposures"],steps=r["steps"],
                       lr_schedule_sha256=r["lr_schedule_sha256"],exposures_sha256=r["exposures_sha256"],
@@ -420,26 +359,42 @@ def consolidate(args):
                 details.append(dict(stage=s,model=STAGES[s],split=split,task=task,ce=m["ce"],targets=m["targets"],
                                     examples=sizes[task],checkpoint_sha256=r["checkpoint_sha256"]))
         cost = training_cost(src,r)
-        teacher_hours = teacher["generation_hours"] if s == "kd" else 0
+        trainable = r["trainable_parameters"] if s in ("extra_sft","lora") else student_params
+        training_total = r["total_parameters"] if s in ("extra_sft","lora") else student_params
+        require(s != "extra_sft" or student_params == training_total, "full Student size differs from measured architecture")
+        adapter = r["lora"] if s == "lora" else {}
         post.append(dict(stage=s,model=STAGES[s],parameters=student_params,val_ce=r["final_val_ce"],
+                         adaptation=r.get("adaptation","full"),lora_rank=adapter.get("rank"),lora_alpha=adapter.get("alpha"),
+                         lora_dropout=adapter.get("dropout"),lora_targets=",".join(adapter.get("targets",())),
+                         update_routing_bias=r.get("update_routing_bias",True),
                          test_ce=result["metrics"]["task_ce"],target_tokens=r["target_tokens"],steps=r["steps"],
-                         question_exposures=r["exposures"],**cost,teacher_generation_hours=teacher_hours,
-                         stage_plus_teacher_hours=cost["training_wall_hours"]+teacher_hours,
+                         question_exposures=r["exposures"],**cost,trainable_parameters=trainable,training_total_parameters=training_total,
+                         trainable_pct=100*trainable/training_total,checkpoint_bytes=Path(r["checkpoint"]).stat().st_size,
+                         targets_per_update_second=r["target_tokens"]/(3600*cost["training_update_hours"]),
                          checkpoint_sha256=r["checkpoint_sha256"],selected_demo=s == chosen["stage"]))
     all_scores = {(r["stage"],r["task"]):r["score_pct"] for r in visual}
     lookup = {r["stage"]:r for r in post}
     comparisons = []
-    for first,second in (("joint","sft"),("sft","extra_sft"),("extra_sft","kd")):
+    for first,second in (("joint","sft"),("sft","extra_sft"),("extra_sft","lora")):
         a,b = lookup[first],lookup[second]
         matched = first == "extra_sft"
         comparisons.append(dict(from_stage=first,to_stage=second,val_ce_delta=b["val_ce"]-a["val_ce"],
                                 test_ce_delta=b["test_ce"]-a["test_ce"],common_target_tokens=paired["target_tokens"] if matched else None,
                                 from_target_tokens=a["target_tokens"],to_target_tokens=b["target_tokens"],
                                 from_question_exposures=a["question_exposures"],to_question_exposures=b["question_exposures"],
-                                from_steps=a["steps"],to_steps=b["steps"],from_stage_plus_teacher_hours=a["stage_plus_teacher_hours"],
-                                to_stage_plus_teacher_hours=b["stage_plus_teacher_hours"],
+                                from_steps=a["steps"],to_steps=b["steps"],from_training_wall_hours=a["training_wall_hours"],to_training_wall_hours=b["training_wall_hours"],
+                                training_wall_hours_delta=b["training_wall_hours"]-a["training_wall_hours"],
+                                peak_allocated_gib_delta=b["peak_allocated_gib"]-a["peak_allocated_gib"],
+                                peak_reserved_gib_delta=b["peak_reserved_gib"]-a["peak_reserved_gib"],
+                                trainable_parameters_delta=b["trainable_parameters"]-a["trainable_parameters"],
+                                checkpoint_bytes_delta=b["checkpoint_bytes"]-a["checkpoint_bytes"],
+                                targets_per_update_second_delta=b["targets_per_update_second"]-a["targets_per_update_second"],
                                 **{f"{t}_delta_pp":all_scores[second,t]-all_scores[first,t] for t in VISUAL}))
-    provenance = dict(selection=selection,alignment=selected,cp5=paired,language=language_summary["provenance"],
+    source_receipt = {k:audit[k] for k in ("format","sha256","seed","counts","unique_image_groups","exposures","steps","epochs",
+                                            "target_tokens","targets_by_task","question_order_sha256","exposures_sha256",
+                                            "tokenizer_sha256","source_field","validation_sha256","test_sha256")}
+    provenance = dict(selection=selection,alignment=selected,cp5=paired,cp5_source_audit=source_receipt,
+                      lora=stages["lora"]["lora"],language=language_summary["provenance"],
                       visual=visual_provenance,processor_ranges=processors,
                       prompts=prompt_provenance(src,args.language_inputs,ids,questions,language_summary["provenance"]["ids"]["input_metadata_sha256"]),
                       inputs=src.files,units=dict(
@@ -447,12 +402,13 @@ def consolidate(args):
                       delta="Later stage minus earlier stage. External benchmark differences use percentage points.",
                       training_update_hours="Sum of synchronized optimizer-update wall times on the retained training trajectory.",
                       training_wall_hours="VLM first timed update start through final logged checkpoint per retained run segment, including VAL and checkpoint writes. Excludes startup, discarded work and idle gaps between resumes.",
-                      teacher_generation_hours="Sum of timed Teacher image read, preprocess and synchronized response generation for every attempted question; excludes model loading and review.",
-                      stage_plus_teacher_hours="Current stage training_wall_hours plus Teacher generation for KD. Shared ancestor training is excluded.",
+                      training_total_parameters="Includes LoRA adapters during training. Benchmark parameter counts use the merged inference Student.",
+                      targets_per_update_second="Effective target tokens divided by summed synchronized optimizer-update seconds.",
+                      checkpoint_bytes="Terminal training checkpoint bytes on disk, including optimizer and resume state.",
                       gflops="One image, forward convolution and matrix products, multiply-add counts as two operations.",
                       parameters="Vision classifier and dense head included for Vision. Student removes classifier head and adds shared Decoder and Connector. SmolVLM uses native model parameters."))
     return {"vision-test":vision,"language-benchmarks":language,"visual-benchmarks":visual,"post-training":post,
-            "alignment":alignment,"cp5-comparison":comparisons,"internal-test":details,"inference-costs":costs},teacher,final_demo,provenance
+            "alignment":alignment,"cp5-comparison":comparisons,"internal-test":details,"inference-costs":costs},final_demo,provenance
 
 
 def save_figures(tables, root):
@@ -504,14 +460,26 @@ def save_figures(tables, root):
     ax.bar(x+.17,[r["test_ce"] for r in post],.34,label="Test",color=colors[1])
     ax.set(ylabel="Target-token cross-entropy",title="Internal held-out loss")
     ax.legend(frameon=False)
-    bx.bar(x,[r["training_wall_hours"] for r in post],label="Student stage",color=colors[0])
-    bx.bar(x,[r["teacher_generation_hours"] for r in post],bottom=[r["training_wall_hours"] for r in post],
-           label="Teacher generation",color=colors[2])
-    bx.set(ylabel="Single-GPU hours",title="Incremental stage cost")
-    bx.legend(frameon=False)
+    bx.bar(x,[r["training_wall_hours"] for r in post],color=colors[:len(post)])
+    bx.set(ylabel="Single-GPU hours",title="Student training per stage")
     for ax in (ax,bx):
         ax.set_xticks(x,[r["model"] for r in post],rotation=30)
     save(fig,"post-training")
+
+    branches = {r["stage"]:r for r in post}
+    full,adapter = branches["extra_sft"],branches["lora"]
+    fig,axes = plt.subplots(2,2,figsize=(8.4,5.8),layout="constrained")
+    panels = (("trainable_parameters","Trainable parameters (millions)",1e6),
+              ("peak_allocated_gib","Peak allocated VRAM (GiB)",1),
+              ("training_wall_hours","Student training (GPU hours)",1),
+              ("targets_per_update_second","Effective target tokens / update second",1))
+    for axis,(key,title,scale) in zip(axes.flat,panels):
+        values = [r[key]/scale for r in (full,adapter)]
+        bars = axis.bar(["Full SFT","LoRA SFT"],values,color=(colors[0],colors[2]))
+        axis.set(title=title,ylim=(0,max(values)*1.18))
+        axis.bar_label(bars,labels=[f"{v:,.3g}" for v in values],padding=3)
+    fig.suptitle(f"CP-5 source-answer training · {full['question_exposures']:,} examples · {full['target_tokens']:,} target tokens")
+    save(fig,"cp5-efficiency")
 
 
 def write_json(path, contents):
@@ -519,7 +487,7 @@ def write_json(path, contents):
 
 
 def publish(args):
-    tables,teacher,demo,provenance = consolidate(args)
+    tables,demo,provenance = consolidate(args)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(dir=args.output.parent) as tmp:
         folder = Path(tmp)
@@ -528,7 +496,6 @@ def publish(args):
                 writer = csv.DictWriter(f,fieldnames=list(rows[0]))
                 writer.writeheader()
                 writer.writerows(rows)
-        write_json(folder/"teacher-review.json",teacher)
         write_json(folder/"demo.json",demo)
         save_figures(tables,folder)
         provenance["outputs"] = {p.name:file_hash(p) for p in sorted(folder.iterdir())}
@@ -546,7 +513,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for name,default in (("evaluation","results/final-evaluation"),("vlm","results/vlm-20261128"),
                          ("vision","results/vision-full-20261128"),("data","data-cache/multimodal"),
-                         ("teacher","runs/vlm-series-20261128/teacher"),("visual-data","data-cache/visual-benchmarks"),
+                         ("visual-data","data-cache/visual-benchmarks"),
                          ("benchmark-ids","data-cache/evaluation-ids/questions.jsonl"),
                          ("language-inputs","data-cache/benchmark-inputs"),
                          ("architecture","results/architecture-20261128/parameters.csv"),

@@ -1,6 +1,6 @@
 # Mini-Motif-VL
 
-시각지능학습 기말 프로젝트. Motif-3 기반 소형 비전·언어 모델의 구조와 학습 효율 비교 및 응답 증류 실험.
+시각지능학습 기말 프로젝트. Motif-3 기반 소형 비전·언어 모델의 구조와 학습 효율을 비교한다. 최종 단계에서는 같은 원천 정답을 사용해 전체 미세조정(Full SFT)과 LoRA SFT의 성능 및 학습 비용을 측정한다.
 
 ## RTX 5070 Ubuntu에서 B0 Pilot 실행
 
@@ -98,8 +98,8 @@ bash scripts/run_logged.sh validation .venv/bin/python -m unittest discover -s t
 - SuperBPE 학습에는 upstream submodule의 tokenizers-superbpe 커밋 `757f2a55c0820ed47064e1fe473deea39b7b611b`의 Python 바인딩을 별도 환경에 설치한다. `BPE_PYTHON`은 그 인터프리터다. 최종 tokenizer.json을 표준 tokenizers 환경에서 읽는다. 단계 전환 시 기존 merge 순서를 확인한다. 64K 비교군에서 두 번째 pre-tokenizer로 분리되어 빈도가 0인 기존 쌍도 보존하려면 고정 fork 루트에서 `git apply /absolute/path/to/Mini-Motif-VL/tokenizer/preserve-inherited-merges.patch`를 적용하고 해당 Python 환경에서 `python -m pip install --no-deps ./bindings/python`로 빌드한다. 패치는 빈도 0인 기존 merge의 ID와 순위를 유지한다. `TEST_SUPERBPE_FORK=1 PYTHONPATH=tests python -m unittest test_superbpe_inheritance`로 확인한다.
 - 기본 설정은 `configs/language/motif-routing.json`이다. 1부터 센 층 번호에서 1층은 Dense, 2층 2.4e-4, 3–5층 2e-4, 6–12층 1e-4이며 bias 갱신률은 1e-3이다. 학생의 층 번호와 원본 53층 모델의 zero-based `layer_id`를 구분한다. 실제 optimizer update마다 `task_ce`, `auxiliary_loss`와 `routing`을 별도로 기록한다. 각 층의 할당률은 top-2 전체 할당 수 기준(8개 합 1), gate entropy는 bias 전 정규화 점수의 토큰 평균, assignment entropy는 할당률의 Shannon entropy다. 단위는 nats. 최대/평균 부하 및 모집단 CV를 함께 남긴다. `ce`는 task CE와 동일하다.
 - Motif의 sequence-wise auxiliary는 층 가중합 후 microbatch 간 평균한다. CE는 전체 유효 target으로 나눈다. 동결 Alignment에서는 auxiliary를 진단으로만 기록하고 Connector는 caption CE로 학습한다. 기준 커밋의 실제 Triton 커널을 CPU 인터프리터로 비교한 결과는 `results/motif-routing-parity.json`에 있다.
-- 멀티모달 디렉터리에는 alignment/joint/sft/paired/val JSONL manifest와 상대 경로의 이미지를 둔다. 공통 필드는 id, revision, image, image_group, image_sha256, task, prompt, answer이다. image_sha256은 `data.imagenet100.image_hash`로 계산한다. paired에는 teacher_answer, teacher_revision, review가 추가된다. 검수 완료 건의 review 값은 accepted이다. 생성한 예측의 신뢰도와 자유형 사람 검수는 별도로 기록한다.
-- Alignment, Joint, SFT는 `configs/multimodal/stages.json`에 따라 각각 1 epoch이다. 20K/10K/10K 표본에서 1,250/625/625 updates를 실행한다. Alignment의 모든 후보가 같은 표본 순서·connector 초기값·LR schedule을 사용하며 추가 학습은 VAL에 따라 별도로 제안한다. CP-5는 두 응답 집합의 유효 토큰 합계 중 작은 값으로 예산을 계산한다. `--resume`은 같은 설정으로 저장한 중간 체크포인트를 받는다.
+- 멀티모달 데이터 경로에는 `alignment.jsonl`, `joint.jsonl`, `sft.jsonl`, `cp5-source.jsonl`, `val.jsonl`, `test.jsonl`과 이미지가 있다. 공통 필드는 `id`, `revision`, `image`, `image_group`, `image_sha256`, `task`, `prompt`, `answer`다. 이미지 해시는 디코딩한 RGB 값으로 검증한다.
+- Alignment 20K, Joint 10K, Instruction SFT 10K는 각각 1 epoch이며 업데이트 횟수는 1,250/625/625회다. Alignment 후보는 표본 순서, Connector 초기값과 LR 스케줄을 공유한다. 아래 GPU 명령은 각 단계를 개별 재현하는 예다. 중간 체크포인트에서는 같은 설정으로 `--resume`을 사용한다.
 
 ```bash
 for recipe in bpe32 super32 super64; do
@@ -112,9 +112,6 @@ CP1_LANGUAGE="$CP1_RUN/cp-1-language-200m.pt"  # CP1_RUN은 완료된 LM 실행 
 bash scripts/run_logged.sh cp2 python -m training.multimodal --stage alignment --vision "$CP1_VISION" --language "$CP1_LANGUAGE" --data "$MM" --tokenizer "$TOKENIZER"
 bash scripts/run_logged.sh cp3 python -m training.multimodal --stage joint --parent "$CP2" --data "$MM" --tokenizer "$TOKENIZER"
 bash scripts/run_logged.sh cp4 python -m training.multimodal --stage sft --parent "$CP3" --data "$MM" --tokenizer "$TOKENIZER"
-for stage in extra_sft kd; do
-  bash scripts/run_logged.sh "$stage" python -m training.multimodal --stage "$stage" --parent "$CP4" --data "$MM" --tokenizer "$TOKENIZER" || break
-done
 python -m demo.generate --checkpoint "$VAL_SELECTED_CP" --tokenizer "$TOKENIZER" --image "$IMAGE" --prompt "$PROMPT"
 ```
 
@@ -131,36 +128,41 @@ Alignment의 한국어·영어 지시문은 `configs/multimodal/caption-prompts.
   --output "$MM"
 ```
 
-단계별 연속 실행에는 `bash scripts/run_common_decoder.sh`와 `bash scripts/run_alignment_to_teacher.sh`를 사용한다. 기본 VLM 실행 위치는 `runs/vlm-series-20261128`이며 `VLM_RUNS`로 체크포인트 저장 경로를 지정할 수 있다. 후자는 모든 Alignment 후보의 동일한 표본 순서·학습량·scheduler를 확인한 뒤 마지막 Caption VAL CE로 선정하고 CP-3·4와 Teacher 응답 생성으로 이어간다. 사람 검수를 완료해 `paired.jsonl`을 확정한 뒤 `.venv-tools/vlm-python/bin/python scripts/run_vlm_series.py --phase cp5`를 실행한다. 각 분기는 같은 CP-4에서 출발하며, 최종 VAL을 기준으로 데모 체크포인트를 기록한다.
+공통 LM의 연속 실행 명령은 `bash scripts/run_common_decoder.sh`다. `bash scripts/run_alignment_to_cp4.sh`는 세 Alignment 후보의 마지막 Caption VAL CE로 하나를 고른 뒤 Joint와 Instruction SFT까지 실행한다. C4를 선정했고 CP-4의 공통 VAL CE는 3.603278이다. [Alignment 선정](results/vlm-20261128/alignment-selection.json) · [CP-4 실측](results/vlm-20261128/sft-c4.json)
 
-CP-5의 최초 Teacher 후보는 한국어 VQA 1,400건과 영어 VQA·TextVQA·DocVQA 각 200건이다. 예비 목록은 `.venv-tools/vlm-python/bin/python -m data.teacher_reserve --root data-cache/multimodal`로 고정한다. 기본 대기열은 예비 목록을 재사용하고, 새 데이터에서는 예비와 `input-verification.json`을 학습 전에 생성한다. 최초·예비 모두 기존 Alignment·Joint·SFT에서 사용한 이미지 그룹으로 제한하고 같은 이미지의 Joint·SFT 질문 및 외부 금지 본문을 제외한다. 원천 prompt와 정규화 질문의 대응은 `teacher-reserve/question-identities.jsonl`에 보존한다. 예비 후보 수와 해시는 `results/teacher-reserve.json`에 있다.
+### CP-5 Full SFT와 LoRA SFT
 
-`bash scripts/run_reviewed_cp5_and_evaluation.sh`는 검수 결과를 적용해 부족한 과제에서만 새 질문을 가져온다. 최초의 `responses.sqlite`와 검수 기록은 `runs/vlm-series-20261128/teacher/`에 보존한다. 추가 생성은 그 아래 `round-001/`, `round-002/` 순서로 각 라운드의 후보, 생성 캐시, 요청과 결정을 남긴다. 자유형 질문은 해당 폴더의 `review-requests.jsonl`을 보고 `review_key`, `decision`(accepted 또는 rejected), `reviewer`, `confirmed_mode`(freeform/ocr/count/choice)를 포함하는 `review-decisions.jsonl`을 작성하면 재개한다. 최초 결정 파일 경로만 `TEACHER_REVIEWS`로 바꿀 수 있다. 각 라운드의 `replacement-audit.jsonl`에는 누적 통과 건수, 과제별 부족분, Student 문맥 초과 ID가 기록된다. 원래 과제별 정원을 채운 2,000건을 `paired.jsonl`로 저장한 뒤 두 분기가 같은 목록과 유효 target-token 예산을 사용한다.
+두 분기는 같은 C4 CP-4에서 시작해 같은 질문과 **원천 정답**을 같은 순서로 한 번씩 학습한다. 감사한 데이터는 한국어 VQA 1,400개, 영어 VQA·TextVQA·DocVQA 각각 200개다. 총 2,000개 이미지 그룹, 원천 정답과 EOS 106,463 target tokens, 125회 업데이트이며 시각·텍스트를 합친 입력 길이는 63~385다. Seed 42, 유효 배치 16, peak LR `1e-5`, 최소 LR `1e-6`, 선형 warmup 5%와 cosine decay를 공유한다. [원천 데이터 감사 결과](results/cp5-source.json)
 
-`scripts/run_final_evaluation.py`는 VAL 선정 결과와 체크포인트 해시를 확인하고 내부 Test 및 외부 벤치마크를 평가한다. 고정 VAL의 과제별 첫 표본으로 실제 데모 응답을 생성한다.
+| 분기 | 갱신 대상 | 학습 파라미터 |
+|---|---|---:|
+| Full SFT (`extra_sft`) | Vision, Connector, Decoder 전체 | 179,585,128 |
+| LoRA SFT (`lora`, 세부 설정 승인 대기) | 디코더 12층의 GDLA Q 입력·확장, 공유 K/V 입력·확장, 출력 투영의 어댑터 | 제안 설정 기준 466,944 |
 
-### Teacher 응답 생성과 검수
-
-Teacher 환경에는 PyTorch 2.7.1+cu128과 transformers 4.57.1이 필요하다. 원천·평가 간 누수 검사를 통과한 후보 manifest에는 paired 행의 공통 필드와 `review_mode`(`ocr`, `count`, `choice`, `freeform`)를 둔다. 동일 task의 보충 후보도 포함한다. `$MM`에 기존 sft/val/test manifest가 있어야 한다.
+LoRA의 제안값은 rank 8, alpha 16, dropout 0이다. 다섯 투영은 `q_down`, `q_up`, `kv_down`, `kv_up`, `out`이며 원래 가중치와 expert routing bias를 동결한다. Full SFT는 독립적으로 실행할 수 있다. LoRA 실행은 사용자가 세부 설정을 승인하고 설정 파일에 그 결정이 반영된 뒤 가능하다. [단계별 설정](configs/multimodal/stages.json)
 
 ```bash
-python -m data.teacher generate --root "$MM" --source "$CANDIDATES" --cache "$CACHE_DB"
-python -m data.teacher export-review --root "$MM" --source "$CANDIDATES" --cache "$CACHE_DB" --output "$REVIEW_FILE"
-python -m data.teacher finalize --root "$MM" --source "$CANDIDATES" --cache "$CACHE_DB" --reviews "$REVIEW_FILE" --output "$MM/paired.jsonl"
+# 확정된 원천 manifest와 tokenizer를 대조한다.
+.venv-tools/vlm-python/bin/python -m data.cp5_source --verify
+# 승인된 Full SFT 분기를 실행하거나 기존 체크포인트에서 재개한다.
+bash scripts/run_cp5_full.sh
+tail -F runs/extra_sft-c4-latest.log
 ```
 
-자유형 응답은 사람이 원본 이미지·질문·원천 정답과 대조하고 `decision`(accepted/rejected), `reviewer`, `confirmed_mode`를 입력한다. 마지막 명령은 검수 결과에 해당하는 응답 키와 과제별 수량을 확인한다. 생성 캐시는 SQLite에 질문별로 저장해 재개할 수 있다.
+승인 이후 `bash scripts/run_cp5_and_evaluation.sh`는 완료된 Full SFT를 재사용하고 LoRA SFT, 최종 평가, 데모와 제출 파일 생성을 이어간다. 분기별 원시 기록은 기본 `runs/vlm-series-20261128/{extra_sft,lora}-c4/` 아래의 실행별 `run.json`과 `metrics.jsonl`에 남는다. 최종 파일 이름은 `cp-5-sft.pt`와 `cp-5-lora.pt`다. 데모는 CP-3·4와 두 CP-5 중 공통 VAL 1,000개에서 응답 CE가 가장 낮은 체크포인트로 결정한다. 최종 LoRA 가중치는 기본 Student에 병합해 같은 데모 명령을 사용한다.
+
+### Vision 진단
 
 Vision 조합과 Alignment 후보 선정을 마치면 `scripts/run_vision_combinations.py`가 본학습 체크포인트의 진단 분석을 실행한다. `.venv/bin/python scripts/run_vision_diagnostics.py --list-checkpoints`로 대상 파일과 step을 확인할 수 있다. B0·A1·F2·R1·R2의 0/10/25/50/75/100% 시점에서 고정 VAL 256장의 layer별 지표를 저장한다. B0·R1·R2의 21×21 loss landscape는 같은 16장을 사용한다. 기본 대기열의 그림·CSV는 `results/vision-full-20261128/diagnostics/`, 원시 스펙트럼과 측정 기록은 `runs/vision-full-20261128-diagnostics/representations/`에 생성된다.
 
 
 ### 후속 실험 검증 결과
 
-- [멀티모달 데이터](results/multimodal-manifests.json) 및 [Teacher 예비](results/teacher-reserve.json). 최초 2,000건과 예비 8,454건을 확보했다. 자유형 답변은 사람이 확인하고 수량·OCR·객관식은 확정 유형에 따라 원천 정답과 대조한다. 대기열은 중단된 단계의 실제 소스·부모·데이터 해시를 검사하고, 기존 optimizer·RNG·로그를 이어간다.
+- 멀티모달 분할과 CP-5 원천 문답을 각각 검증했다. 두 분기는 동일한 manifest, 질문 순서 및 표본별 target 수의 해시를 확인하고 각자의 optimizer·RNG·누적 토큰 기록에서 재개한다. [멀티모달 분할](results/multimodal-manifests.json) · [CP-5 감사 결과](results/cp5-source.json)
 - [KoBEST·KMMLU 입력](results/language-evaluation-input-audit.json). 공식 구분 공백을 보존해 질문과 후보를 독립 인코딩한다. 고정 17,322개 후보의 NFC 원문을 전부 복원했다. 최종 점수는 선정된 모델로 평가할 때 기록한다.
 - [CP-1의 170M까지 Train·VAL CE](results/language-loss-through-170m/loss.png)와 [Vision mapping 진단](results/vision-full-20261128/diagnostics/mapping-outliers-cpu/mapping-outliers.png). Vision 보조 분석은 동일 VAL 256장과 기존 가중치를 CPU BF16에서 사용했다. 최종 VLM 평가는 문항별 전처리·생성 시간, CUDA latency·VRAM, 문맥 초과 정보를 저장하고 중단 후 저장된 응답에서 점수를 복원한다.
 
-### 학습 로그와 검수
+### 학습 로그
 
 현재 CP-1의 원시 로그는 `runs/cp1-language-299ca2b2f83b/metrics.jsonl`이다. 아래 명령은 누적 target 수, CE, auxiliary loss를 한 줄씩 표시한다. [정기 검증표](results/language-validation-200m.csv)에서 같은 500K targets의 검증값을 비교할 수 있다.
 
@@ -173,26 +175,11 @@ for r in map(json.loads, sys.stdin):
 
 `python -m analysis.language_milestone --watch 45`는 180M·190M·200M의 검증 로그를 읽어 CSV와 EXPERIMENT_STATUS.md에 기록한다. 200M에서는 최종 체크포인트의 SHA-256과 완료 요약도 검사한다. 노트북에서는 `journalctl --user -u mini-motif-cp1-milestones -f`로 이 서비스의 출력을 볼 수 있다.
 
-Teacher가 검수 요청을 생성하면 노트북의 그래픽 세션에서 다음 명령으로 이미지·질문·응답을 한 건씩 확인한다. 결정은 해당 라운드에 즉시 저장되며 같은 명령으로 이어서 검수할 수 있다.
-
-```bash
-.venv-tools/vlm-python/bin/python scripts/review_teacher.py
-```
-
-원격 터미널에서는 AI 의견이 있는 미검수 문항만 HTML로 내보낼 수 있다. 첫 30문항 파일은 `runs/browser-review/teacher-review-30.html`에 있다. 파일을 검수자 기기로 내려받아 브라우저에서 열면 이미지 확대, AI 의견 확인, 사람 판정과 부분 결과 저장이 가능하다. **검수 결과 내려받기**로 저장한 JSONL을 서버로 가져와 다음 명령으로 반영한다.
-
-```bash
-.venv-tools/vlm-python/bin/python scripts/export_teacher_review.py --output runs/browser-review/teacher-review-30.html
-.venv-tools/vlm-python/bin/python scripts/import_teacher_review.py /path/to/downloaded-decisions.jsonl
-```
-
-이미 같은 판정을 가져온 문항은 건너뛰며, 출처가 다른 키나 충돌하는 판정은 파일 단위로 거부한다.
-
 ### 최종 결과표와 제출 파일
 
 [170M 시점 진행 발표자료](results/progress-170m.pptx)에는 Vision 13개 모델의 검증 결과와 CP-1의 토큰별 손실 곡선이 있다.
 
-`bash scripts/run_reviewed_cp5_and_evaluation.sh`가 두 CP-5 분기와 최종 평가를 마치면 `results/final-report/`에 표·그래프, 데모 응답 및 출처별 해시를 생성한다. `runs/submission/`에는 소스 ZIP, 모델 카드, 한국어 발표자료와 자막·합성 내레이션을 포함한 5분 MP4를 생성한다. 소스 ZIP의 내용과 파일 권한을 지정한 Git 커밋과 대조한다.
+`bash scripts/run_cp5_and_evaluation.sh`가 두 CP-5 분기와 최종 평가를 마치면 `results/final-report/`에 표·그래프, 데모 응답 및 출처별 해시를 생성한다. `runs/submission/`에는 소스 ZIP, 모델 카드, 한국어 발표자료와 자막·합성 내레이션을 포함한 5분 MP4를 생성한다. 소스 ZIP의 내용과 파일 권한을 지정한 Git 커밋과 대조한다.
 
 최종 데모 폴더는 체크포인트 볼륨의 `runs/vlm-series-20261128/submission/student-demo/`에 생성된다. 이 폴더의 추론 가중치·모델 설정·SuperBPE 토크나이저·모델 카드를 함께 옮겨 사용할 수 있다. 제출 ZIP을 푼 저장소에서 프로젝트의 VLM 실행 환경과 `safetensors==0.8.0`을 사용한다. 아래 예시는 데모 폴더를 저장소 루트에 두었을 때의 명령이다.
 

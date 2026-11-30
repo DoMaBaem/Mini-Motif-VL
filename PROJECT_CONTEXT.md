@@ -1,14 +1,16 @@
 # Mini-Motif-VL — 연구 및 구현 인수인계
 
-2026-11-29 기준 Ubuntu 26.04.1에서 Vision 13개 본학습을 완료했고 C4·G*·B0를 Alignment 후보로 선정했다. 공통 LM은 200M 학습 중이며 170M 정기 VAL CE는 4.727549다.
-상세 명세: [최종 연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit). Work/Codex 시작 시 이 파일과 AGENTS.md, EXPERIMENT_STATUS.md 및 계획서 PDF(수식·그림 포함)를 함께 확인. 접근 불가 시 사용자에게 PDF 요청. 본 문서와 원문 충돌 시 기록하고 사용자에게 확인.
+2026-12-01 기준 Ubuntu 26.04.1에서 Vision 13개 본학습, 공통 LM 200M, Alignment 3종과 선정된 C4의 Joint·Instruction SFT를 완료했다. 공통 LM의 200M VAL CE는 4.702845, C4 CP-4의 내부 VAL CE는 3.603278이다. CP-5 원천 문답 2,000개와 유효 target 수를 검증했다. [LM 결과](results/language-milestones-180-200m.json) · [CP-4 결과](results/vlm-20261128/sft-c4.json) · [CP-5 데이터 감사](results/cp5-source.json)
+11월 29일 중간 기록에서 CP-1의 170M VAL CE는 4.727549였고 Vision의 Alignment 후보는 C4·G*·B0였다. [당시 손실 곡선](results/language-loss-through-170m/loss.png)
+
+상세 명세는 [최종 연구계획서](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit)에 있다. Work/Codex 시작 시 이 파일과 AGENTS.md, EXPERIMENT_STATUS.md 및 계획서 PDF(수식·그림 포함)를 함께 확인. 접근 불가 시 사용자에게 PDF 요청. 본 문서와 원문 충돌 시 기록하고 사용자에게 확인.
 
 ## 목적 및 범위
 - Motif-3의 설계를 소형 VLM에 적용하고 Vision Encoder의 Attention, FFN, Residual 및 attention 범위가 성능·토큰 효율·표현·비용에 미치는 영향 분석.
-- Student 전 가중치 From Scratch. 기존 Motif 가중치 사용 금지. 최종 모델에서 frozen foundation teacher의 응답 증류 효과를 추가 일반 SFT와 비교.
+- Student 전 가중치 From Scratch. 기존 Motif 가중치 사용 금지. 최종 모델에서는 같은 원천 문답과 학습량에서 전체 미세조정(Full SFT)과 LoRA SFT의 성능 및 비용을 비교한다.
 - 연구 질문 중심의 통제 실험; 단순 분류는 Vision 후보 탐색용이고 최종 산출물은 이미지→자연어 VLM.
 - 기말 과제: 시각지능학습, 제출 2026-12-09 23:55 KST. 5분 발표 영상(결과 데모 포함), 발표자료(데이터 경로 및 HF system card/GitHub 링크), 소스코드 압축파일. 평가: 타당성/창의성 20, 데이터 20, 기술 이론·구현 30, 결과/활용 20, 오류·해결 10.
-- 내부 실험 완료 목표 12-01, 예비일 12-02. RTX 5070 Laptop GPU 실측 환산과 단계별 예산 합계 69–72 GPU시간(5–8 Vision, 40 Decoder, 16 Alignment/VLM/KD, 8 평가·분석), 구현/다운로드/검수 별도. 예산 초과 자동 축소 규칙 없음. Seed 42 단일 실행, 통계적 유의성 주장 금지.
+- 내부 실험 완료 목표 12-01, 예비일 12-02. RTX 5070 Laptop GPU 실측 환산과 단계별 예산 합계 69–72 GPU시간(5–8 Vision, 40 Decoder, 16 멀티모달 학습, 8 평가·분석), 구현·데이터 준비 별도. 예산 초과 자동 축소 규칙 없음. Seed 42 단일 실행, 통계적 유의성 주장 금지.
 - 모델 전체 약 150–220M 잠정 범위(약 0.19B 추정); 구현 후 실제 total/trainable/active params 구분. 규모 확대 금지.
 
 ## 아키텍처
@@ -26,15 +28,15 @@
 | MoE | 8 routed experts, top2 + shared expert1, expert hidden512, expert별 PolyNorm; dense hidden2048 |
 | Decoder mHC | 4 streams, Sinkhorn20, post multiplier1 고정(공개 예제) |
 | Text | context512(visual/prompt/special/answer 포함), SuperBPE vocab32768, tied embedding/LM head |
-| 제외 | Vision output gate, DeepStack, MTP; Decoder MTP 없음; GRPO/LoRA/MOPD는 본 실험 제외 |
+| 제외 | Vision output gate, DeepStack, MTP; Decoder MTP 없음; GRPO 제외 |
 
 FlashAttention 지원 경로 우선, SDPA fallback 및 실제 backend 기록. Attention map 추출과 속도 측정 forward 분리. 원본 구현 기준 commit f2cad4115bde073bc61dead4dce8db9711db0ab6: https://github.com/MotifTechnologies/motif3-training-example/tree/f2cad4115bde073bc61dead4dce8db9711db0ab6
 
 ## 초기화
-공식 코드 역할별 초기화 기준. 평균0, trunc normal ±3σ. embedding/tied head 한 번만 σ=.02; Decoder Q/KV 입력·확장 및 output gate σ=.02; attention output, FFN W2/W3 σ_l=.02/sqrt(2(l+1)), l=0부터(depth_init=True); W1 gate σ=.02; router는 공식 router.init_weights(σ_l) 확인 후 구현. Vision Q/K/V·FFN 역할별 동일 정책 적용. Differential/GDLA Wλ=0. PolyNorm raw 1/3, bias0, sigmoid 후 약 .5826, output scale .5(공식 코드 확인). mHC random-init: merged projection Xavier uniform, αpre/post/res Normal(0,.1), pre/post bias0, res bias Normal(0,.1); 동일 mapping 재사용. Norm scale1, linear bias0. Patch embedding/Connector Xavier uniform gain1, 분류 head trunc normal .02. 공통 초기값 재사용, 추가 모듈 RNG 분리.
+공식 코드 역할별 초기화 기준. 평균0, trunc normal ±3σ. embedding/tied head 한 번만 σ=.02; Decoder Q/KV 입력·확장 및 output gate σ=.02; attention output, FFN W2/W3 σ_l=.02/sqrt(2(l+1)), l=0부터(depth_init=True); W1 gate σ=.02; router는 공개 구현의 `router.init_weights(σ_l)`와 동일한 난수 초기화를 사용한다. Vision Q/K/V·FFN 역할별 동일 정책 적용. Differential/GDLA Wλ=0. PolyNorm raw 1/3, bias0, sigmoid 후 약 .5826, output scale .5(공식 코드 확인). mHC random-init: merged projection Xavier uniform, αpre/post/res Normal(0,.1), pre/post bias0, res bias Normal(0,.1); 동일 mapping 재사용. Norm scale1, linear bias0. Patch embedding/Connector Xavier uniform gain1, 분류 head trunc normal .02. 공통 초기값 재사용, 추가 모듈 RNG 분리.
 
 ## 학습 공통 설정
-AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제어 제외), warmup5% + cosine, clip global norm1, BF16 + FP32 optimizer state 및 민감 norm/router/control 연산, gradient checkpointing, dropout0. Vision micro16×acc1; LM/VLM micro1×acc16; effective batch16. Seed42. VAL 매 5% 진행률; raw loss와 smoothing 구분. KD/추가 SFT만 peak1e-5/min1e-6. Alignment/Joint/SFT 각 1 epoch(20K/10K/10K, 1,250/625/625 step). Alignment 후보는 같은 데이터 순서와 LR을 사용한다. 추가 학습은 VAL 검토 후 별도 제안한다. Decoder 층 번호는 1부터 세며 1층 Dense, 2층 aux 2.4e-4, 3–5층 2e-4, 6–12층 1e-4, bias 갱신률 1e-3이다. CE는 유효 target 평균, sequence-wise aux는 층별 가중합 후 microbatch 평균. 층별 expert 할당률, gate·할당 entropy, 최대/평균 부하와 CV를 기록한다.
+AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제어 제외), warmup5% + cosine, clip global norm1, BF16 + FP32 optimizer state 및 민감 norm/router/control 연산, gradient checkpointing, dropout0. Vision micro16×acc1; LM/VLM micro1×acc16; effective batch16. Seed42. VAL 매 5% 진행률; raw loss와 smoothing 구분. CP-5 Full SFT와 LoRA SFT는 peak1e-5/min1e-6. Alignment/Joint/SFT 각 1 epoch(20K/10K/10K, 1,250/625/625 step). Alignment 후보는 같은 데이터 순서와 LR을 사용한다. 추가 학습은 VAL 검토 후 별도 제안한다. Decoder 층 번호는 1부터 세며 1층 Dense, 2층 aux 2.4e-4, 3–5층 2e-4, 6–12층 1e-4, bias 갱신률 1e-3이다. CE는 유효 target 평균, sequence-wise aux는 층별 가중합 후 microbatch 평균. 층별 expert 할당률, gate·할당 entropy, 최대/평균 부하와 CV를 기록한다.
 
 ## 데이터 및 Tokenizer
 - ImageNet100: https://huggingface.co/datasets/clane9/imagenet-100 ; 원 Train에서 클래스당 300 train/50 val, 원 validation 5000을 최종 Test. 총 30k/5k/5k, 10 epochs. 원본 짧은 변160px 축소본. Train RandomResizedCrop224+flip, eval resize+center crop, ImageNet norm. 멀티모달은 비율 유지 resize/padding, flip/crop 제외.
@@ -61,20 +63,25 @@ AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제�
 5. 공통 LM NTP 200M, checkpoints 10/20/50/75/100/150/200M, CP-1 Language=200M. 전체 24,480 step의 첫 1,224 step(5%) 선형 warmup 후 cosine decay. VAL 매 10M, 총 20회. 합성 GPU 처리량 환산 35.23시간, 잠정 예산 40시간. Vision CP-1 별도.
 6. 상위 Vision2 + B0(중복 제외) 동일 CP-1 LM, 동일 connector init, Vision/Decoder frozen, Connector만 학습; caption20K/VAL500 CE로 최종 하나 선정(CP-2). Frozen decoder를 통한 입력 gradient 유지.
 7. 최종 하나 Joint10K 전체 업데이트(CP-3), Instruction SFT10K 전체 업데이트(CP-4). 응답 토큰만 CE, prompt/pad/visual mask.
-8. CP-4에서 두 분기: CP-5-SFT 원천 정답 vs CP-5-KD frozen teacher 생성·검수 응답. 동일 신규 질문2K(KO ETRI1400 + 영어 각200), Alignment·Joint·SFT에 실제 등장한 이미지 그룹에서 같은 이미지의 Joint·SFT 미사용 질문만 선정하고 외부 금지 질문 및 평가 이미지 그룹을 제외한다. Teacher https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct ; eval/no_grad, greedy max_new_tokens64, 원문 이미지·질문, 간결한 답. 원천 정답 대조, OCR/수량/객관식 유형별 정규화 일치(객관식은 원천 선택지 ID), 자유형 사람 검수 및 유형 확인. 오답·환각·형식·길이 초과 제외/동일 과제 보충. source ID/revision/prompt/response/검수 기록. 생성 캐시 후 Teacher GPU 제거. Student SuperBPE 재토큰화, hard-label response CE(Teacher logits KL 아님). 동일 CP-4, 전체 student 업데이트, 동일 질문 순서 및 유효 target budget=min(두 데이터 1회 순회 토큰 합계), 마지막 초과 target mask; 질문 노출수·step·시간 차이 기록. KD 효과는 CP-5-SFT 대비. CP-3/4/5-SFT/5-KD VAL 비교, 데모 checkpoint VAL 선정 후 Test로 변경 금지.
-   보충은 고정 예비 목록에서 탈락한 과제의 부족분만 라운드별로 생성한다. 이미 검수한 응답과 판단은 유지하고, 보충 응답에도 동일한 필터 및 자유형 사람 검수를 적용한다.
+8. 같은 C4 CP-4에서 Full SFT와 LoRA SFT로 분기한다. 기존 Train에서 관측한 이미지 그룹 중 해당 이미지의 Joint·SFT에 쓰지 않은 질문을 뽑고 외부 금지 질문 및 평가 이미지 그룹을 제외했다. 두 분기 모두 `cp5-source.jsonl`의 원천 답변과 EOS를 학습한다. 한국어 VQA 1,400개, 영어 VQA·TextVQA·DocVQA 각 200개, 2,000개 고유 이미지 그룹이다. Seed 42의 질문 순서와 누적 target 수, LR 스케줄, 공통 VAL을 고정해 1 epoch에 각각 106,463 targets와 125회 업데이트를 사용한다. [감사 결과](results/cp5-source.json)
+
+   - Full SFT는 Student 전체 179,585,128개 파라미터를 갱신한다.
+   - LoRA 제안값은 rank 8, alpha 16, dropout 0이다. 12개 GDLA 블록의 `q_down`, `q_up`, `kv_down`, `kv_up`, `out`에 적용하면 학습 파라미터는 466,944개다. 원래 파라미터와 expert routing bias를 동결하고 CE·auxiliary·expert 지표를 기록한다. 사용자의 세부 설정 승인 후 실행한다. [설정 파일](configs/multimodal/stages.json)
+   - 공통 VAL 1,000개에서 CP-3·4·5-Full·5-LoRA의 최종 응답 CE를 비교해 데모 체크포인트를 선정한다.
+
 9. 최종 평가/분석/데모. 모든 Test 최종 선택 후 1회; 결과를 보고 구조 재선정 금지.
 
 ## 평가/분석
 - ImageNet100 Test5000: B0/최종/DeiT-S Top1 및 비용. 내부 LM Test .5M, VLM Test1000 CE; 유효 target 합계로 평균, 언어/과제별 로그.
 - KoBEST 공식 Test 5 task(BoolQ/COPA/WiC/HellaSwag/SentiNeg) Macro-F1, Accuracy, HellaSwag acc_norm. KMMLU 45분야×40=1800, 분야 macro accuracy. 공통 CP-1 0-shot, 공식 prompt·구분 공백을 보존하고 질문과 후보를 독립 인코딩해 후보 토큰의 log-likelihood를 계산한다. 길이 초과 실패 sentinel -1, 기존 labels만 macro-F1, 실패는 FN.
-- TextVQA 공식 VAL1000(VQA consensus), DocVQA VAL1000(ANLS), K-MMBench 공개 dev4329 rows(회전 포함, CircularEval 원 질문 모든 회전 정답). CP-3/4/5-SFT/5-KD 및 SmolVLM-256M-Instruct(native processor; 사전학습/해상도 차이 명시). 0-shot, greedy, max_new_tokens64(VQA/doc), 8(K-MMBench), 공개 한국어 template/static extraction. 문맥512 초과 임의 절단/제외 금지, 0점 및 실패율 기록. 평가 목록 Seed42 고정; 데이터셋 실제 revision/공식 채점 확인.
+- TextVQA 공식 VAL1000(VQA consensus), DocVQA VAL1000(ANLS), K-MMBench 공개 dev4329 rows(회전 포함, CircularEval 원 질문 모든 회전 정답). CP-3/4/5-Full/5-LoRA 및 SmolVLM-256M-Instruct(native processor; 사전학습/해상도 차이 명시). 0-shot, greedy, max_new_tokens64(VQA/doc), 8(K-MMBench), 공개 한국어 template/static extraction. 문맥512 초과 임의 절단/제외 금지, 0점 및 실패율 기록. 평가 목록 Seed42 고정; 데이터셋 실제 revision/공식 채점 확인.
 - Loss/efficiency: raw Train/VAL CE, Tokens@Loss=연속 두 VAL checkpoint에서 목표 이하인 첫 시점(보간/외삽 없음), 미도달/N/A 명시. 누적 patch/merged/text/target tokens 분리. Rank: stable rank ||W||F²/||W||2², spectral entropy p_i=σ_i²/Σσ², exp(H), normalized 기준; zero energy N/A. 동일 VAL256 이미지, 비중심화 hidden, padding/special 제외. GELU gate 비교 없음.
 - Attention entropy: 허용 keys log-normalization; MHA 및 signal/noise 각각, signed D 직접 Shannon 금지, abs-normalized proxy 보조. Landscape B0/R1/R2 filter-normalized 21×21 ±.1; RMS outlier τ6, F2 포함. 대표 checkpoints 0/10/25/50/75/100%. GPU params/FLOPs/VRAM/latency/throughput, warmup20+100 repeats median/p95, actual backend/dtype; optional kernel/roofline supported counters only. 수식 정확한 정의는 PDF 2.6 참조.
 - 결과표/그래프는 계획서 3장과 일치, 실측 전 —. 외부 모델과 raw CE 비교 금지, architecture 효과는 내부 통제 비교 중심. 1 seed 한계와 저학습량/정렬 proxy 한계 명시.
 
-## MOPD 후속 연구 (제안, 본 실험 아님)
-현재 CP-5-KD는 오프라인 단일 Teacher hard-label 응답 증류이며 MOPD(Multi-teacher On-policy Distillation)가 아님. 후속 연구에서 CP-4 또는 검증된 CP-5부터 student rollout, 영역별 teacher(언어/시각 QA/OCR 등) scoring/distillation 비교를 검토. 자체 SuperBPE와 teacher tokenizer 차이 때문에 token-level logits 정렬/cross-tokenizer objective 필요. 단순 multi-teacher 응답 생성은 on-policy 증류와 구분. 정답 검증 가능 과제, rollout 비용, teacher 선택/혼합, matched budget 대조군, 누수 방지 설계 후 별도 승인. 본 일정/설정 변경 금지. 원 보고서의 MOPD 정의 및 레시피는 공식 자료 확인 후 설계.
+## 후속 연구
+
+MOPD(Multi-teacher On-policy Distillation)는 후속 연구로 남긴다.
 
 ## 주요 자료
 - Motif-3: https://arxiv.org/abs/2608.09119

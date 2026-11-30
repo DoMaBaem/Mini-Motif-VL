@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from analysis.final_report import (Inputs, language_rows, processor_ranges, publish, teacher_report,
+from analysis.final_report import (Inputs, language_rows, processor_ranges, publish,
                                    training_cost, validate_cp5, visual_rows)
 from data.language import file_hash
 from evaluation.language import summarize as language_scores
@@ -54,17 +54,27 @@ class FinalReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"denominator"):
             visual_rows(summary,"sft",selection,benchmark,counts,4,20)
 
-    def test_paired_equal_tokens_allow_different_questions_but_reject_shifted_order(self):
-        a = dict(parent={"parent":"cp4"},tokenizer="tok",seed=42,train_manifest="paired",
-                 val_manifest="val",scheduler={"lr":1e-5},paired_question_order_sha256="order",target_tokens=801,
-                 final_val_ce=3.1,exposures=160)
-        stages = dict(extra_sft=a,kd=dict(a,exposures=91,final_val_ce=2.8),sft=dict(checkpoint_sha256="cp4"))
-        paired = dict(parent_sha256="cp4",target_tokens=801,train_manifest="paired",question_order="order",
-                      question_exposures={"extra_sft":160,"kd":91},branches={"extra_sft":3.1,"kd":2.8})
-        validate_cp5(stages,paired)
-        for field,value in (("target_tokens",800),("paired_question_order_sha256","changed")):
-            with self.assertRaisesRegex(ValueError,"CP-5"):
-                validate_cp5(dict(stages,kd=dict(stages["kd"],**{field:value})),paired)
+    def test_cp5_matches_actual_source_targets_updates_and_parameter_efficiency(self):
+        a=dict(parent={"parent":"cp4"},tokenizer="tok",seed=42,train_manifest="source",val_manifest="val",
+               scheduler={"lr":1e-5},lr_schedule_sha256="lr",question_order_sha256="order",exposures_sha256="sequence",
+               steps=125,exposures=2000,target_tokens=9000,final_val_ce=3.1,
+               adaptation="full",update_routing_bias=True,trainable_parameters=100,total_parameters=100)
+        stages=dict(extra_sft=a,lora=dict(a,adaptation="lora",update_routing_bias=False,trainable_parameters=4,total_parameters=104,final_val_ce=3.0),
+                    sft=dict(checkpoint_sha256="cp4"))
+        audit=dict(sha256="source",tokenizer_sha256="tok",target_tokens=9000,steps=125,exposures=2000,
+                   source_field="answer",epochs=1,validation_sha256="val",counts={"ko_vqa":1400,"en_vqa":200,"docvqa":200,"textvqa":200},
+                   question_order_sha256="order",exposures_sha256="sequence")
+        comparison=dict(parent_sha256="cp4",target_tokens=9000,train_manifest="source",question_order="order",
+                        exposures_sha256="sequence",steps=125,val_manifest="val",lr_schedule_sha256="lr",
+                        question_exposures={"extra_sft":2000,"lora":2000},branches={"extra_sft":3.1,"lora":3.0},
+                        trainable_parameters={"extra_sft":100,"lora":4})
+        validate_cp5(stages,comparison,audit)
+        for k,v in (("exposures",1999),("exposures_sha256","different"),("lr_schedule_sha256","old"),
+                    ("parent",{"parent":"another"}),("trainable_parameters",100),("target_tokens",8000)):
+            with self.subTest(field=k),self.assertRaisesRegex(ValueError,"CP-5"):
+                validate_cp5(dict(stages,lora=dict(stages["lora"],**{k:v})),comparison,audit)
+        with self.assertRaisesRegex(ValueError,"CP-5"):
+            validate_cp5(stages,comparison,dict(audit,sha256="other-source"))
 
     def test_update_cost_does_not_drop_validation_or_count_resume_downtime(self):
         with TemporaryDirectory() as tmp:
@@ -82,29 +92,6 @@ class FinalReportTests(unittest.TestCase):
                 self.assertAlmostEqual(costs["training_wall_hours"]*3600,9)
                 self.assertAlmostEqual(costs["training_update_hours"]*3600,2)
                 self.assertEqual(costs["peak_allocated_gib"],1)
-
-    def test_teacher_review_distinguishes_overflow_from_rejected_and_counts_all_costs(self):
-        def lines(path,rows):
-            path.write_text("".join(json.dumps(r)+"\n" for r in rows))
-        with TemporaryDirectory() as tmp:
-            folder = Path(tmp)
-            paired = folder/"paired.jsonl"
-            lines(paired,[dict(id="a",task="ko_vqa",review_key="a")])
-            lines(folder/"replacement-audit.jsonl",[dict(round=0,source_sha256="source",attempts_by_task={"ko_vqa":3},
-                                                         over_context=["b"],cumulative_accepted=1,remaining_by_task={})])
-            with sqlite3.connect(folder/"responses.sqlite") as db:
-                db.execute("create table run(key text,value text)")
-                db.execute("insert into run values ('settings',?)",(json.dumps(dict(source="source",revision="rev")),))
-                db.execute("create table responses (id text,record text)")
-                for key in "abc":
-                    obj = dict(id=key,teacher_revision="rev",task="ko_vqa",review_key=key,seconds=2,
-                               peak_allocated_bytes=2**30,teacher_prompt="Q\nShort",prompt="Q")
-                    db.execute("insert into responses values (?,?)",(key,json.dumps(obj)))
-            with patch("analysis.final_report.QUOTAS",{"paired":{"ko_vqa":1}}):
-                stats = teacher_report(Inputs(),folder,folder,file_hash(paired))
-            self.assertEqual([stats[k] for k in ("generated","review_passed","rejected","over_context","accepted")],
-                             [3,2,1,1,1])
-            self.assertEqual(stats["generation_hours"]*3600,6)
 
     def test_processor_includes_context_overflows(self):
         with TemporaryDirectory() as tmp:
@@ -129,13 +116,16 @@ class FinalReportTests(unittest.TestCase):
                                        dict(task="KMMLU",accuracy_pct=None,macro_f1=None,macro_accuracy_pct=20)],
                 "visual-benchmarks":[dict(task=t,model="CP-3 Joint",metric=m,score_pct=0)
                                       for t,m in (("TextVQA","VQA_consensus"),("DocVQA","ANLS"),("K-MMBench","CircularEval"))],
-                "post-training":[dict(stage="joint",model="CP-3 Joint",val_ce=3,test_ce=3.2,training_wall_hours=.9,teacher_generation_hours=0)]
+                "post-training":[dict(stage=s,model=s,val_ce=3,test_ce=3.2,training_wall_hours=.9,trainable_parameters=params,
+                                      peak_allocated_gib=2.7,targets_per_update_second=105,question_exposures=2000,target_tokens=9000)
+                                 for s,params in (("extra_sft",100),("lora",4))]
             }
             args = SimpleNamespace(output=output)
-            with patch("analysis.final_report.consolidate",side_effect=lambda _: (tables,{},{"examples":{}},{})):
+            with patch("analysis.final_report.consolidate",side_effect=lambda _: (tables,{"examples":{}},{})):
                 publish(args)
                 publish(args)
                 manifest = json.loads((output/"provenance.json").read_text())
+                self.assertIn("cp5-efficiency.png",manifest["outputs"])
                 for name,digest in manifest["outputs"].items():
                     self.assertEqual(file_hash(output/name),digest)
                 with (output/"language-benchmarks.csv").open() as stream:

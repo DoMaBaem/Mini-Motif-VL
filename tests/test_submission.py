@@ -60,14 +60,17 @@ class Submission(unittest.TestCase):
                 store(root/run/"summary.json",term)
                 s=dict(stage=stage, variant="c4", tokenizer=tok, checkpoint_sha256=digest,
                        run=str(run), steps=100,target_tokens=1000,checkpoint=str(cp),
-                       final_val_ce=4-i*.5, code="fixture",train_manifest="train",val_manifest="validation",parent={"parent":"ancestor"})
+                       final_val_ce=4-i*.5, code="fixture",train_manifest="train",val_manifest="validation",parent={"parent":hashes.get("sft","ancestor")},exposures=2000,
+                       exposures_sha256="sequence",lr_schedule_sha256="lr",trainable_parameters=4 if stage=="lora" else 100)
+                if stage=="lora":
+                    s["lora"]={"rank":8,"alpha":16,"dropout":0.0,"targets":["q_down"]}
                 store(vlm/f"{stage}-c4.json",s)
                 store(final/f"{stage}-internal.json",dict(checkpoint_sha256=digest,samples=1000,data_sha256="test",
                                                          tokenizer_sha256=tok,metrics={"ce":3.}))
                 store(final/f"visual-{stage}/summary.json",dict(provenance={"model":{"sha256":digest},
                       "benchmark":{"ids_sha256":"bench"}},evidence={"row_count":6329},
                       metrics={t:dict(metric=m,row_count=n,score=.1) for t,(m,n) in VQA.items()}))
-            demo=dict(stage="kd",checkpoint="runs/kd/end.pt",sha256=hashes["kd"],val_ce=2.5,
+            demo=dict(stage="lora",checkpoint="runs/lora/end.pt",sha256=hashes["lora"],val_ce=2.5,
                       metric="common 1000-example VAL CE")
             store(vlm/"demo-selection.json",demo)
             store(vlm/"alignment-selection.json",{"variant":"c4"})
@@ -84,13 +87,17 @@ class Submission(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 model_card(*args)
             report=root/"results/final-report/provenance.json"
-            store(report, {"selection":json.loads((final/"selection.json").read_text())})
-            source=dict(stage="kd", variant="c4", checkpoint_sha256=hashes["kd"], tokenizer_sha256=tok)
+            report.parent.mkdir(parents=True,exist_ok=True)
+            costs=report.parent/"post-training.csv"
+            costs.write_text("stage,checkpoint_sha256,trainable_parameters,trainable_pct,training_wall_hours,peak_allocated_gib,targets_per_update_second\n"+
+                             f"extra_sft,{hashes['extra_sft']},100,100,2.1,4.1,100.1\nlora,{hashes['lora']},4,3.85,1.8,2.2,120.5\n")
+            store(report, {"selection":json.loads((final/"selection.json").read_text()),"outputs":{"post-training.csv":sha256(costs)}})
+            source=dict(stage="lora", variant="c4", checkpoint_sha256=hashes["lora"], tokenizer_sha256=tok)
             fmt="mini-motif-student-v1"
             config=dict(format=fmt, output_projection="language.embedding.weight", post_multiplier=2.0, **source)
             store(bundle/"config.json",config)
             shutil.copyfile(root/tokenizer,bundle/"tokenizer.json")
-            metadata=dict(format=fmt,config_sha256=sha256(bundle/"config.json"), checkpoint_sha256=hashes["kd"],tokenizer_sha256=tok)
+            metadata=dict(format=fmt,config_sha256=sha256(bundle/"config.json"), checkpoint_sha256=hashes["lora"],tokenizer_sha256=tok)
 
             def weights(meta):
                 header=json.dumps({"fixture":{"dtype":"F32","shape":[1],"data_offsets":[0,4]},
@@ -102,7 +109,7 @@ class Submission(unittest.TestCase):
                 return dict(format=fmt, source=dict(**source,training_commit="fixture",val_ce=2.5,
                                                     selection_metric=demo["metric"], steps=100,target_tokens=1000,
                                                     train_manifest_sha256="train",val_manifest_sha256="validation",
-                                                    parents={"parent":"ancestor"},benchmark_ids_sha256="bench",
+                                                    parents={"parent":hashes["sft"]},benchmark_ids_sha256="bench",
                                                     common_language_sha256="lm", report_sha256=sha256(report)),
                             files={f:sha256(bundle/f) for f in ("model.safetensors","config.json","tokenizer.json")})
 
@@ -110,7 +117,7 @@ class Submission(unittest.TestCase):
             store(bundle/"manifest.json",manifest())
             card=model_card(*args)
             self.assertTrue(card.read_text().startswith("---\nlanguage:"))
-            self.assertIn(hashes["kd"],card.read_text())
+            self.assertIn(hashes["lora"],card.read_text())
             self.assertIn("python -m demo.generate --bundle student-demo --image example.jpg",card.read_text())
             self.assertEqual((bundle/"README.md").read_bytes(),card.read_bytes())
             for digest in manifest()["files"].values():

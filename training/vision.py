@@ -5,6 +5,7 @@ import json
 import math
 import os
 import random
+import shutil
 import subprocess
 import time
 import traceback
@@ -30,15 +31,17 @@ def sha256(payload: bytes) -> str:
 
 
 def code_provenance() -> dict:
+    root = Path(__file__).resolve().parents[1]
+    executable = shutil.which("git") or root / ".venv-tools/git-package/usr/bin/git"
     try:
-        git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True)
+        git = subprocess.run([executable, "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True)
         commit = git.stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         commit = None
     files = sorted(path for directory in ("training", "data", "models")
-                   for path in Path(directory).glob("*.py"))
+                   for path in (root / directory).glob("*.py"))
     return {"commit": commit,
-            "source_sha256": {path.as_posix(): sha256(path.read_bytes()) for path in files}}
+            "source_sha256": {path.relative_to(root).as_posix(): sha256(path.read_bytes()) for path in files}}
 
 
 def record(run: Path, event: str, **metrics) -> None:
@@ -62,9 +65,11 @@ def checkpoint(path: Path, data: dict) -> None:
     os.replace(tmp, path)
 
 
-def optimizer_for(model: VisionClassifier, config: TrainingConfig) -> torch.optim.AdamW:
+def optimizer_for(model: VisionClassifier, config: TrainingConfig, *, trainable_only=False) -> torch.optim.AdamW:
     decay, no_decay = [], []
     for name, parameter in model.named_parameters():
+        if trainable_only and not parameter.requires_grad:
+            continue
         use_decay = parameter.ndim >= 2 and not name.endswith("bias")
         (decay if use_decay else no_decay).append(parameter)
     return torch.optim.AdamW(

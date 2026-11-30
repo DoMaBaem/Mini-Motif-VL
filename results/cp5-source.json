@@ -1,0 +1,48 @@
+{
+  "format": "cp5-source-qa-v1",
+  "manifest": "cp5-source.jsonl",
+  "sha256": "1b3b87dc9a91df1376f56914fec47dce697ef7c847f062ae51ddd1ae1b478e3e",
+  "seed": 42,
+  "counts": {
+    "ko_vqa": 1400,
+    "en_vqa": 200,
+    "textvqa": 200,
+    "docvqa": 200
+  },
+  "unique_image_groups": 2000,
+  "exposures": 2000,
+  "steps": 125,
+  "epochs": 1,
+  "target_tokens": 106463,
+  "targets_by_task": {
+    "ko_vqa": 102940,
+    "en_vqa": 767,
+    "textvqa": 1138,
+    "docvqa": 1618
+  },
+  "min_positions": 63,
+  "max_positions": 385,
+  "question_order_sha256": "f714abb455b9651775a694dd2a6cc95e9349dead774d32576e16c235959d1a28",
+  "exposures_sha256": "84fdb908deca622e919556072e397dface4b78b0bf5f370dece73d1dc13426a2",
+  "tokenizer_sha256": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "source_field": "answer",
+  "donor_sha256": {
+    "teacher_candidates.jsonl": "41e823f40727cb99cc70041943c4dc8181c6ea26773ca561fba05a9d5ff1aaec",
+    "teacher-reserve/candidates.jsonl": "80e39879e8df7e1ab52ea9c02f25e14d30474429850846c440e2e3f20bff1768"
+  },
+  "from_donors": {
+    "teacher_candidates.jsonl": {
+      "ko_vqa": 1400,
+      "en_vqa": 200,
+      "textvqa": 200,
+      "docvqa": 200
+    },
+    "teacher-reserve/candidates.jsonl": {}
+  },
+  "excluded": [],
+  "dataset_sha256": "ef96b04f57818864389e0cb5011ca06d5e16da3148c9e045394726fb770cb932",
+  "frozen_input_verification_sha256": "920226c298c890ca01aec4fb55b0de177bc960dffd95f95b60cebc18faec77dd",
+  "benchmark_screening_sha256": "c9f0b3e6fb195c238051ec83929cea7362f8ac5ec96a1bba2036636367f765c6",
+  "validation_sha256": "a6773d2529432fafbdd4c0ee32bc257d9899ccd03cd550ebfa5d2ee4e81ddf09",
+  "test_sha256": "9285ece3ee753c3ff98c2ac2f501816d3a00a5870ea9c91e492cd7ff13b12bfb"
+}

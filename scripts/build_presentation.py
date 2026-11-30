@@ -29,7 +29,7 @@ FONT = "Noto Sans CJK KR"
 FONT_DIR = Path("/usr/share/fonts/opentype/noto")
 VISION = RESULTS / "vision-full-20261128"
 NAMES = {"gstar":"G*", "deit-s16":"DeiT-S/16", "joint":"CP-3", "sft":"CP-4",
-         "extra_sft":"CP-5-SFT", "kd":"CP-5-KD", "smol":"SmolVLM-256M"}
+         "extra_sft":"CP-5 Full SFT", "lora":"CP-5 LoRA SFT", "smol":"SmolVLM-256M"}
 
 
 def name(value):
@@ -188,7 +188,7 @@ class Deck:
         self.ppt.slide_width=Inches(W/96)
         self.ppt.slide_height=Inches(H/96)
         self.ppt.core_properties.title="Mini-Motif-VL · "+self.label
-        self.ppt.core_properties.subject="Vision 구조 비교, 공통 언어 모델 사전학습 및 VLM 응답 증류"
+        self.ppt.core_properties.subject="Vision 구조 비교, 공통 언어 모델 사전학습 및 VLM Full·LoRA SFT"
         self.pages=[]
 
     def page(self,title,section,notes,*sources):
@@ -270,9 +270,9 @@ def base_pages(deck):
     goal=budget["train_target_tokens"]
     if deck.mode=="final" and targets!=goal:
         raise ValueError("the final deck requires the complete 200M curve")
-    text="이 연구는 한 대의 노트북 GPU에서 시각 인코더의 구조와 언어 모델의 학습량을 통제하고, 같은 학생 모델에서 일반 추가 학습과 교사 응답 증류의 차이를 측정합니다."
+    text="이 연구는 한 대의 노트북 GPU에서 시각 인코더의 구조와 언어 모델의 학습량을 통제하고, 같은 학생 모델에서 전체 파라미터 추가 학습과 LoRA 어댑터 학습의 성능 및 자원 사용량을 측정합니다."
     pg=deck.page("Mini-Motif-VL", "단일 GPU VLM 연구   /   "+deck.label,text,selection_path,curve/"interval-ce.csv",budget_path)
-    pg.text(62,170,1135,112,"Vision 구조 비교부터\n교사 응답 증류까지",39,bold=True)
+    pg.text(62,170,1135,112,"Vision 구조 비교부터\nFull·LoRA 미세조정까지",39,bold=True)
     progress=deck.mode=="progress"
     pg.text(65,300,1100,56,"RTX 5070 Laptop GPU   ·   Ubuntu 26.04.1   ·   Seed 42",24,color=MUTED)
     metric(pg,62,408,363,"13개","Vision 비교","내부 후보 12개와 DeiT 대조군")
@@ -335,18 +335,17 @@ def base_pages(deck):
     pg.text(65,605,1147,33,"Train은 유효 target 가중평균, VAL은 원시 측정값이다. 최종 CP-1은 200M으로 고정했다.",18,color=MUTED)
 
     mm_path=RESULTS/"multimodal-manifests.json"
-    reserve_path=RESULTS/"teacher-reserve.json"
+    source_path=RESULTS/"cp5-source.json"
     mm=ev.read(mm_path)
-    reserve=ev.read(reserve_path)
+    source=ev.read(source_path)
     pg=deck.page("후속 비교는 같은 데이터와 학습량을 사용한다","멀티모달 입력   /   고정 manifest",
-                 "정렬 후보마다 같은 2만 장을 같은 순서로 한 번씩 학습합니다. 이후 공통 Joint와 SFT를 거친 학생에서 추가 SFT와 교사 응답 증류로 나눕니다. 교사 응답은 원천 정답에 대조하고, 자유형은 사람이 원본 이미지와 함께 확인합니다.",mm_path,reserve_path)
+                 "정렬 후보마다 같은 2만 장을 같은 순서로 한 번씩 학습합니다. 공통 CP-4에서 출발해 같은 질문, 이미지, 원천 정답을 같은 순서로 학습합니다. Full 분기는 학생 전체를, LoRA 분기는 저랭크 어댑터를 최적화합니다.",mm_path,source_path)
     inputs=mm["training_inputs"]
     rows=[[label,f"{inputs[k]['samples']:,}",f"{inputs[k]['updates']:,}",f"{inputs[k]['val_samples']:,}"]
           for k,label in (("alignment","Alignment · 후보별"),("joint","Joint"),("sft","Instruction SFT"))]
     pg.table(62,174,1154,["단계","Train 표본","1 epoch updates","VAL 표본"],rows,[.34,.20,.25,.21],53,(),23)
     pg.text(64,430,1150,43,"CP-5  ·  같은 CP-4, 같은 입력 순서, 같은 유효 응답 토큰 수",26,bold=True,color=TEAL)
-    cnt=sum(reserve["counts"].values())
-    pg.text(64,494,1150,84,f"최초 Teacher 후보 {sum(mm['stages']['teacher_candidates']['counts'].values()):,}건과 예비 {cnt:,}건.\n기존 Train 이미지에서 Joint·SFT 미사용 질문을 선택하고, 최종 검수 통과 2,000쌍을 사용한다.",21)
+    pg.text(64,494,1150,84,f"원천 정답 {source['exposures']:,}건  ·  {source['target_tokens']:,} target tokens  ·  분기별 {source['steps']:,} updates\n비교 항목은 내부 손실, 외부 VQA 점수, 학습 파라미터 수, GPU 시간 및 최대 메모리다.",21)
     return targets,finalists
 
 
@@ -354,7 +353,7 @@ def final_pages(deck, report_dir, data_dir):
     ev=deck.ev
     provenance=ev.read(report_dir/"provenance.json")
     needed=("vision-test.csv","language-benchmarks.csv","visual-benchmarks.csv","post-training.csv",
-            "alignment.csv","cp5-comparison.csv","teacher-review.json","internal-test.csv",
+            "alignment.csv","cp5-comparison.csv","internal-test.csv",
             "inference-costs.csv","demo.json")
     records={}
     for filename in needed:
@@ -395,35 +394,42 @@ def final_pages(deck, report_dir, data_dir):
     pg.text(65,553,1148,73,f"HellaSwag 길이 보정 정확도 {float(norm['acc_norm_pct']):.2f}%. KMMLU는 분야별 정확도 macro 평균이다.",20,color=MUTED)
 
     post=records["post-training.csv"]
-    compare=next(r for r in records["cp5-comparison.csv"] if r["from_stage"]=="extra_sft" and r["to_stage"]=="kd")
+    compare=next(r for r in records["cp5-comparison.csv"] if r["from_stage"]=="extra_sft" and r["to_stage"]=="lora")
     by_stage={r["stage"]:r for r in post}
-    if by_stage["kd"]["target_tokens"]!=by_stage["extra_sft"]["target_tokens"]:
-        raise ValueError("CP-5 branches have unequal effective training target tokens")
-    teacher=records["teacher-review.json"]
-    pg=deck.page("같은 CP-4에서 추가 SFT와 교사 응답 증류를 비교했다","후속 학습   /   내부 1,000표본",
-                 f"두 분기는 같은 체크포인트와 같은 질문 순서에서 출발했습니다. 응답 길이 차이를 통제해 유효 정답 토큰 수를 같게 맞췄으므로 노출된 질문 수와 학습 단계 수는 달라질 수 있습니다. 내부 테스트 손실의 KD 빼기 추가 SFT 차이는 {float(compare['test_ce_delta']):+.3f}입니다.",
-                 report_dir/"post-training.csv",report_dir/"cp5-comparison.csv",report_dir/"teacher-review.json")
+    full,adapter=by_stage["extra_sft"],by_stage["lora"]
+    if any(full[k]!=adapter[k] for k in ("target_tokens","question_exposures","steps")):
+        raise ValueError("CP-5 branches have unequal training exposures")
+    pg=deck.page("같은 CP-4에서 Full SFT와 LoRA SFT를 비교했다","후속 학습   /   내부 1,000표본",
+                 f"두 분기는 같은 질문과 원천 정답을 같은 순서로 학습했습니다. Full SFT는 학생 전체 파라미터를, LoRA SFT는 저랭크 어댑터를 학습했습니다. 내부 테스트 손실에서 LoRA와 Full의 차이는 {float(compare['test_ce_delta']):+.3f}입니다.",
+                 report_dir/"post-training.csv",report_dir/"cp5-comparison.csv")
     rows=[[name(r["stage"]),f"{float(r['val_ce']):.4f}",f"{float(r['test_ce']):.4f}",f"{int(r['target_tokens']):,}",f"{int(r['question_exposures']):,}"] for r in post]
-    pg.table(62,165,1155,["체크포인트","VAL CE ↓","Test CE ↓","학습 target tokens","질문 노출"], rows,
-             [.24,.17,.17,.24,.18],55,[i for i,r in enumerate(post) if r["stage"]=="kd"],22)
-    pg.text(65,492,1130,52,f"Teacher 생성 {int(teacher['generated']):,}건    ·    최종 채택 {int(teacher['accepted']):,}건    ·    생성 {float(teacher['generation_hours']):.2f}시간",24,bold=True,color=TEAL)
-    pg.text(65,566,1130,56,"언어 모델별 토큰 대응 없이, 고정 Teacher의 답변을 Student 토크나이저로 다시 변환해 학습했다.",19,color=MUTED)
+    pg.table(62,165,1155,["체크포인트","VAL CE ↓","Test CE ↓","학습 target tokens","질문 노출"],rows,
+             [.24,.17,.17,.24,.18],55,[i for i,r in enumerate(post) if r["stage"]=="lora"],22)
+    pg.text(65,492,1130,52,f"공통 예산    {int(full['target_tokens']):,} target tokens    ·    {int(full['steps']):,} updates",24,bold=True,color=TEAL)
+    pg.text(65,566,1130,56,"CP-5 LoRA는 학습된 어댑터를 병합한 Student 가중치로 평가했다.",19,color=MUTED)
+    pg=deck.page("학습 방식별 파라미터와 GPU 비용","CP-5   /   단일 GPU 실측",
+                 "두 분기의 학습 가능한 파라미터 수와 GPU 메모리, 학습시간 및 처리량을 같은 기준으로 측정했습니다. 시간은 중간 검증과 저장을 포함하며, 처리량은 최적화 업데이트 시간당 유효 정답 토큰으로 계산했습니다.",
+                 report_dir/"post-training.csv")
+    rows=[[name(r["stage"]),f"{int(r['trainable_parameters']):,}",f"{float(r['peak_allocated_gib']):.3f}",
+           f"{float(r['training_wall_hours']):.3f}",f"{float(r['targets_per_update_second']):,.1f}"] for r in (full,adapter)]
+    pg.table(62,180,1155,["CP-5 분기","학습 파라미터","Peak VRAM (GiB)","학습시간 (h)","target tokens/s"],rows,[.21,.23,.20,.17,.19],65,[1],21)
+    pg.text(65,436,1128,88,f"학습 가능한 비율    Full {float(full['trainable_pct']):.2f}%   ·   LoRA {float(adapter['trainable_pct']):.2f}%\nPeak VRAM은 학습 중 기록한 최대 allocated 메모리다.",21,color=TEAL)
 
     visual=records["visual-benchmarks.csv"]
     tasks=("TextVQA","DocVQA","K-MMBench")
     scores={(r["stage"],r["task"]):r for r in visual}
-    stages=("joint","sft","extra_sft","kd","smol")
+    stages=("joint","sft","extra_sft","lora","smol")
     rows=[[name(k),*[f"{float(scores[k,t]['score_pct']):.2f}" for t in tasks]] for k in stages]
-    rows.append(["KD − 추가 SFT",*[f"{float(compare[t+'_delta_pp']):+.2f} %p" for t in tasks]])
+    rows.append(["LoRA − Full",*[f"{float(compare[t+'_delta_pp']):+.2f} %p" for t in tasks]])
     pg=deck.page("동일한 외부 이미지·질문으로 네 학생과 대조군을 평가했다","VLM 외부 평가   /   공식 split의 고정 입력",
                  "텍스트 VQA는 다중 정답 일치 점수, DocVQA는 문자열 유사도인 ANLS, K-MMBench는 회전된 선택지를 함께 평가하는 CircularEval을 사용합니다. 표는 각 지표를 백분율로 표시합니다. "
-                 f"추가 SFT를 기준으로 증류한 학생의 차이는 텍스트 VQA에서 {float(compare['TextVQA_delta_pp']):+.2f}, "
+                 f"Full SFT를 기준으로 LoRA SFT의 차이는 텍스트 VQA에서 {float(compare['TextVQA_delta_pp']):+.2f}, "
                  f"문서 VQA에서 {float(compare['DocVQA_delta_pp']):+.2f}, 한국어 엠엠벤치에서 {float(compare['K-MMBench_delta_pp']):+.2f} 퍼센트포인트입니다. "
                  "공개 참조 모델인 스몰브이엘엠은 사전학습 데이터와 전처리가 달라, 학생 간의 통제 비교와 구분해 보시면 됩니다.",
                  report_dir/"visual-benchmarks.csv",report_dir/"inference-costs.csv")
     pg.table(62,169,1155,["모델","TextVQA ↑","DocVQA ↑","K-MMBench ↑"],rows,[.34,.22,.22,.22],46,[len(rows)-1],21)
-    coverage=[f"{t} {int(scores['kd',t]['row_count']):,}행" for t in tasks]
-    coverage[-1]+=f" / {int(scores['kd','K-MMBench']['scoring_denominator']):,}그룹"
+    coverage=[f"{t} {int(scores['lora',t]['row_count']):,}행" for t in tasks]
+    coverage[-1]+=f" / {int(scores['lora','K-MMBench']['scoring_denominator']):,}그룹"
     pg.text(65,528,1140,65,"  ·  ".join(coverage),21,bold=True,color=TEAL)
     pg.text(65,588,1140,43,"언어·시각 평가 실패 수, 문맥 초과, 추론 비용과 지표별 실제 분모는 결과 CSV에 함께 보존했다.",18,color=MUTED)
 
@@ -465,18 +471,18 @@ def final_pages(deck, report_dir, data_dir):
 def closing(deck,report_dir,targets,finalists):
     progress=deck.mode=="progress"
     if progress:
-        notes=f"이 진행본에는 {targets//10**6}M까지 확정된 디코더 검증 결과가 들어 있습니다. 200M 체크포인트를 만든 뒤 세 시각 후보의 캡션 정렬, Joint, Instruction SFT, 교사 응답 검수와 두 CP-5 분기, 마지막 고정 평가 순으로 진행합니다."
-        pg=deck.page("200M CP-1 이후의 실험 순서","남은 실험과 재현 경로",notes,RESULTS/"language-validation-200m.csv","scripts/run_vlm_series.py","scripts/run_final_evaluation.py",REPO)
-        items=[("01","공통 CP-1 확정","200M 저장 후 "+" · ".join(name(v) for v in finalists)+"를 캡션 VAL로 비교"),
-               ("02","학생 후속 학습","선정 모델의 Joint → Instruction SFT. Teacher 응답은 유형별 대조·사람 검수"),
-               ("03","최종 평가와 데모","CP-5 두 분기 비교, 내부 Test·외부 벤치마크, 사전 고정 VAL 예시의 실제 응답")]
+        notes=f"이 진행본에는 {targets//10**6}M까지 확인한 공통 디코더의 검증 결과를 담았습니다. 세 후보의 캡션 검증으로 선택한 시각 인코더를 Joint와 Instruction SFT에 사용하고 두 CP-5 분기를 같은 조건에서 비교합니다."
+        pg=deck.page("공통 모델에서 최종 비교까지","실험 순서와 재현 경로",notes,RESULTS/"language-validation-200m.csv","scripts/run_vlm_series.py","scripts/run_final_evaluation.py",REPO)
+        items=[("01","정렬 구조 선정","공통 200M CP-1과 "+" · ".join(name(v) for v in finalists)+"를 조합해 캡션 VAL 비교"),
+               ("02","학생 후속 학습","선정 모델의 Joint → Instruction SFT → CP-5 Full / LoRA SFT"),
+               ("03","최종 평가와 데모","내부 Test와 외부 벤치마크, 학습 비용 및 사전 고정 VAL 예시의 실제 응답")]
     else:
         pg=deck.page("재현 자료와 결과 해석 범위","코드 · 데이터 · 한계",
                      "모든 수치는 단일 GPU와 단일 시드에서 측정했습니다. 후보 선정은 내부 검증으로 끝냈고 테스트와 외부 점수는 구조 변경에 사용하지 않았습니다. 재현할 때는 저장소의 실행 명령, 고정 데이터 목록, 체크포인트 해시와 최종 결과의 출처 파일을 함께 확인하면 됩니다.",
                      report_dir/"provenance.json","EXPERIMENT_STATUS.md","scripts/run_final_evaluation.py",REPO,PLAN)
         items=[("01","학습 및 평가 코드","GitHub main과 EXPERIMENT_STATUS.md의 단계별 실행 커밋·명령·로그"),
                ("02","원본 결과와 선정 기록","results/final-report/provenance.json과 원시 benchmark·VAL·Test 수치"),
-               ("03","해석 범위","Seed 42 한 번의 실험, 고정 부분집합과 단일 Teacher. MOPD는 후속 연구")]
+               ("03","해석 범위","Seed 42 한 번의 실험, 고정 평가 부분집합과 한 가지 LoRA 설정")]
     for index,(marker,head,body) in enumerate(items):
         yy=168+index*110
         pg.text(64,yy+2,70,50,marker,27,bold=True,color=TEAL)

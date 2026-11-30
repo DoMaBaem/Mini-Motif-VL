@@ -15,6 +15,7 @@ from data.language import file_hash, require_final_cp1
 from data.multimodal import Samples, require_verified_data
 from evaluation.artifacts import atomic_json
 from models.decoder import Decoder
+from models.lora import LoRAConfig, attach_lora, checkpoint_weights
 from models.vision import VisionClassifier
 from models.vlm import Student
 from training.candidates import from_checkpoint
@@ -24,8 +25,17 @@ from training.routing import ROUTING_CONFIG, RoutingMetrics, RoutingPolicy, back
 from training.targets import cap_targets, target_loss
 from training.vision import checkpoint, code_provenance, learning_rate, optimizer_for, record, write_json
 
-CP = {"alignment": "cp-2", "joint": "cp-3", "sft": "cp-4", "extra_sft": "cp-5-sft", "kd": "cp-5-kd"}
-PARENT = {"joint": "alignment", "sft": "joint", "extra_sft": "sft", "kd": "sft"}
+CP = {"alignment": "cp-2", "joint": "cp-3", "sft": "cp-4", "extra_sft": "cp-5-sft", "lora": "cp-5-lora"}
+PARENT = {"joint": "alignment", "sft": "joint", "extra_sft": "sft", "lora": "sft"}
+STAGE_CONFIG = ROUTING_CONFIG.parents[1] / "multimodal/stages.json"
+
+
+def approved_lora(settings):
+    adapter = dict(settings["lora_adapter"])
+    if adapter.pop("status") != "approved":
+        raise ValueError("LoRA settings are proposed and require user approval before training")
+    adapter["targets"] = tuple(adapter["targets"])
+    return LoRAConfig(**adapter)
 
 
 def load(path):
@@ -154,10 +164,14 @@ def evaluate(model, data, device, policy=None):
 
 
 def train(args):
+    stage = args.stage
+    settings = json.loads(STAGE_CONFIG.read_text())
+    budget = settings[stage]
+    adapter = approved_lora(settings) if stage == "lora" else None
+    source_branch = stage in ("extra_sft", "lora")
     device = torch.device("cuda")
     env = runtime()
     torch.manual_seed(42)
-    stage = args.stage
     tokenizer = Tokenizer.from_file(str(args.tokenizer))
     digest = file_hash(args.tokenizer)
     if require_verified_data(args.data)["tokenizer_sha256"] != digest:
@@ -167,27 +181,19 @@ def train(args):
     val = Samples(args.data, stage, "val", tokenizer)
     if source.groups & val.groups or source.ids & val.ids:
         raise ValueError("train/VAL overlap")
-    if source.paired:
-        from data.teacher import verify_paired
-        if verify_paired(args.data)["sha256"] != source.digest:
-            raise ValueError("CP-5 training samples differ from the reviewed pairs")
-    budgets = json.loads((ROUTING_CONFIG.parents[1] / "multimodal/stages.json").read_text())
-    budget = budgets[stage]
-    if source.paired:
-        if budget["budget"] != "matched_effective_targets":
-            raise ValueError("expected matched CP-5 target-token budget")
-    elif budget != {"epochs": 1, "examples": len(source.rows)}:
+    if budget != {"epochs": 1, "examples": len(source.rows)}:
         raise ValueError("stage example count differs from the approved one-epoch budget")
     schedule = source.schedule(args.steps)
     steps = math.ceil(len(schedule)/16)
-    if source.paired and args.steps is not None:
-        raise ValueError("CP-5 step count is derived from matched target budget")
-    cfg = replace(TrainingConfig(), epochs=1, microbatch=1, accumulation=16, peak_lr=1e-5 if source.paired else 1e-4)
+    cfg = replace(TrainingConfig(), epochs=1, microbatch=1, accumulation=16, peak_lr=1e-5 if source_branch else 1e-4)
     val_steps = {math.ceil(steps * i / 20) for i in range(1,21)}
     policy = RoutingPolicy(args.routing, device)
     optimize_aux = stage != "alignment"
+    update_routing_bias = optimize_aux and adapter is None
+    if adapter:
+        attach_lora(model.language, adapter, 42)
     model.to(device).set_stage(stage)
-    optimizer = optimizer_for(model, cfg)
+    optimizer = optimizer_for(model, cfg, trainable_only=bool(adapter))
     schedule_hash = hashlib.sha256()
     for index, count in schedule:
         record_id = json.dumps([source.rows[index]["id"], count], ensure_ascii=False)
@@ -208,10 +214,22 @@ def train(args):
                 train=source.digest, val=val.digest, code=code_provenance(), steps=steps, seed=42,
                 routing=json.loads(args.routing.read_text()), stage_budget=budget,
                 scheduler=asdict(cfg), optimize_aux=optimize_aux)
-    if source.paired:
+    if source_branch:
+        from data.cp5_source import verify_source
+        audit = verify_source(args.data, args.tokenizer)
         all_ids = [source.rows[i]["id"] for i in source.question_order()]
-        info["paired_question_order_sha256"] = hashlib.sha256(
-            json.dumps(all_ids, ensure_ascii=False).encode("utf8")).hexdigest()
+        order_hash = hashlib.sha256(json.dumps(all_ids, ensure_ascii=False).encode("utf8")).hexdigest()
+        if (audit["sha256"] != source.digest or audit["question_order_sha256"] != order_hash
+                or audit["exposures_sha256"] != schedule_hash.hexdigest() or audit["exposures"] != len(schedule)
+                or audit["target_tokens"] != sum(n for _, n in schedule) or audit["steps"] != steps
+                or audit["tokenizer_sha256"] != digest):
+            raise ValueError("CP-5 training data, question order or effective targets differ from the verified source")
+        info.update(question_order_sha256=order_hash, adaptation="lora" if adapter else "full",
+                    update_routing_bias=update_routing_bias,
+                    trainable_parameters=sum(p.numel() for p in model.parameters() if p.requires_grad),
+                    total_parameters=sum(p.numel() for p in model.parameters()))
+        if adapter:
+            info["lora"] = asdict(adapter)
     start = targets = texts = 0
     resume_hash = None
     if args.resume:
@@ -262,7 +280,7 @@ def train(args):
             texts += before.numel()+after.numel()
         norm = torch.nn.utils.clip_grad_norm_(model.parameters(),1.0,error_if_nonfinite=True)
         optimizer.step()
-        if optimize_aux:
+        if update_routing_bias:
             policy.update(model.language,diagnostics.counts)
         targets += denominator
         torch.cuda.synchronize()
@@ -279,7 +297,7 @@ def train(args):
             model.set_stage(stage)
             complete = step == steps
             name = CP[stage] if complete else f"step-{step:06d}"
-            checkpoint(run / (name+".pt"),dict(info=info, complete=complete, model=model.state_dict(),
+            checkpoint(run / (name+".pt"),dict(info=info, complete=complete, **checkpoint_weights(model, bool(adapter and complete)),
                        optimizer=optimizer.state_dict(), variant=variant, vision_config=asdict(model.vision.config), post_multiplier=model.vision.post_multiplier,
                        stage=stage,tokenizer=digest,targets=targets,texts=texts,step=step,
                        rng=torch.get_rng_state(),cuda_rng=torch.cuda.get_rng_state()))

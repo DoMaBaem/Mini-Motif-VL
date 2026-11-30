@@ -43,7 +43,10 @@ def chosen_student(results, tokenizer):
     if tok_sha != selection["tokenizer"]:
         raise ValueError("tokenizer mismatch with selected final evaluation")
     variant = read(vlm/"alignment-selection.json")["variant"]
-    records = {s:read(vlm/f"{s}-{variant}.json") for s in DEMO_STAGES}
+    stages = set(selection["vlm"])
+    if stages not in (set(DEMO_STAGES), {"joint","sft","extra_sft","kd"}):
+        raise ValueError("incomplete or mixed final evaluation stage set")
+    records = {s:read(vlm/f"{s}-{variant}.json") for s in stages}
     if any(r["stage"] != s or r["variant"] != variant or r["tokenizer"] != tok_sha or
            r["checkpoint_sha256"] != selection["vlm"][s] or not math.isfinite(r["final_val_ce"])
            for s,r in records.items()):

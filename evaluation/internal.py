@@ -10,6 +10,7 @@ from pathlib import Path
 import torch
 from torch.nn.attention import SDPBackend, sdpa_kernel
 
+from evaluation.cp5_selection import STAGES
 from data.imagenet100 import VisionSplit
 from data.language import BUDGETS, blocks, file_hash, require_final_cp1
 from evaluation.artifacts import atomic_json, read_summary
@@ -145,7 +146,7 @@ def multimodal(args, saved, device, cache=None):
     from models.vlm import Student
     from training.config import VISION_VARIANTS
     stage = saved["stage"]
-    if (stage not in ("joint","sft","extra_sft","kd") or not saved["complete"]
+    if (stage not in STAGES or not saved["complete"]
             or saved["tokenizer"] != file_hash(args.tokenizer)):
         raise ValueError("internal VLM Test requires completed CP-3/4/5 and its matching tokenizer")
     meta = json.loads((args.data/"dataset.json").read_text())

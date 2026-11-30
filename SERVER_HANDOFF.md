@@ -8,9 +8,15 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 - 11월 28일 KST 인수인계 기준으로 B0와 Ubuntu Pilot 스크립트는 `vision-b0-pilot`의 [Draft PR #2](https://github.com/DoMaBaem/Mini-Motif-VL/pull/2)에 있다. 초기 구현 커밋은 `7a09412`다. CPU 테스트 9개 통과, CUDA 테스트 1개 건너뜀까지 확인했다. RTX 5070 실행, 실제 데이터 준비, Pilot 성능은 당시 미확인이다.
 - 내부 실험 목표는 2026년 12월 1일, 예비 일정은 12월 2일이고 최종 과제 제출은 12월 9일 23:55 KST다. Pilot과 첫 실험의 시간·VRAM·처리량을 근거로 남은 일정과 병목을 다시 계산한다.
 
-## 11월 29일 운영 상태
+## 12월 1일 운영 상태
 
-CP-1 실행 로그는 `runs/cp1-latest.log`다. `data-cache/multimodal`은 대용량 볼륨의 `multimodal-canonical-v2`를 가리킨다. 기존 데이터 버전은 같은 볼륨에 보존했다. Alignment는 CP-1 완료 후 verified manifest로 시작하고, Joint 진입 전에 해시를 다시 검사한다. CP-5 두 분기는 동일한 CP-4와 사람 검수를 마친 2,000쌍을 사용한다. [구현·검증·실행 경로](EXPERIMENT_STATUS.md)
+공통 LM의 200M 체크포인트와 Vision 13개를 완료했고, 세 Alignment 후보에서 C4를 선정했다. C4의 Joint와 Instruction SFT가 끝났다. 두 CP-5 분기의 공통 부모는 C4 CP-4이며 SHA-256은 `2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06`이다. 데이터와 체크포인트는 대용량 볼륨에 있으며 저장소 루트의 상대 경로로 접근한다. [CP-4 실행](results/vlm-20261128/sft-c4.json) · [단계별 기록](EXPERIMENT_STATUS.md)
+
+- 원천 정답 manifest는 `data-cache/multimodal/cp5-source.jsonl`이다. `.venv-tools/vlm-python/bin/python -m data.cp5_source --verify`로 토크나이저와 데이터·표본 순서·예산을 확인한다. 총 2,000개 고유 이미지 그룹, 106,463 targets, 125 updates다. [원천 데이터 감사](results/cp5-source.json)
+- Full SFT는 `bash scripts/run_cp5_full.sh`로 별도 실행·재개한다. 진행 상황은 `tail -F runs/extra_sft-c4-latest.log`로 본다.
+- LoRA 세부값은 승인 대기 상태다. 승인 후 `bash scripts/run_cp5_and_evaluation.sh`를 실행하면 완료된 Full 체크포인트를 검증·재사용하고 LoRA, 최종 평가와 제출 파일 생성을 이어간다. LoRA 로그는 `runs/lora-c4-latest.log`, 각 분기의 원시 지표와 체크포인트는 `runs/vlm-series-20261128/{extra_sft,lora}-c4/` 아래에 있다. [학습 설정](configs/multimodal/stages.json)
+
+11월 29일 인수인계 당시 CP-1의 실시간 로그는 `runs/cp1-latest.log`였으며 멀티모달 데이터는 대용량 볼륨의 `multimodal-canonical-v2`에 고정했다. 저장소에서 같은 입력을 `data-cache/multimodal`로 읽는다.
 
 ## 체크아웃과 첫 GPU Pilot
 
@@ -40,7 +46,7 @@ CP-1 실행 로그는 `runs/cp1-latest.log`다. `data-cache/multimodal`은 대�
 | Tokenizer와 Language CP-1 | SuperBPE 32K를 학습하고 정해진 비교군에 대해 동일 held-out 문서에서 압축·복원 지표를 계산한다. 공통 GDLA/MoE Decoder를 Random Init부터 학습하고 140M 한국어와 60M 영어 target tokens를 학습한다. 전체 200M 기준 5% 선형 warmup과 cosine decay, 10M 간격 VAL, 10/20/50/75/100/150/200M 체크포인트를 사용한다. 마지막 200M이 CP-1이다. 환산 35.23시간, 예산 40시간. |
 | Multimodal Alignment CP-2 | Vision 상위 2개와 B0에 동일 CP-1 Language 및 Connector 초기화를 적용한다. Vision·Decoder 동결, Connector 학습과 입력 gradient 경로를 검증하고, 지정한 VAL 기준으로 최종 구조를 고른다. |
 | Joint CP-3와 Instruction SFT CP-4 | 최종 구조로 계획서 데이터·예산의 Joint Training과 Instruction SFT를 실제 실행한다. 응답 Loss 마스크와 학습량을 검증하고 두 체크포인트를 저장한다. |
-| 추가 SFT와 Knowledge Distillation CP-5 | 동일 CP-4 및 신규 질문 2K로 원천 정답 학습(CP-5-SFT)과 Qwen3-VL-2B-Instruct 응답 학습(CP-5-KD)을 비교한다. Teacher 응답을 생성·검수하고 자유형의 사람 검수 등 필요한 확인을 진행한다. 동일 유효 target-token 예산과 검수 기록을 보존한다. |
+| CP-5 Full SFT와 LoRA SFT | 동일 CP-4와 같은 원천 정답 2,000개, Seed 42, 1 epoch, 동일 LR 및 노출 순서에서 전체 가중치 갱신과 어댑터 갱신을 비교한다. 각 분기의 학습 파라미터 수, VAL CE, 시간과 최대 VRAM을 기록한다. |
 | 최종 평가 | 구조와 데모 체크포인트를 VAL에서 확정한 후, 고정 ID로 ImageNet-100 및 내부 LM/VLM Test와 KoBEST, KMMLU, TextVQA, DocVQA, K-MMBench 평가를 실행한다. 공식 채점 방식, 비교 모델, 실패·누락 처리 규칙은 계획서를 따른다. |
 | 분석과 최종 산출물 | 실제 로그를 바탕으로 계획서 3장의 표·그래프를 생성한다. Loss·토큰 효율, Rank·Entropy, Landscape·Outlier, GPU 비용 등 승인 지표를 분석하고 실측값과 미측정 항목을 표시한다. 최종 VLM 데모, 실행 명령이 포함된 README, 소스·데이터 경로, 체크포인트와 결과물 위치를 정리한다. |
 

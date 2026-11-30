@@ -78,7 +78,8 @@ def time_model_generation(device, stats):
 
 BUNDLE_FORMAT = "mini-motif-student-v1"
 BUNDLE_FILES = {"config.json", "model.safetensors", "tokenizer.json"}
-DEMO_STAGES = ("joint", "sft", "extra_sft", "kd")
+DEMO_STAGES = ("joint", "sft", "extra_sft", "lora")
+READABLE_STAGES = (*DEMO_STAGES, "kd")
 
 
 def bundle_metadata(config, config_hash):
@@ -106,7 +107,7 @@ def verify_bundle(path):
             raise ValueError(f"portable bundle file missing or checksum mismatch: {filename}")
     config = json.loads((path/"config.json").read_text())
     source = manifest["source"]
-    if (config["format"] != BUNDLE_FORMAT or config["stage"] not in DEMO_STAGES
+    if (config["format"] != BUNDLE_FORMAT or config["stage"] not in READABLE_STAGES
             or any(config[k] != source[k] for k in ("checkpoint_sha256","tokenizer_sha256","stage","variant"))
             or config["tokenizer_sha256"] != files["tokenizer.json"] or config["decoder_config"] != asdict(DecoderConfig())
             or config["output_projection"] != "language.embedding.weight" or config["post_multiplier"] not in (1.0,2.0)):
@@ -128,7 +129,7 @@ def build_student(vision_config, multiplier):
 class Generator:
     def __init__(self, checkpoint, tokenizer, device):
         saved = load(checkpoint)
-        if (not saved["complete"] or saved["stage"] not in DEMO_STAGES or saved["tokenizer"] != file_hash(tokenizer)):
+        if (not saved["complete"] or saved["stage"] not in READABLE_STAGES or saved["tokenizer"] != file_hash(tokenizer)):
             raise ValueError("expected completed CP-3/4/5 with matching tokenizer")
         self.device = torch.device(device)
         self.tokenizer = Tokenizer.from_file(str(tokenizer))

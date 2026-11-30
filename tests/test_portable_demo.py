@@ -92,16 +92,18 @@ class PortableDemoTests(unittest.TestCase):
     def evidence(self):
         torch.save(self.saved,self.cp)
         digest = file_hash(self.cp)
-        selection = dict(stage="sft",checkpoint=str(self.cp),sha256=digest,val_ce=2.2,metric="common 1000-example VAL CE")
+        winner = self.saved["stage"]
+        selection = dict(stage=winner,checkpoint=str(self.cp),sha256=digest,val_ce=2.2,metric="common 1000-example VAL CE")
         self.write(self.vlm/"demo-selection.json",selection)
         self.write(self.vlm/"alignment-selection.json",{"variant":"b0"})
         by_stage = {}
-        for s in DEMO_STAGES:
-            by_stage[s] = digest if s == "sft" else "another-"+s
+        stages = ("joint","sft","extra_sft","kd") if winner == "kd" else DEMO_STAGES
+        for s in stages:
+            by_stage[s] = digest if s == winner else "another-"+s
             self.write(self.vlm/f"{s}-b0.json",dict(stage=s,variant="b0",checkpoint=str(self.cp),
                        checkpoint_sha256=by_stage[s],code="train-commit",tokenizer=self.tok_sha,run=str(self.run),
                        steps=9,target_tokens=123,train_manifest="train",val_manifest="val",parent={"parent":"ancestor"},
-                       final_val_ce=2.2 if s == "sft" else 3))
+                       final_val_ce=2.2 if s == winner else 3))
         self.write(self.run/"summary.json",dict(checkpoint=self.cp.name,checkpoint_sha256=digest,steps=9,target_tokens=123))
         final_selection = dict(demo=selection,vlm=by_stage,tokenizer=self.tok_sha,benchmark_ids="bench",lm="common-lm")
         self.write(self.final/"selection.json",final_selection)
@@ -147,6 +149,18 @@ class PortableDemoTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"tokenizer"):
             package(self.results,self.tok,self.out)
         self.assertFalse(self.out.exists())
+
+    def test_lora_and_archived_kd_native_selection_export(self):
+        for stage in ("lora","kd"):
+            with self.subTest(stage=stage):
+                self.saved["stage"] = stage
+                self.evidence()
+                native = Generator(self.cp,self.tok,"cpu")
+                out=self.out.with_name(stage)
+                manifest = package(self.results,self.tok,out)
+                self.assertEqual(manifest["source"]["stage"],stage)
+                portable = Generator.from_bundle(out,"cpu")
+                torch.testing.assert_close(native.model.state_dict(),portable.model.state_dict(),rtol=0,atol=0)
 
     def test_conflicting_tied_weights_and_wrong_selection_are_rejected(self):
         key = "language.output.weight"
