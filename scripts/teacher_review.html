@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Teacher 응답 검수 · Mini-Motif-VL</title>
+<style>
+:root{color-scheme:light;font:100%/1.55 system-ui,sans-serif;color:#172b31;background:#f5f7f6;--ink:#172b31;--line:#c5d1cf;--teal:#126252;--muted:#465e62}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:56rem;margin:auto;padding:1rem clamp(.85rem,3vw,2.25rem) 2.5rem}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.035em}
+h2,.field-title{font-size:1rem;font-weight:700;display:block;margin-bottom:.35rem}
+button,input,select{font:inherit}
+button,select,input{min-height:2.85rem;border:1px solid #a3b4b2;border-radius:.5rem;background:white;color:var(--ink);padding:.45rem .85rem}
+button{cursor:pointer;line-height:1.3}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid #0855a5;outline-offset:3px}
+[hidden]{display:none!important}
+.header,.row,.nav,.fields,.choices,.zoomtools{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.header{justify-content:space-between}
+.small{font-size:.9rem;color:var(--muted)}
+section,.panel{margin-top:1rem;padding:clamp(.85rem,2vw,1.35rem);background:white;border:1px solid #d1dad9;border-radius:.75rem}
+#batch,#position,.text,#advice{overflow-wrap:anywhere}
+#progress{display:block;width:100%;height:.55rem;margin:.45rem 0 .65rem;accent-color:var(--teal)}
+.nav{justify-content:space-between}
+.nav button{flex:0 1 auto;min-width:4rem}
+#position{font-weight:700}
+.text{white-space:pre-wrap}
+.prompt{font-size:1.15rem;font-weight:600;margin-bottom:.65rem}
+.image-button{display:block;width:100%;border:0;padding:0;background:#edf2f0;overflow:hidden}
+.image-button img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain}
+.zoom-hint{margin-top:.25rem;text-align:right}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.answer{padding:.8rem;background:#f1f5f4;border-radius:.5rem;min-width:0}
+details{margin-top:1rem;border-top:1px solid var(--line);padding-top:.75rem}
+summary{cursor:pointer;color:#245951;font-weight:650}
+#advice{margin-top:.35rem}
+.fields>label{flex:1 1 13rem}
+input,select{width:100%}
+.choices{margin-top:1rem}
+.choices button{min-height:3.2rem;flex:1;font-weight:700}
+.accept{background:#126252;border-color:#126252;color:white}
+.reject{background:#fff6f3;border-color:#9c503a;color:#773823}
+#undo{margin-top:.6rem}
+#status,#storage-warning,#error{color:#703e1d}
+#status{min-height:1.55rem;margin-top:.5rem}
+#download{font-weight:650}
+#zoom{max-width:100vw;width:100%;height:100%;max-height:100dvh;margin:auto;position:fixed;inset:0;padding:.7rem;border:0;background:#f5f7f6}
+#zoom[open]{display:flex;flex-direction:column}
+#zoom::backdrop{background:#21312f}
+.zoomtools{margin-bottom:.6rem}
+.zoomtools span{flex:1}
+#canvas{overflow:auto;flex:1;min-height:0;background:#e7eeec}
+#enlarged{display:block;max-width:none;margin:auto;height:auto}
+@media(max-width:42rem){.answers{grid-template-columns:1fr}.header{align-items:flex-start}.answers{gap:.55rem}.nav{gap:.35rem}.nav button{padding:.4rem .55rem}.fields>label{flex-basis:100%}}
+</style>
+</head>
+<body>
+<main>
+  <header class="header">
+    <div><h1>Teacher 응답 검수</h1><p class="small" id="batch"></p></div>
+    <button id="download" type="button" disabled>검수 결과 내려받기</button>
+  </header>
+  <noscript>이 파일을 JavaScript가 활성화된 브라우저에서 열어 주세요.</noscript>
+  <p id="error" role="alert"></p>
+  <div id="review" hidden>
+    <section aria-label="검수 진행">
+      <div class="header"><span id="position"></span><span id="count"></span></div>
+      <progress id="progress" aria-label="검수를 마친 문항 수"></progress>
+      <nav class="nav" aria-label="문항 이동">
+        <button id="prev" type="button">이전</button>
+        <button id="next-open" type="button">다음 미검수 문항</button>
+        <button id="next" type="button">다음</button>
+      </nav>
+    </section>
+    <section aria-labelledby="question-title">
+      <h2 id="question-title" tabindex="-1">질문</h2><p id="question" class="text prompt" dir="auto"></p>
+      <button id="zoom-open" class="image-button" type="button" aria-label="검수 이미지 확대" aria-haspopup="dialog"><img id="photo" alt="현재 문항의 원본 이미지"></button>
+      <p class="small zoom-hint">이미지를 누르면 확대해서 볼 수 있습니다.</p>
+      <div class="answers">
+        <div class="answer"><h2>원천 정답</h2><p id="reference" class="text" dir="auto"></p></div>
+        <div class="answer"><h2>Teacher 응답</h2><p id="teacher" class="text" dir="auto"></p></div>
+      </div>
+      <details id="hint"><summary>AI 예비 의견 보기</summary><p id="advice" class="text"></p></details>
+    </section>
+    <section aria-labelledby="decision-title">
+      <h2 id="decision-title">내 판정</h2>
+      <p id="saved" class="small"></p>
+      <div class="fields">
+        <label><span class="field-title">검수자</span><input id="reviewer" autocomplete="off" placeholder="본인 이름 또는 식별자"></label>
+        <label><span class="field-title">질문 유형</span>
+          <select id="mode">
+            <option value="">유형 선택</option>
+            <option value="freeform">자유형 응답</option>
+            <option value="ocr">이미지 속 글자 읽기 (OCR)</option>
+            <option value="count">수량</option>
+            <option value="choice">객관식</option>
+          </select>
+        </label>
+      </div>
+      <div class="choices">
+        <button id="accept" type="button" class="accept" disabled>채택</button>
+        <button id="reject" type="button" class="reject" disabled>제외</button>
+      </div>
+      <button id="undo" type="button" hidden>이 문항 판정 취소</button>
+      <p id="status" role="status" aria-live="polite"></p>
+      <p class="small">검수한 문항만 JSONL 파일로 내려받습니다. 창을 닫기 전에 결과를 저장해 주세요.</p>
+      <p id="storage-warning" role="status"></p>
+    </section>
+  </div>
+</main>
+<dialog id="zoom" aria-label="이미지 확대 보기">
+  <div class="zoomtools"><span>이미지 확대 보기</span><button id="zoom-level" type="button">2배 확대</button><button id="zoom-close" type="button">닫기</button></div>
+  <div id="canvas"><img id="enlarged" alt="확대한 원본 이미지"></div>
+</dialog>
+<script type="application/json" id="review-data">__REVIEW_DATA__</script>
+<script>
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const modes = new Set(["freeform", "ocr", "count", "choice"]);
+  const labels = {accepted: "채택", rejected: "제외"};
+  const adviceLabels = {accept: "채택 권고", reject: "제외 권고", uncertain: "판단 유보"};
+  function run() {
+    const {batch, items} = JSON.parse(byId("review-data").textContent);
+    if (typeof batch !== "string" || !Array.isArray(items) || !items.length) throw Error("검수할 문항이 없습니다.");
+    const keys = new Set();
+    for (const item of items) {
+      if (typeof item.review_key !== "string" || !item.review_key || keys.has(item.review_key)
+          || !["prompt","answer","teacher_answer","image"].every(k => typeof item[k] === "string")
+          || !/^data:image\/(png|jpeg|webp|gif|avif);base64,/i.test(item.image)) {
+        throw Error("문항 키 또는 내장 이미지가 올바르지 않습니다.");
+      }
+      keys.add(item.review_key);
+    }
+
+    const storageKey = "mini-motif-teacher-review-v1/" + batch + "/" + items[0].review_key;
+    const identity = items.map(i => i.review_key);
+    const records = new Map();
+    let current = 0;
+    let reviewer = "";
+    function record(row) {
+      return {review_key: row.review_key, decision: row.decision, reviewer: row.reviewer.trim(), confirmed_mode: row.confirmed_mode};
+    }
+    function ordered() {
+      return items.map(i => records.get(i.review_key)).filter(Boolean);
+    }
+    function storageWarning() {
+      byId("storage-warning").textContent = "이 브라우저에서 임시 저장을 사용할 수 없습니다. 검수한 결과를 파일로 자주 내려받아 주세요.";
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && JSON.stringify(saved.keys) === JSON.stringify(identity)) {
+        for (const row of saved.records || []) {
+          if (row && keys.has(row.review_key) && Object.hasOwn(labels, row.decision) && modes.has(row.confirmed_mode)
+              && typeof row.reviewer === "string" && row.reviewer.trim()) records.set(row.review_key, record(row));
+        }
+        reviewer = typeof saved.reviewer === "string" ? saved.reviewer : "";
+        if (Number.isInteger(saved.current) && saved.current >= 0 && saved.current < items.length) current = saved.current;
+      }
+    } catch (_) { storageWarning(); }
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({keys:identity, current, reviewer, records:ordered()}));
+      } catch (_) { storageWarning(); }
+    }
+    function ready() {
+      const disabled = !byId("reviewer").value.trim() || !modes.has(byId("mode").value);
+      byId("accept").disabled = disabled;
+      byId("reject").disabled = disabled;
+    }
+    function render(message = "", focus = false) {
+      const item = items[current], previous = records.get(item.review_key);
+      byId("position").textContent = "문항 " + (current + 1) + " / " + items.length;
+      byId("count").textContent = "검수 완료 " + records.size + " / " + items.length;
+      byId("progress").max = items.length;
+      byId("progress").value = records.size;
+      byId("prev").disabled = current === 0;
+      byId("next").disabled = current === items.length - 1;
+      byId("next-open").disabled = !items.some((x,i) => i !== current && !records.has(x.review_key));
+      byId("download").disabled = !records.size;
+      byId("question").textContent = item.prompt;
+      byId("reference").textContent = item.answer;
+      byId("teacher").textContent = item.teacher_answer;
+      byId("photo").src = item.image;
+      byId("hint").open = false;
+      byId("hint").hidden = !Object.hasOwn(adviceLabels,item.recommendation);
+      byId("advice").textContent = byId("hint").hidden ? "" : adviceLabels[item.recommendation] + " · " + (item.reason || "");
+      byId("saved").textContent = previous ? "저장된 판정 · " + labels[previous.decision] + " · " + previous.reviewer : "아직 판정하지 않은 문항입니다.";
+      byId("reviewer").value = previous ? previous.reviewer : reviewer;
+      byId("mode").value = previous ? previous.confirmed_mode : "";
+      byId("undo").hidden = !previous;
+      byId("status").textContent = message;
+      ready();
+      if (focus) byId("question-title").focus();
+    }
+    function visit(i, message) {
+      current = i;
+      persist();
+      render(message, true);
+    }
+    function nextOpen() {
+      for (let offset = 1; offset < items.length; offset++) {
+        const i = (current + offset) % items.length;
+        if (!records.has(items[i].review_key)) return i;
+      }
+      return -1;
+    }
+    function decide(decision) {
+      const mode = byId("mode").value, author = byId("reviewer").value.trim();
+      if (!modes.has(mode) || !author) return;
+      reviewer = author;
+      const key = items[current].review_key;
+      const previous = records.has(key);
+      records.set(key, record({review_key:key, decision, reviewer:author, confirmed_mode:mode}));
+      const message = (current + 1) + "번 문항을 " + labels[decision] + "으로 저장했습니다.";
+      const next = nextOpen();
+      if (!previous && next !== -1) visit(next, message);
+      else {
+        persist();
+        render(message + (records.size === items.length ? " 모든 문항의 검수 결과를 내려받을 수 있습니다." : ""));
+      }
+    }
+    byId("reviewer").addEventListener("input", () => { reviewer = byId("reviewer").value; ready(); });
+    byId("mode").addEventListener("change", ready);
+    byId("accept").onclick = () => decide("accepted");
+    byId("reject").onclick = () => decide("rejected");
+    byId("undo").onclick = () => {
+      records.delete(items[current].review_key);
+      persist();
+      render("이 문항의 판정을 취소했습니다.");
+    };
+    byId("prev").onclick = () => { if (current > 0) visit(current - 1, ""); };
+    byId("next").onclick = () => { if (current + 1 < items.length) visit(current + 1, ""); };
+    byId("next-open").onclick = () => {const i = nextOpen(); if (i !== -1) visit(i, "");};
+    byId("download").onclick = () => {
+      if (!records.size) return;
+      const lines = ordered().map(r => JSON.stringify(r)).join("\n") + "\n";
+      const url = URL.createObjectURL(new Blob([lines],{type:"application/x-ndjson;charset=utf-8"}));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "teacher-review-" + (batch.replace(/[^a-zA-Z0-9가-힣._-]+/g,"-").slice(0,96) || "batch") + "-" + records.size + ".jsonl";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url),60000);
+    };
+    const dialog = byId("zoom");
+    let magnified = false;
+    function resizeImage() {
+      const image = byId("enlarged");
+      image.style.width = magnified ? "200%" : "100%";
+      byId("zoom-level").textContent = magnified ? "화면 너비에 맞춤" : "2배 확대";
+      byId("canvas").scrollTo(0,0);
+    }
+    byId("zoom-open").onclick = () => {
+      byId("enlarged").src = items[current].image;
+      magnified = false;
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open","");
+      resizeImage();
+      byId("zoom-close").focus();
+    };
+    byId("zoom-close").onclick = () => {
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+      byId("zoom-open").focus();
+    };
+    byId("zoom-level").onclick = () => { magnified = !magnified; resizeImage(); };
+    byId("batch").textContent = "검수 묶음 " + (/^[a-f0-9]{64}$/i.test(batch) ? batch.slice(0,12) : batch);
+    byId("review").hidden = false;
+    render();
+  }
+  try { run(); }
+  catch (error) { byId("error").textContent = "검수 파일을 열 수 없습니다. " + error.message; }
+})();
+</script>
+</body>
+</html>

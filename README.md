@@ -179,6 +179,15 @@ Teacher가 검수 요청을 생성하면 노트북의 그래픽 세션에서 다
 .venv-tools/vlm-python/bin/python scripts/review_teacher.py
 ```
 
+원격 터미널에서는 AI 의견이 있는 미검수 문항만 HTML로 내보낼 수 있다. 첫 30문항 파일은 `runs/browser-review/teacher-review-30.html`에 있다. 파일을 검수자 기기로 내려받아 브라우저에서 열면 이미지 확대, AI 의견 확인, 사람 판정과 부분 결과 저장이 가능하다. **검수 결과 내려받기**로 저장한 JSONL을 서버로 가져와 다음 명령으로 반영한다.
+
+```bash
+.venv-tools/vlm-python/bin/python scripts/export_teacher_review.py --output runs/browser-review/teacher-review-30.html
+.venv-tools/vlm-python/bin/python scripts/import_teacher_review.py /path/to/downloaded-decisions.jsonl
+```
+
+이미 같은 판정을 가져온 문항은 건너뛰며, 출처가 다른 키나 충돌하는 판정은 파일 단위로 거부한다.
+
 ### 최종 결과표와 제출 파일
 
 [170M 시점 진행 발표자료](results/progress-170m.pptx)에는 Vision 13개 모델의 검증 결과와 CP-1의 토큰별 손실 곡선이 있다.
