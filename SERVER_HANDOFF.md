@@ -14,7 +14,7 @@ RTX 5070이 장착된 Ubuntu 26.04.1 LTS 노트북에서 **Mini-Motif-VL 연구�
 
 - 원천 정답 manifest는 `data-cache/multimodal/cp5-source.jsonl`이다. `.venv-tools/vlm-python/bin/python -m data.cp5_source --verify`로 토크나이저와 데이터·표본 순서·예산을 확인한다. 총 2,000개 고유 이미지 그룹, 106,463 targets, 125 updates다. [원천 데이터 감사](results/cp5-source.json)
 - Full SFT는 `bash scripts/run_cp5_full.sh`로 별도 실행·재개한다. 진행 상황은 `tail -F runs/extra_sft-c4-latest.log`로 본다.
-- LoRA 세부값은 승인 대기 상태다. 승인 후 `bash scripts/run_cp5_and_evaluation.sh`를 실행하면 완료된 Full 체크포인트를 검증·재사용하고 LoRA, 최종 평가와 제출 파일 생성을 이어간다. LoRA 로그는 `runs/lora-c4-latest.log`, 각 분기의 원시 지표와 체크포인트는 `runs/vlm-series-20261128/{extra_sft,lora}-c4/` 아래에 있다. [학습 설정](configs/multimodal/stages.json)
+- 12월 1일에 Decoder 12층의 GDLA 투영 60개에 적용할 rank 8, alpha 16, dropout 0을 승인했다. `bash scripts/run_cp5_and_evaluation.sh`를 실행하면 완료된 Full 체크포인트를 검증·재사용하고 LoRA, 최종 평가와 제출 파일 생성을 이어간다. LoRA 로그는 `runs/lora-c4-latest.log`, 각 분기의 원시 지표와 체크포인트는 `runs/vlm-series-20261128/{extra_sft,lora}-c4/` 아래에 있다. [학습 설정](configs/multimodal/stages.json)
 
 11월 29일 인수인계 당시 CP-1의 실시간 로그는 `runs/cp1-latest.log`였으며 멀티모달 데이터는 대용량 볼륨의 `multimodal-canonical-v2`에 고정했다. 저장소에서 같은 입력을 `data-cache/multimodal`로 읽는다.
 

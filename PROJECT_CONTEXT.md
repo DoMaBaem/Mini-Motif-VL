@@ -66,7 +66,7 @@ AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제�
 8. 같은 C4 CP-4에서 Full SFT와 LoRA SFT로 분기한다. 기존 Train에서 관측한 이미지 그룹 중 해당 이미지의 Joint·SFT에 쓰지 않은 질문을 뽑고 외부 금지 질문 및 평가 이미지 그룹을 제외했다. 두 분기 모두 `cp5-source.jsonl`의 원천 답변과 EOS를 학습한다. 한국어 VQA 1,400개, 영어 VQA·TextVQA·DocVQA 각 200개, 2,000개 고유 이미지 그룹이다. Seed 42의 질문 순서와 누적 target 수, LR 스케줄, 공통 VAL을 고정해 1 epoch에 각각 106,463 targets와 125회 업데이트를 사용한다. [감사 결과](results/cp5-source.json)
 
    - Full SFT는 Student 전체 179,585,128개 파라미터를 갱신한다.
-   - LoRA 제안값은 rank 8, alpha 16, dropout 0이다. 12개 GDLA 블록의 `q_down`, `q_up`, `kv_down`, `kv_up`, `out`에 적용하면 학습 파라미터는 466,944개다. 원래 파라미터와 expert routing bias를 동결하고 CE·auxiliary·expert 지표를 기록한다. 사용자의 세부 설정 승인 후 실행한다. [설정 파일](configs/multimodal/stages.json)
+   - 승인된 LoRA 설정은 rank 8, alpha 16, dropout 0이다. 12개 GDLA 블록의 `q_down`, `q_up`, `kv_down`, `kv_up`, `out`에 적용하면 학습 파라미터는 466,944개다. 원래 파라미터와 expert routing bias를 동결하고 CE·auxiliary·expert 지표를 기록한다. [설정 파일](configs/multimodal/stages.json)
    - 공통 VAL 1,000개에서 CP-3·4·5-Full·5-LoRA의 최종 응답 CE를 비교해 데모 체크포인트를 선정한다.
 
 9. 최종 평가/분석/데모. 모든 Test 최종 선택 후 1회; 결과를 보고 구조 재선정 금지.

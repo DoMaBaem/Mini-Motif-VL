@@ -137,9 +137,9 @@ Alignment의 한국어·영어 지시문은 `configs/multimodal/caption-prompts.
 | 분기 | 갱신 대상 | 학습 파라미터 |
 |---|---|---:|
 | Full SFT (`extra_sft`) | Vision, Connector, Decoder 전체 | 179,585,128 |
-| LoRA SFT (`lora`, 세부 설정 승인 대기) | 디코더 12층의 GDLA Q 입력·확장, 공유 K/V 입력·확장, 출력 투영의 어댑터 | 제안 설정 기준 466,944 |
+| LoRA SFT (`lora`) | 디코더 12층의 GDLA Q 입력·확장, 공유 K/V 입력·확장, 출력 투영의 어댑터 | 466,944 |
 
-LoRA의 제안값은 rank 8, alpha 16, dropout 0이다. 다섯 투영은 `q_down`, `q_up`, `kv_down`, `kv_up`, `out`이며 원래 가중치와 expert routing bias를 동결한다. Full SFT는 독립적으로 실행할 수 있다. LoRA 실행은 사용자가 세부 설정을 승인하고 설정 파일에 그 결정이 반영된 뒤 가능하다. [단계별 설정](configs/multimodal/stages.json)
+승인된 LoRA 설정은 rank 8, alpha 16, dropout 0이다. 다섯 투영은 `q_down`, `q_up`, `kv_down`, `kv_up`, `out`이며 원래 가중치와 expert routing bias를 동결한다. Full SFT는 독립적으로 실행할 수 있다. [단계별 설정](configs/multimodal/stages.json)
 
 ```bash
 # 확정된 원천 manifest와 tokenizer를 대조한다.
@@ -149,7 +149,7 @@ bash scripts/run_cp5_full.sh
 tail -F runs/extra_sft-c4-latest.log
 ```
 
-승인 이후 `bash scripts/run_cp5_and_evaluation.sh`는 완료된 Full SFT를 재사용하고 LoRA SFT, 최종 평가, 데모와 제출 파일 생성을 이어간다. 분기별 원시 기록은 기본 `runs/vlm-series-20261128/{extra_sft,lora}-c4/` 아래의 실행별 `run.json`과 `metrics.jsonl`에 남는다. 최종 파일 이름은 `cp-5-sft.pt`와 `cp-5-lora.pt`다. 데모는 CP-3·4와 두 CP-5 중 공통 VAL 1,000개에서 응답 CE가 가장 낮은 체크포인트로 결정한다. 최종 LoRA 가중치는 기본 Student에 병합해 같은 데모 명령을 사용한다.
+`bash scripts/run_cp5_and_evaluation.sh`는 완료된 Full SFT를 재사용하고 LoRA SFT, 최종 평가, 데모와 제출 파일 생성을 이어간다. 분기별 원시 기록은 기본 `runs/vlm-series-20261128/{extra_sft,lora}-c4/` 아래의 실행별 `run.json`과 `metrics.jsonl`에 남는다. 최종 파일 이름은 `cp-5-sft.pt`와 `cp-5-lora.pt`다. 데모는 CP-3·4와 두 CP-5 중 공통 VAL 1,000개에서 응답 CE가 가장 낮은 체크포인트로 결정한다. 최종 LoRA 가중치는 기본 Student에 병합해 같은 데모 명령을 사용한다.
 
 ### Vision 진단
 
