@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-12-01 05:00 KST — C4 LoRA SFT 완료 및 데모 모델 선정
+
+- Decoder 12층의 GDLA 투영 60곳에서 rank 8, alpha 16, dropout 0으로 학습했다. 실제 가중치 SHA-256, 부모 모델, 원천 문답 및 순서, 응답 마스크가 반영된 노출 순서, LR 일정, 마지막 VAL과 저장 기록을 대조했다. 두 분기는 동일한 Instruction SFT 모델에서 각각 2,000문항·106,463 유효 응답 토큰·125회 업데이트를 완료했다. [분기 비교](results/vlm-20261128/cp5-comparison.json)
+- 공통 VAL 1,000문항(21,675 유효 토큰)에서 LoRA의 최종 task CE는 3.603230, auxiliary loss는 0.00164862였다. 시작 모델(3.603278) 대비 0.000048 감소했고 Full SFT(3.599545)보다 0.003685 높았다. 동일 VAL에서 Joint, Instruction SFT, Full SFT, LoRA SFT 중 최저 CE를 기록한 Full SFT를 데모 모델로 선정했다. [LoRA 과제별 결과](results/vlm-20261128/lora-c4.json) · [학습 곡선](results/vlm-20261128/curves/lora-c4/loss.png) · [데모 선정 기록](results/vlm-20261128/demo-selection.json)
+- 첫 업데이트 시작부터 마지막 저장까지 30분 02.50초(0.500693 GPU h), 업데이트에 쓴 시간은 618.41초(응답 172.16 tokens/s)였다. 검증과 저장은 각 20회였다. 최대 VRAM은 할당 0.963 GiB, 예약 1.770 GiB였다. 학습 파라미터 466,944개, 병합 후 추론 파라미터 179,585,128개, 추론용 가중치·버퍼 685.06 MiB. Full SFT는 같은 기준으로 0.590458 GPU h, 119.40 tokens/s, 최대 할당 VRAM 3.444 GiB였다.
+- 학습 커밋 `ae738fb50bf0d79422bfc4b2def7b3889cbe1435`, 진입점 `bash scripts/run_cp5_and_evaluation.sh`. 학습 명령 `.venv-tools/vlm-python/bin/python -m training.multimodal --stage lora --data data-cache/multimodal --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --runs runs/vlm-series-20261128/lora-c4 --parent runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt`. 콘솔 `runs/lora-c4-console-Bg7EObzR/console.log`, 실행 폴더 `runs/vlm-series-20261128/lora-c4/cp-5-lora-a1e1c1dac395/`. 원시 로그 `metrics.jsonl`, 최종 파일 `cp-5-lora.pt`, SHA-256 `58bc2a836aea672a0e024d8df3fe244675b99e0ea4ac1b32338b13e03fda3dce`. 최종 평가 대기열은 05:01 KST에 내부 Vision Test에 진입했다.
+
 ## 2026-12-01 04:29 KST — C4 Full SFT 1 epoch 완료
 
 - 같은 C4 Instruction SFT 모델에서 179,585,128개 파라미터를 전체 미세조정했다. 고정 원천 문답 2,000건을 각각 한 번 학습해 응답 106,463 targets, 125회 업데이트를 완료했다. 학습 순서·토큰 수와 부모 가중치가 사전 검증값과 일치했다. [Full SFT 결과](results/vlm-20261128/extra_sft-c4.json) · [구간별 CE](results/vlm-20261128/curves/extra_sft-c4/interval-ce.csv) · [학습 곡선](results/vlm-20261128/curves/extra_sft-c4/loss.png)
