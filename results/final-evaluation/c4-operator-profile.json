@@ -1,0 +1,68 @@
+{
+  "checkpoint": "runs/c4-full-20261128T001549Z-45f517c8/cp-1-vision-c4.pt",
+  "checkpoint_sha256": "39120a5fd3ca4697bab64aada9997ca0a22a17de9cee50f0013d570efaf793d3",
+  "step": 18750,
+  "code": "1e6570648da88a638c02db96fee4b1b51fe1dc2a",
+  "analysis_sha256": "7485ba03956dbc4a08dfe09d3213a0e66d7ed3a30521d7c29fe733e6fd0fac88",
+  "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "torch": "2.7.1+cu128",
+  "backend": "FLASH_ATTENTION",
+  "batch": 16,
+  "input_hw": [
+    224,
+    224
+  ],
+  "dtype": "bf16 autocast",
+  "warmup": 20,
+  "repeats": 100,
+  "measurement": "Isolated operator CUDA events on checkpoint activations from resident synthetic RGB, Seed 42.",
+  "operators": {
+    "L7.attention.window": {
+      "median_us": 734.5600128173828,
+      "p95_us": 738.6239767074585,
+      "mean_us": 729.1331195831299,
+      "samples": 100
+    },
+    "L8.attention.global": {
+      "median_us": 691.6800141334534,
+      "p95_us": 695.2319741249084,
+      "mean_us": 692.4448025226593,
+      "samples": 100
+    },
+    "L8.ffn": {
+      "median_us": 912.9120111465454,
+      "p95_us": 958.8159918785095,
+      "mean_us": 928.3196794986725,
+      "samples": 100
+    },
+    "L8.attention_mapping": {
+      "median_us": 873.9200234413147,
+      "p95_us": 1056.2880039215088,
+      "mean_us": 908.3132779598236,
+      "samples": 100
+    },
+    "L8.ffn_mapping": {
+      "median_us": 869.7600066661835,
+      "p95_us": 873.9519715309143,
+      "mean_us": 870.0566393136978,
+      "samples": 100
+    },
+    "residual_post_mix": {
+      "median_us": 213.24799954891205,
+      "p95_us": 217.3440009355545,
+      "mean_us": 213.5011200606823,
+      "samples": 100
+    }
+  },
+  "device_kernel_trace": {},
+  "cupti": {
+    "cupti": "12.8.57",
+    "initialize": {
+      "api": "cuptiProfilerInitialize",
+      "code": 2,
+      "status": "CUPTI_ERROR_INVALID_DEVICE"
+    }
+  },
+  "dram_bytes": null,
+  "arithmetic_intensity": null
+}

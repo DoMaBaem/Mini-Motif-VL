@@ -1,0 +1,2575 @@
+{
+  "provenance": {
+    "model": {
+      "checkpoint": "runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt",
+      "sha256": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06",
+      "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c"
+    },
+    "benchmark": {
+      "revisions": {
+        "lmms-lab/textvqa": "9c0699cd19768ac5ab97568f6b3cbac4c0062884",
+        "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+        "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+      },
+      "ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+      "eligible_rows": {
+        "TextVQA": 5000,
+        "DocVQA": 5349,
+        "K-MMBench": 4329
+      },
+      "scoring_rows": {
+        "TextVQA": 1000,
+        "DocVQA": 1000,
+        "K-MMBench": 4329
+      },
+      "distinct_holdout_group_hash_pairs": 5616,
+      "stored_images": 2725,
+      "questions_sha256": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+      "holdout_groups_sha256": "ca9948c0ee4e4ce2731f279b7200f334a8ec36cdd59926bd03764cd9d24e8ddb"
+    },
+    "evaluator": "757f01500c77fd9043611bcea6ad8b012579426b",
+    "torch": "2.7.1+cu128",
+    "transformers": "4.57.1",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "shots": 0,
+    "greedy": true,
+    "timing_scopes": {
+      "end_to_end": "synchronized wall time from PIL image and prompt through decoded text, including input transfers",
+      "preprocessing": "CPU image processing and prompt tokenization, before device transfers",
+      "model": "vision encoding and autoregressive generation on device-resident inputs, before CPU text decoding",
+      "cuda": "CUDA-event model interval including host launch/control gaps between model operations"
+    },
+    "max_new_tokens": {
+      "DocVQA": 64,
+      "TextVQA": 64,
+      "K-MMBench": 8
+    },
+    "implementation": {
+      "evaluation/visual.py": "a16dad02ad462a1453dfa865993efbe4711355533f0248fed5ce3f3e2f7f674c",
+      "evaluation/vqa_metrics.py": "30039e5f059281fd65d21284023fdf64a5a15747b6c491056899bba14970c4ce",
+      "evaluation/smolvlm.py": "1c799c123ebae7983cb5e9030e9a42b9ab1c79f709ef93ff14e611cfff13a6f8",
+      "evaluation/generation_profile.py": "ea99d2a9d7da2174ac7a31d23fc69494eb10d501c19ea20deeea3e5ca22087b5",
+      "demo/generate.py": "6a352f17bbfea7acd4ab180fd10e79d32dc0056b9439f85a2c1ad6ff8d51fb4f",
+      "data/multimodal.py": "759387ad7297295bf8609a9a12d60859b2a18bda77e36edb4097e843ca705a68"
+    }
+  },
+  "metrics": {
+    "DocVQA": {
+      "metric": "ANLS",
+      "score": 0.027295833333333335,
+      "scoring_denominator": 1000,
+      "row_count": 1000,
+      "failure_counts": {},
+      "context_overflow_fraction": 0.0,
+      "generation_timing": {
+        "measurements": 1000,
+        "generated_positions": 5276,
+        "wall_seconds_total": 221.44691595318727,
+        "generated_positions_per_second": 23.82512295233463,
+        "wall_latency_ms_median": 177.29831847827882,
+        "wall_latency_ms_p95": 389.08700376050547,
+        "preprocessing_wall_ms_median": 16.626631491817534,
+        "preprocessing_wall_ms_p95": 18.634652480250224,
+        "model_wall_ms_median": 159.90591648733243,
+        "model_wall_ms_p95": 372.3790622781962,
+        "cuda_elapsed_ms_median": 159.89984130859375,
+        "cuda_elapsed_ms_p95": 372.3720306396484,
+        "model_generated_positions_per_cuda_second": 25.834603243313055,
+        "peak_allocated_bytes": 1106004992,
+        "peak_reserved_bytes": 1210056704
+      }
+    },
+    "K-MMBench": {
+      "metric": "CircularEval",
+      "score": 0.013745704467353952,
+      "scoring_denominator": 1164,
+      "row_count": 4329,
+      "failure_counts": {
+        "invalid_choice": 3918,
+        "context_overflow": 28
+      },
+      "context_overflow_fraction": 0.006468006468006468,
+      "generation_timing": {
+        "measurements": 4301,
+        "generated_positions": 34359,
+        "wall_seconds_total": 1340.2191646114225,
+        "generated_positions_per_second": 25.63685172339847,
+        "wall_latency_ms_median": 308.2843880401924,
+        "wall_latency_ms_p95": 316.1333940224722,
+        "preprocessing_wall_ms_median": 1.4877280918881297,
+        "preprocessing_wall_ms_p95": 1.9893270218744874,
+        "model_wall_ms_median": 306.502306018956,
+        "model_wall_ms_p95": 314.3862870056182,
+        "cuda_elapsed_ms_median": 306.49627685546875,
+        "cuda_elapsed_ms_p95": 314.3785705566406,
+        "model_generated_positions_per_cuda_second": 25.781264906041102,
+        "peak_allocated_bytes": 1168258560,
+        "peak_reserved_bytes": 1503657984
+      }
+    },
+    "TextVQA": {
+      "metric": "VQA_consensus",
+      "score": 0.0633,
+      "scoring_denominator": 1000,
+      "row_count": 1000,
+      "failure_counts": {},
+      "context_overflow_fraction": 0.0,
+      "generation_timing": {
+        "measurements": 1000,
+        "generated_positions": 4535,
+        "wall_seconds_total": 183.38847101526335,
+        "generated_positions_per_second": 24.728926387213043,
+        "wall_latency_ms_median": 161.60489147296175,
+        "wall_latency_ms_p95": 378.19685437134467,
+        "preprocessing_wall_ms_median": 3.8686684565618634,
+        "preprocessing_wall_ms_p95": 5.129225272685289,
+        "model_wall_ms_median": 157.73632150376216,
+        "model_wall_ms_p95": 374.1889533179346,
+        "cuda_elapsed_ms_median": 157.73121643066406,
+        "cuda_elapsed_ms_p95": 374.18329162597655,
+        "model_generated_positions_per_cuda_second": 25.311105473461193,
+        "peak_allocated_bytes": 1113225216,
+        "peak_reserved_bytes": 1503657984
+      }
+    }
+  },
+  "evidence": {
+    "row_count": 6329,
+    "responses_sha256": "b23c75197841ea48c92fb06756939201dbb2646a0d9424e13a8cf2ce310c66b8"
+  },
+  "generation_profile": {
+    "scope": "Batch-one greedy generation",
+    "timing_scopes": {
+      "end_to_end": "synchronized wall time from PIL image and prompt through decoded text, including input transfers",
+      "preprocessing": "CPU image processing and prompt tokenization, before device transfers",
+      "model": "vision encoding and autoregressive generation on device-resident inputs, before CPU text decoding",
+      "cuda": "CUDA-event model interval including host launch/control gaps between model operations"
+    },
+    "image": "synthetic red square",
+    "image_wh": [
+      256,
+      192
+    ],
+    "prompt": "What color is the square? Answer briefly.",
+    "max_new_tokens": 64,
+    "warmup": 20,
+    "repeats": 100,
+    "samples": [
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008169669890776277,
+        "model_wall_seconds": 0.15747654100414366,
+        "cuda_elapsed_ms": 157.4707794189453,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15849611000157893,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007293220842257142,
+        "model_wall_seconds": 0.158233275054954,
+        "cuda_elapsed_ms": 158.22787475585938,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15916043997276574,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007997349603101611,
+        "model_wall_seconds": 0.1607007069978863,
+        "cuda_elapsed_ms": 160.6952667236328,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1617289010901004,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000732218031771481,
+        "model_wall_seconds": 0.15705719299148768,
+        "cuda_elapsed_ms": 157.05206298828125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15799895499367267,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007688169134780765,
+        "model_wall_seconds": 0.15638193301856518,
+        "cuda_elapsed_ms": 156.37767028808594,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15735460305586457,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007783030159771442,
+        "model_wall_seconds": 0.1567836090689525,
+        "cuda_elapsed_ms": 156.77874755859375,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15776895196177065,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007844259962439537,
+        "model_wall_seconds": 0.15633918205276132,
+        "cuda_elapsed_ms": 156.33401489257812,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15733193000778556,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007944649551063776,
+        "model_wall_seconds": 0.15542378998361528,
+        "cuda_elapsed_ms": 155.41836547851562,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15640774101484567,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007812599651515484,
+        "model_wall_seconds": 0.15638135105837137,
+        "cuda_elapsed_ms": 156.37596130371094,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15734480402898043,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007456029998138547,
+        "model_wall_seconds": 0.15613291400950402,
+        "cuda_elapsed_ms": 156.12728881835938,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1570842240471393,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007772119715809822,
+        "model_wall_seconds": 0.1561473309993744,
+        "cuda_elapsed_ms": 156.14093017578125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15711663500405848,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008544879965484142,
+        "model_wall_seconds": 0.15609645599033684,
+        "cuda_elapsed_ms": 156.09219360351562,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15712810610421002,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007346519269049168,
+        "model_wall_seconds": 0.15585076296702027,
+        "cuda_elapsed_ms": 155.84544372558594,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15675839001778513,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007220279658213258,
+        "model_wall_seconds": 0.1557025850052014,
+        "cuda_elapsed_ms": 155.69757080078125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1565968069480732,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007324679754674435,
+        "model_wall_seconds": 0.1558452129829675,
+        "cuda_elapsed_ms": 155.8399658203125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1567471690941602,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007344920886680484,
+        "model_wall_seconds": 0.15621236304286867,
+        "cuda_elapsed_ms": 156.20687866210938,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15712407906539738,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007434389553964138,
+        "model_wall_seconds": 0.15536712401080877,
+        "cuda_elapsed_ms": 155.3618927001953,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15628355799708515,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007306440966203809,
+        "model_wall_seconds": 0.15639574802480638,
+        "cuda_elapsed_ms": 156.3904266357422,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1573004899546504,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007427070522680879,
+        "model_wall_seconds": 0.15570497896987945,
+        "cuda_elapsed_ms": 155.69900512695312,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15664361405652016,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008138309931382537,
+        "model_wall_seconds": 0.15544889809098095,
+        "cuda_elapsed_ms": 155.4436798095703,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.156448247958906,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007323180325329304,
+        "model_wall_seconds": 0.1564713199622929,
+        "cuda_elapsed_ms": 156.46620178222656,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15737726399675012,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007318870630115271,
+        "model_wall_seconds": 0.1557939969934523,
+        "cuda_elapsed_ms": 155.7888946533203,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15669707604683936,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007242320571094751,
+        "model_wall_seconds": 0.1565030599012971,
+        "cuda_elapsed_ms": 156.49801635742188,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1573962609982118,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007122589740902185,
+        "model_wall_seconds": 0.20191822189372033,
+        "cuda_elapsed_ms": 201.91180419921875,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.2028320609824732,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008219860028475523,
+        "model_wall_seconds": 0.15636053297203034,
+        "cuda_elapsed_ms": 156.3555908203125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15736592409666628,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007337300339713693,
+        "model_wall_seconds": 0.155853918986395,
+        "cuda_elapsed_ms": 155.8488311767578,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15676174697000533,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007429969264194369,
+        "model_wall_seconds": 0.15662229503504932,
+        "cuda_elapsed_ms": 156.6161346435547,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1575679329689592,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007276280084624887,
+        "model_wall_seconds": 0.1565194909926504,
+        "cuda_elapsed_ms": 156.51446533203125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1574373779585585,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007494899909943342,
+        "model_wall_seconds": 0.15642440202645957,
+        "cuda_elapsed_ms": 156.4193878173828,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1573478999780491,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000727939885109663,
+        "model_wall_seconds": 0.1564079119125381,
+        "cuda_elapsed_ms": 156.40261840820312,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15731779299676418,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007751679513603449,
+        "model_wall_seconds": 0.15618031308986247,
+        "cuda_elapsed_ms": 156.1748504638672,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15713203395716846,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007395109860226512,
+        "model_wall_seconds": 0.1550886690383777,
+        "cuda_elapsed_ms": 155.0834503173828,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15600773808546364,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007567730499431491,
+        "model_wall_seconds": 0.15572085906751454,
+        "cuda_elapsed_ms": 155.71559143066406,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15665502601768821,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007540079532191157,
+        "model_wall_seconds": 0.15566606598440558,
+        "cuda_elapsed_ms": 155.66070556640625,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15659885993227363,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.00075040094088763,
+        "model_wall_seconds": 0.1556353580672294,
+        "cuda_elapsed_ms": 155.63027954101562,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15655816404614598,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000726445927284658,
+        "model_wall_seconds": 0.15588825393933803,
+        "cuda_elapsed_ms": 155.88294982910156,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15678659395780414,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007248730398714542,
+        "model_wall_seconds": 0.1552388819400221,
+        "cuda_elapsed_ms": 155.23362731933594,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15613326500169933,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007439589826390147,
+        "model_wall_seconds": 0.15636525198351592,
+        "cuda_elapsed_ms": 156.36009216308594,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15728416002821177,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007289809873327613,
+        "model_wall_seconds": 0.15711675502825528,
+        "cuda_elapsed_ms": 157.1117401123047,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15803572302684188,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008009070297703147,
+        "model_wall_seconds": 0.15550500294193625,
+        "cuda_elapsed_ms": 155.50051879882812,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15649551595561206,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007790760137140751,
+        "model_wall_seconds": 0.15592026396188885,
+        "cuda_elapsed_ms": 155.91488647460938,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15688649204093963,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007568539585918188,
+        "model_wall_seconds": 0.15512727200984955,
+        "cuda_elapsed_ms": 155.1222686767578,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15606323396787047,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007372070103883743,
+        "model_wall_seconds": 0.15636912896297872,
+        "cuda_elapsed_ms": 156.36373901367188,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15728012204635888,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007402030751109123,
+        "model_wall_seconds": 0.15554672095458955,
+        "cuda_elapsed_ms": 155.54156494140625,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1564618629636243,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000765020027756691,
+        "model_wall_seconds": 0.15603318600915372,
+        "cuda_elapsed_ms": 156.02761840820312,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1569757889956236,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007368159713223577,
+        "model_wall_seconds": 0.16922585398424417,
+        "cuda_elapsed_ms": 169.2190399169922,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1701746580656618,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008487369632348418,
+        "model_wall_seconds": 0.15633000491652638,
+        "cuda_elapsed_ms": 156.32473754882812,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15738029999192804,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007386399665847421,
+        "model_wall_seconds": 0.1564899650402367,
+        "cuda_elapsed_ms": 156.4845428466797,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1574021209962666,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007268179906532168,
+        "model_wall_seconds": 0.15544122306164354,
+        "cuda_elapsed_ms": 155.43289184570312,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1564143339637667,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0009027379564940929,
+        "model_wall_seconds": 0.15666287089698017,
+        "cuda_elapsed_ms": 156.6579132080078,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15776410198304802,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007538578938692808,
+        "model_wall_seconds": 0.15682929393369704,
+        "cuda_elapsed_ms": 156.82342529296875,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1577774879988283,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007919090567156672,
+        "model_wall_seconds": 0.15670834702905267,
+        "cuda_elapsed_ms": 156.70326232910156,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15768379101064056,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007643980206921697,
+        "model_wall_seconds": 0.15596967691089958,
+        "cuda_elapsed_ms": 155.96441650390625,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1569112780271098,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007456429302692413,
+        "model_wall_seconds": 0.15717138804029673,
+        "cuda_elapsed_ms": 157.1663360595703,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15811191697139293,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007262059953063726,
+        "model_wall_seconds": 0.15644707495812327,
+        "cuda_elapsed_ms": 156.44195556640625,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15734752907883376,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007368660299107432,
+        "model_wall_seconds": 0.15693951095454395,
+        "cuda_elapsed_ms": 156.93417358398438,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15785803901962936,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007478269981220365,
+        "model_wall_seconds": 0.15682244102936238,
+        "cuda_elapsed_ms": 156.81651306152344,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15776773006655276,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008038920350372791,
+        "model_wall_seconds": 0.15665241098031402,
+        "cuda_elapsed_ms": 156.6472625732422,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1576418230542913,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000737707014195621,
+        "model_wall_seconds": 0.15643351001199335,
+        "cuda_elapsed_ms": 156.4283447265625,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15735073504038155,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007514940807595849,
+        "model_wall_seconds": 0.15632480499334633,
+        "cuda_elapsed_ms": 156.3206024169922,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15726708702277392,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000737707014195621,
+        "model_wall_seconds": 0.1558148650219664,
+        "cuda_elapsed_ms": 155.80953979492188,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15674881299491972,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008046840084716678,
+        "model_wall_seconds": 0.15551826800219715,
+        "cuda_elapsed_ms": 155.51315307617188,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15651358000468463,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007730140350759029,
+        "model_wall_seconds": 0.15608989307656884,
+        "cuda_elapsed_ms": 156.08473205566406,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1570482059614733,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007597589865326881,
+        "model_wall_seconds": 0.15732294297777116,
+        "cuda_elapsed_ms": 157.31753540039062,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1582652849610895,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007450819248333573,
+        "model_wall_seconds": 0.1562506560003385,
+        "cuda_elapsed_ms": 156.24525451660156,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1571720689535141,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007363649783656001,
+        "model_wall_seconds": 0.15636234602425247,
+        "cuda_elapsed_ms": 156.35752868652344,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15727184701245278,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007512029260396957,
+        "model_wall_seconds": 0.15676834899932146,
+        "cuda_elapsed_ms": 156.7637481689453,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15768632700201124,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007523349486291409,
+        "model_wall_seconds": 0.15621928602922708,
+        "cuda_elapsed_ms": 156.21401977539062,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15714651008602232,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007236009696498513,
+        "model_wall_seconds": 0.15691703895572573,
+        "cuda_elapsed_ms": 156.91033935546875,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15781877597328275,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007819510065019131,
+        "model_wall_seconds": 0.1566730800550431,
+        "cuda_elapsed_ms": 156.66812133789062,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15762976999394596,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007472650613635778,
+        "model_wall_seconds": 0.156237440998666,
+        "cuda_elapsed_ms": 156.23193359375,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.157176416949369,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008252629777416587,
+        "model_wall_seconds": 0.15636136394459754,
+        "cuda_elapsed_ms": 156.35626220703125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15736854902934283,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007265770109370351,
+        "model_wall_seconds": 0.15690459602046758,
+        "cuda_elapsed_ms": 156.89955139160156,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15780876600183547,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0006566459778696299,
+        "model_wall_seconds": 0.1568692090222612,
+        "cuda_elapsed_ms": 156.86422729492188,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15769891999661922,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000752905965782702,
+        "model_wall_seconds": 0.15652695496100932,
+        "cuda_elapsed_ms": 156.52178955078125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15745086292736232,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007377079455181956,
+        "model_wall_seconds": 0.1565354709746316,
+        "cuda_elapsed_ms": 156.5301513671875,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15744091500528157,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007164479466155171,
+        "model_wall_seconds": 0.15597848396282643,
+        "cuda_elapsed_ms": 155.9733428955078,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15687859698664397,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007849759422242641,
+        "model_wall_seconds": 0.1568002289859578,
+        "cuda_elapsed_ms": 156.7948455810547,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15776698803529143,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007651189807802439,
+        "model_wall_seconds": 0.15625818900298327,
+        "cuda_elapsed_ms": 156.25302124023438,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15719680592883378,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007277689874172211,
+        "model_wall_seconds": 0.15747320500668138,
+        "cuda_elapsed_ms": 157.46783447265625,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15837707498576492,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007334689144045115,
+        "model_wall_seconds": 0.15679272508714348,
+        "cuda_elapsed_ms": 156.7874298095703,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15769914002157748,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007172590121626854,
+        "model_wall_seconds": 0.1563928029499948,
+        "cuda_elapsed_ms": 156.387451171875,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15730799501761794,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008057759841904044,
+        "model_wall_seconds": 0.156610943027772,
+        "cuda_elapsed_ms": 156.60592651367188,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15759976394474506,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000741895055398345,
+        "model_wall_seconds": 0.1561970349866897,
+        "cuda_elapsed_ms": 156.19171142578125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15711652499157935,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007534469477832317,
+        "model_wall_seconds": 0.15692201897036284,
+        "cuda_elapsed_ms": 156.9168701171875,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1578495530411601,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007229900220409036,
+        "model_wall_seconds": 0.15689917490817606,
+        "cuda_elapsed_ms": 156.89389038085938,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15779261605348438,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007233909564092755,
+        "model_wall_seconds": 0.15635395993012935,
+        "cuda_elapsed_ms": 156.34889221191406,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15724923403467983,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007095349719747901,
+        "model_wall_seconds": 0.15689480700530112,
+        "cuda_elapsed_ms": 156.88963317871094,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1577768970746547,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007467750692740083,
+        "model_wall_seconds": 0.15624782105442137,
+        "cuda_elapsed_ms": 156.24249267578125,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15716578694991767,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007281199796125293,
+        "model_wall_seconds": 0.15751698799431324,
+        "cuda_elapsed_ms": 157.5116424560547,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15842115902341902,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007453019497916102,
+        "model_wall_seconds": 0.15602502098772675,
+        "cuda_elapsed_ms": 156.01951599121094,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15695641294587404,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008104851003736258,
+        "model_wall_seconds": 0.15616484405472875,
+        "cuda_elapsed_ms": 156.15965270996094,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15715670003555715,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007667830213904381,
+        "model_wall_seconds": 0.15664344397373497,
+        "cuda_elapsed_ms": 156.63804626464844,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1575959559995681,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007449010154232383,
+        "model_wall_seconds": 0.15639349399134517,
+        "cuda_elapsed_ms": 156.3884735107422,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1573313190601766,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.000744661083444953,
+        "model_wall_seconds": 0.15616923209745437,
+        "cuda_elapsed_ms": 156.16319274902344,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1570991319604218,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0008616510313004255,
+        "model_wall_seconds": 0.15586465899832547,
+        "cuda_elapsed_ms": 155.8593292236328,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1569086241070181,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007457829779013991,
+        "model_wall_seconds": 0.1560527830151841,
+        "cuda_elapsed_ms": 156.04762268066406,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15697718202136457,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007514340104535222,
+        "model_wall_seconds": 0.15665437502320856,
+        "cuda_elapsed_ms": 156.6492462158203,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.1575829719658941,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007359650917351246,
+        "model_wall_seconds": 0.1569060990586877,
+        "cuda_elapsed_ms": 156.9007110595703,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15781508898362517,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      },
+      {
+        "input_positions": 63,
+        "visual_positions": 49,
+        "native_context": 512,
+        "frames": 1,
+        "local_crops": 0,
+        "global_frames": 1,
+        "processor_image_hw": [
+          224,
+          224
+        ],
+        "original_wh": [
+          256,
+          192
+        ],
+        "max_new_tokens": 64,
+        "preprocessing_wall_seconds": 0.0007224590517580509,
+        "model_wall_seconds": 0.15571910596918315,
+        "cuda_elapsed_ms": 155.7142791748047,
+        "generated_positions": 4,
+        "generation_wall_seconds": 0.15663803403731436,
+        "peak_allocated_bytes": 1091936768,
+        "peak_reserved_bytes": 1180696576
+      }
+    ],
+    "measurements": 100,
+    "generated_positions": 400,
+    "wall_seconds_total": 15.789637775742449,
+    "generated_positions_per_second": 25.333070060322616,
+    "wall_latency_ms_median": 157.31289400719106,
+    "wall_latency_ms_p95": 158.42490657232702,
+    "preprocessing_wall_ms_median": 0.7451919373124838,
+    "preprocessing_wall_ms_p95": 0.8221498515922576,
+    "model_wall_ms_median": 156.3637990038842,
+    "model_wall_ms_p95": 157.47856335365213,
+    "cuda_elapsed_ms_median": 156.3588104248047,
+    "cuda_elapsed_ms_p95": 157.4728225708008,
+    "model_generated_positions_per_cuda_second": 25.485530891800213,
+    "peak_allocated_bytes": 1091936768,
+    "peak_reserved_bytes": 1180696576
+  }
+}

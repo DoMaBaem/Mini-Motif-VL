@@ -1,5 +1,14 @@
 # Experiment status
 
+## 2026-12-01 07:57 KST — 최종 평가·데모·제출 자료 생성 완료
+
+- 07:56:27 KST에 최종 평가가 종료 코드 0으로 끝났다. ImageNet-100 고정 Test 5,000장의 Top-1은 C4 35.30%, B0 30.36%, DeiT-S/16 27.92%였다. 200M Decoder의 내부 Test 500,000 targets에서 CE는 4.733901이었다. 언어 외부 평가 6,361건을 기록했다. KMMLU 45과목 1,800문항의 과목 평균 정확도는 17.28%였다. [Vision Test](results/final-report/vision-test.csv) · [언어 벤치마크](results/final-report/language-benchmarks.csv)
+- 같은 내부 VLM Test에서 Joint, Instruction SFT, Full SFT, LoRA의 CE는 각각 3.815502, 3.710998, 3.707227, 3.710982였다. 사전에 고정한 공통 VAL CE로 선정한 Full SFT는 동일한 106,463 응답 토큰에서 LoRA보다 Test CE가 0.003755 낮았다. 단일 seed의 관측 차이다. [단계별 내부 Test](results/final-report/post-training.csv) · [분기별 성능과 비용](results/final-report/cp5-comparison.csv)
+- 외부 시각 벤치마크는 5개 모델에서 각각 6,329개 추론 행을 확인했다. Full SFT와 LoRA의 점수(%)는 TextVQA consensus 6.33 / 6.30, DocVQA ANLS 2.76 / 2.73, K-MMBench CircularEval 1.46 / 1.37이었다. K-MMBench는 회전 입력 4,329행을 1,164개 문항 그룹으로 채점했다. Full SFT에서 3,945행은 유효 선택지를 추출할 수 없었고 28행은 문맥 길이를 초과했다. [모델별 점수 및 실패 수](results/final-report/visual-benchmarks.csv)
+- 관측기 이벤트 `final-evaluation-22b3ed2e3b936cbd`를 로컬 outbox, VAL 선정 기록, 실제 Full SFT 가중치 SHA-256 `22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93`과 대조했다. 고정 VAL의 여섯 과제에서 한 개씩 선정한 이미지 ID와 생성 응답이 두 데모 파일에서 일치했다. 한국어·영어 캡션에는 반복이 있고 문자 인식에도 오답이 있다. [실제 데모 응답 6건](results/final-report/demo.json) · [입력·산출물 해시](results/final-report/provenance.json)
+- 실행 진입점 `bash scripts/run_cp5_and_evaluation.sh`, 평가 명령 `.venv-tools/vlm-python/bin/python scripts/run_final_evaluation.py --data data-cache/multimodal`, 집계 명령 `.venv-tools/vlm-python/bin/python -m analysis.final_report --data data-cache/multimodal`. 소스 스냅샷 `dc7546bac3312cee5724e58346ed3b9b40ee931f`. 로그 `runs/final-evaluation-latest.log`, `runs/final-report-latest.log`, 원시 생성·채점 DB `results/final-evaluation/`. 선정 가중치 `runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt`.
+- 12월 1일 내부 목표일에 모델 번들 `runs/vlm-series-20261128/submission/student-demo/`, 소스 ZIP `runs/submission/Mini-Motif-VL-source-dc7546bac331.zip`, 13장 발표 자료와 5분 영상 `runs/submission/Mini-Motif-VL-final.{pptx,mp4}`을 생성했다. ZIP·PPTX 무결성 검사 및 번들 manifest의 개별 파일 SHA-256 대조 통과. 영상 SHA-256 `b91656f54a58448fd6453ca4b61a4f8c9e1f15a0c79cab01bd9a1b2339c3dd56`. 서비스 `mini-motif-final-20261201` 종료 결과 success. 과제 제출 기한은 12월 9일 23:55 KST다.
+
 ## 2026-12-01 05:00 KST — C4 LoRA SFT 완료 및 데모 모델 선정
 
 - Decoder 12층의 GDLA 투영 60곳에서 rank 8, alpha 16, dropout 0으로 학습했다. 실제 가중치 SHA-256, 부모 모델, 원천 문답 및 순서, 응답 마스크가 반영된 노출 순서, LR 일정, 마지막 VAL과 저장 기록을 대조했다. 두 분기는 동일한 Instruction SFT 모델에서 각각 2,000문항·106,463 유효 응답 토큰·125회 업데이트를 완료했다. [분기 비교](results/vlm-20261128/cp5-comparison.json)

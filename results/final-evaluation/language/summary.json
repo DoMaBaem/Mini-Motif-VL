@@ -1,0 +1,403 @@
+{
+  "provenance": {
+    "ids": {
+      "seed": 42,
+      "counts": {
+        "KoBEST": 4561,
+        "KMMLU": 1800,
+        "TextVQA": 1000,
+        "DocVQA": 1000,
+        "K-MMBench": 4329
+      },
+      "revisions": {
+        "skt/kobest_v1": "a5ea15e3ac77ed694b79f6204eb31889a2ba989f",
+        "HAERAE-HUB/KMMLU": "d61b3f19e552c576bf5960dd24289763edc36a88",
+        "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+        "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+      },
+      "input_metadata_sha256": "71a62f6121de2f2a2550d9017f89a8eb813d6f0216cdba486e22e5d0cf012edb",
+      "question_ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+      "selection": "Sort ID strings; Python Random(42).sample within each sampled stratum. KoBEST and K-MMBench use all rows. Source rows are zero indexed."
+    },
+    "harness": "d6de81643928d653435c431bae19945d41d32520",
+    "torch": "2.7.1+cu128",
+    "model": "80694de5de661f60cd3f7c4c3771e4458c56c5607c6660623eb5311453884e69",
+    "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+    "implementation": "982c91bd5b77d6ffe3088d8ffdb57b1c55cc1d946ebde9dbf084fe76da50f05f",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "max_context": 512,
+    "shots": 0,
+    "target_delimiter": " ",
+    "continuation_tokenization": "independent context and continuation, trailing context whitespace on continuation; NFC"
+  },
+  "metrics": {
+    "KMMLU/Accounting": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.175
+    },
+    "KMMLU/Agricultural-Sciences": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.2
+    },
+    "KMMLU/Aviation-Engineering-and-Maintenance": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.25
+    },
+    "KMMLU/Biology": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.125
+    },
+    "KMMLU/Chemical-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.225
+    },
+    "KMMLU/Chemistry": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.3
+    },
+    "KMMLU/Civil-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.075
+    },
+    "KMMLU/Computer-Science": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.125
+    },
+    "KMMLU/Construction": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.0
+    },
+    "KMMLU/Criminal-Law": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.15
+    },
+    "KMMLU/Ecology": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.2
+    },
+    "KMMLU/Economics": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.175
+    },
+    "KMMLU/Education": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.225
+    },
+    "KMMLU/Electrical-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.05
+    },
+    "KMMLU/Electronics-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.125
+    },
+    "KMMLU/Energy-Management": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.3
+    },
+    "KMMLU/Environmental-Science": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.025
+    },
+    "KMMLU/Fashion": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.1
+    },
+    "KMMLU/Food-Processing": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.2
+    },
+    "KMMLU/Gas-Technology-and-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.175
+    },
+    "KMMLU/Geomatics": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.1
+    },
+    "KMMLU/Health": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.225
+    },
+    "KMMLU/Industrial-Engineer": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.175
+    },
+    "KMMLU/Information-Technology": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.15
+    },
+    "KMMLU/Interior-Architecture-and-Design": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.075
+    },
+    "KMMLU/Law": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.225
+    },
+    "KMMLU/Machine-Design-and-Manufacturing": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.1
+    },
+    "KMMLU/Management": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.225
+    },
+    "KMMLU/Maritime-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.25
+    },
+    "KMMLU/Marketing": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.175
+    },
+    "KMMLU/Materials-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.175
+    },
+    "KMMLU/Mechanical-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.1
+    },
+    "KMMLU/Nondestructive-Testing": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.025
+    },
+    "KMMLU/Patent": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.2
+    },
+    "KMMLU/Political-Science-and-Sociology": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.35
+    },
+    "KMMLU/Psychology": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.25
+    },
+    "KMMLU/Public-Safety": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.075
+    },
+    "KMMLU/Railway-and-Automotive-Engineering": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.125
+    },
+    "KMMLU/Real-Estate": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.3
+    },
+    "KMMLU/Refrigerating-Machinery": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.3
+    },
+    "KMMLU/Social-Welfare": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.175
+    },
+    "KMMLU/Taxation": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.25
+    },
+    "KMMLU/Telecommunications-and-Wireless-Technology": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.05
+    },
+    "KMMLU/korean-history": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.125
+    },
+    "KMMLU/math": {
+      "n": 40,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.375
+    },
+    "KoBEST/boolq": {
+      "n": 1404,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.5007122507122507,
+      "macro_f1": 0.3336497389653536
+    },
+    "KoBEST/copa": {
+      "n": 1000,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.489,
+      "macro_f1": 0.48813956260473856
+    },
+    "KoBEST/hellaswag": {
+      "n": 500,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.294,
+      "macro_f1": 0.2910920674266833,
+      "acc_norm": 0.338
+    },
+    "KoBEST/sentineg": {
+      "n": 397,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.49622166246851385,
+      "macro_f1": 0.33164983164983164
+    },
+    "KoBEST/wic": {
+      "n": 1260,
+      "failures": 0,
+      "context_overflow": 0,
+      "overflow_fraction": 0.0,
+      "accuracy": 0.4880952380952381,
+      "macro_f1": 0.328
+    },
+    "KMMLU": {
+      "subjects": 45,
+      "n": 1800,
+      "macro_accuracy": 0.17277777777777778,
+      "failures": 0,
+      "context_overflow": 0
+    }
+  },
+  "evidence": {
+    "row_count": 6361,
+    "responses_sha256": "fefeefd81b87d901c40449c15afbedc262024385be11d641eaa3263aacf36ca0"
+  }
+}

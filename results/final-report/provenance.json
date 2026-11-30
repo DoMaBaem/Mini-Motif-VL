@@ -1,0 +1,1193 @@
+{
+  "selection": {
+    "demo": {
+      "stage": "extra_sft",
+      "checkpoint": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt",
+      "sha256": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+      "metric": "common 1000-example VAL CE",
+      "val_ce": 3.599545495860717
+    },
+    "vision": {
+      "b0": "970dcb6b41b8886713e81e257e26af39cf06fb74fafc7315906b533714707e4f",
+      "c4": "39120a5fd3ca4697bab64aada9997ca0a22a17de9cee50f0013d570efaf793d3",
+      "deit-s16": "f3859e8117e29f696e912c1b848b4d86215d180cc584f0e76cf89d98cfa39964"
+    },
+    "vlm": {
+      "joint": "26b09b5fa7c13460b6911258b4a49f0294d6347d7d70c7c13438b32b9f63eec0",
+      "sft": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06",
+      "extra_sft": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+      "lora": "58bc2a836aea672a0e024d8df3fe244675b99e0ea4ac1b32338b13e03fda3dce"
+    },
+    "lm": "80694de5de661f60cd3f7c4c3771e4458c56c5607c6660623eb5311453884e69",
+    "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+    "internal_vlm_test": "9285ece3ee753c3ff98c2ac2f501816d3a00a5870ea9c91e492cd7ff13b12bfb",
+    "benchmark_ids": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df"
+  },
+  "alignment": {
+    "variant": "c4",
+    "checkpoint": "runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d/cp-2.pt",
+    "by_candidate": {
+      "c4": 4.786977472481738,
+      "gstar": 4.792210958414445,
+      "b0": 4.798284404140985
+    },
+    "metric": "final caption VAL CE"
+  },
+  "cp5": {
+    "parent_sha256": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06",
+    "target_tokens": 106463,
+    "steps": 125,
+    "train_manifest": "1b3b87dc9a91df1376f56914fec47dce697ef7c847f062ae51ddd1ae1b478e3e",
+    "val_manifest": "a6773d2529432fafbdd4c0ee32bc257d9899ccd03cd550ebfa5d2ee4e81ddf09",
+    "source_audit_sha256": "773eb5aba13d17e513243235c6866a5103e756e9351a1b5dd268bdeff8877d38",
+    "question_order": "f714abb455b9651775a694dd2a6cc95e9349dead774d32576e16c235959d1a28",
+    "exposures_sha256": "84fdb908deca622e919556072e397dface4b78b0bf5f370dece73d1dc13426a2",
+    "lr_schedule_sha256": "818b69ed52d58857c4f1388d007fda06eef88062a5825849d810b8e41d5845f0",
+    "question_exposures": {
+      "extra_sft": 2000,
+      "lora": 2000
+    },
+    "trainable_parameters": {
+      "extra_sft": 179585128,
+      "lora": 466944
+    },
+    "branches": {
+      "extra_sft": 3.599545495860717,
+      "lora": 3.603230488131203
+    }
+  },
+  "cp5_source_audit": {
+    "format": "cp5-source-qa-v1",
+    "sha256": "1b3b87dc9a91df1376f56914fec47dce697ef7c847f062ae51ddd1ae1b478e3e",
+    "seed": 42,
+    "counts": {
+      "ko_vqa": 1400,
+      "en_vqa": 200,
+      "textvqa": 200,
+      "docvqa": 200
+    },
+    "unique_image_groups": 2000,
+    "exposures": 2000,
+    "steps": 125,
+    "epochs": 1,
+    "target_tokens": 106463,
+    "targets_by_task": {
+      "ko_vqa": 102940,
+      "en_vqa": 767,
+      "textvqa": 1138,
+      "docvqa": 1618
+    },
+    "question_order_sha256": "f714abb455b9651775a694dd2a6cc95e9349dead774d32576e16c235959d1a28",
+    "exposures_sha256": "84fdb908deca622e919556072e397dface4b78b0bf5f370dece73d1dc13426a2",
+    "tokenizer_sha256": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+    "source_field": "answer",
+    "validation_sha256": "a6773d2529432fafbdd4c0ee32bc257d9899ccd03cd550ebfa5d2ee4e81ddf09",
+    "test_sha256": "9285ece3ee753c3ff98c2ac2f501816d3a00a5870ea9c91e492cd7ff13b12bfb"
+  },
+  "lora": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "targets": [
+      "q_down",
+      "q_up",
+      "kv_down",
+      "kv_up",
+      "out"
+    ]
+  },
+  "language": {
+    "ids": {
+      "seed": 42,
+      "counts": {
+        "KoBEST": 4561,
+        "KMMLU": 1800,
+        "TextVQA": 1000,
+        "DocVQA": 1000,
+        "K-MMBench": 4329
+      },
+      "revisions": {
+        "skt/kobest_v1": "a5ea15e3ac77ed694b79f6204eb31889a2ba989f",
+        "HAERAE-HUB/KMMLU": "d61b3f19e552c576bf5960dd24289763edc36a88",
+        "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+        "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+      },
+      "input_metadata_sha256": "71a62f6121de2f2a2550d9017f89a8eb813d6f0216cdba486e22e5d0cf012edb",
+      "question_ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+      "selection": "Sort ID strings; Python Random(42).sample within each sampled stratum. KoBEST and K-MMBench use all rows. Source rows are zero indexed."
+    },
+    "harness": "d6de81643928d653435c431bae19945d41d32520",
+    "torch": "2.7.1+cu128",
+    "model": "80694de5de661f60cd3f7c4c3771e4458c56c5607c6660623eb5311453884e69",
+    "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+    "implementation": "982c91bd5b77d6ffe3088d8ffdb57b1c55cc1d946ebde9dbf084fe76da50f05f",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "max_context": 512,
+    "shots": 0,
+    "target_delimiter": " ",
+    "continuation_tokenization": "independent context and continuation, trailing context whitespace on continuation; NFC"
+  },
+  "visual": {
+    "joint": {
+      "model": {
+        "checkpoint": "runs/vlm-series-20261128/joint-c4/cp-3-8966ae4442e4/cp-3.pt",
+        "sha256": "26b09b5fa7c13460b6911258b4a49f0294d6347d7d70c7c13438b32b9f63eec0",
+        "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c"
+      },
+      "benchmark": {
+        "revisions": {
+          "lmms-lab/textvqa": "9c0699cd19768ac5ab97568f6b3cbac4c0062884",
+          "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+          "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+        },
+        "ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+        "eligible_rows": {
+          "TextVQA": 5000,
+          "DocVQA": 5349,
+          "K-MMBench": 4329
+        },
+        "scoring_rows": {
+          "TextVQA": 1000,
+          "DocVQA": 1000,
+          "K-MMBench": 4329
+        },
+        "distinct_holdout_group_hash_pairs": 5616,
+        "stored_images": 2725,
+        "questions_sha256": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+        "holdout_groups_sha256": "ca9948c0ee4e4ce2731f279b7200f334a8ec36cdd59926bd03764cd9d24e8ddb"
+      },
+      "evaluator": "757f01500c77fd9043611bcea6ad8b012579426b",
+      "torch": "2.7.1+cu128",
+      "transformers": "4.57.1",
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "shots": 0,
+      "greedy": true,
+      "timing_scopes": {
+        "end_to_end": "synchronized wall time from PIL image and prompt through decoded text, including input transfers",
+        "preprocessing": "CPU image processing and prompt tokenization, before device transfers",
+        "model": "vision encoding and autoregressive generation on device-resident inputs, before CPU text decoding",
+        "cuda": "CUDA-event model interval including host launch/control gaps between model operations"
+      },
+      "max_new_tokens": {
+        "DocVQA": 64,
+        "TextVQA": 64,
+        "K-MMBench": 8
+      },
+      "implementation": {
+        "evaluation/visual.py": "a16dad02ad462a1453dfa865993efbe4711355533f0248fed5ce3f3e2f7f674c",
+        "evaluation/vqa_metrics.py": "30039e5f059281fd65d21284023fdf64a5a15747b6c491056899bba14970c4ce",
+        "evaluation/smolvlm.py": "1c799c123ebae7983cb5e9030e9a42b9ab1c79f709ef93ff14e611cfff13a6f8",
+        "evaluation/generation_profile.py": "ea99d2a9d7da2174ac7a31d23fc69494eb10d501c19ea20deeea3e5ca22087b5",
+        "demo/generate.py": "6a352f17bbfea7acd4ab180fd10e79d32dc0056b9439f85a2c1ad6ff8d51fb4f",
+        "data/multimodal.py": "759387ad7297295bf8609a9a12d60859b2a18bda77e36edb4097e843ca705a68"
+      }
+    },
+    "sft": {
+      "model": {
+        "checkpoint": "runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt",
+        "sha256": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06",
+        "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c"
+      },
+      "benchmark": {
+        "revisions": {
+          "lmms-lab/textvqa": "9c0699cd19768ac5ab97568f6b3cbac4c0062884",
+          "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+          "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+        },
+        "ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+        "eligible_rows": {
+          "TextVQA": 5000,
+          "DocVQA": 5349,
+          "K-MMBench": 4329
+        },
+        "scoring_rows": {
+          "TextVQA": 1000,
+          "DocVQA": 1000,
+          "K-MMBench": 4329
+        },
+        "distinct_holdout_group_hash_pairs": 5616,
+        "stored_images": 2725,
+        "questions_sha256": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+        "holdout_groups_sha256": "ca9948c0ee4e4ce2731f279b7200f334a8ec36cdd59926bd03764cd9d24e8ddb"
+      },
+      "evaluator": "757f01500c77fd9043611bcea6ad8b012579426b",
+      "torch": "2.7.1+cu128",
+      "transformers": "4.57.1",
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "shots": 0,
+      "greedy": true,
+      "timing_scopes": {
+        "end_to_end": "synchronized wall time from PIL image and prompt through decoded text, including input transfers",
+        "preprocessing": "CPU image processing and prompt tokenization, before device transfers",
+        "model": "vision encoding and autoregressive generation on device-resident inputs, before CPU text decoding",
+        "cuda": "CUDA-event model interval including host launch/control gaps between model operations"
+      },
+      "max_new_tokens": {
+        "DocVQA": 64,
+        "TextVQA": 64,
+        "K-MMBench": 8
+      },
+      "implementation": {
+        "evaluation/visual.py": "a16dad02ad462a1453dfa865993efbe4711355533f0248fed5ce3f3e2f7f674c",
+        "evaluation/vqa_metrics.py": "30039e5f059281fd65d21284023fdf64a5a15747b6c491056899bba14970c4ce",
+        "evaluation/smolvlm.py": "1c799c123ebae7983cb5e9030e9a42b9ab1c79f709ef93ff14e611cfff13a6f8",
+        "evaluation/generation_profile.py": "ea99d2a9d7da2174ac7a31d23fc69494eb10d501c19ea20deeea3e5ca22087b5",
+        "demo/generate.py": "6a352f17bbfea7acd4ab180fd10e79d32dc0056b9439f85a2c1ad6ff8d51fb4f",
+        "data/multimodal.py": "759387ad7297295bf8609a9a12d60859b2a18bda77e36edb4097e843ca705a68"
+      }
+    },
+    "extra_sft": {
+      "model": {
+        "checkpoint": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt",
+        "sha256": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+        "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c"
+      },
+      "benchmark": {
+        "revisions": {
+          "lmms-lab/textvqa": "9c0699cd19768ac5ab97568f6b3cbac4c0062884",
+          "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+          "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+        },
+        "ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+        "eligible_rows": {
+          "TextVQA": 5000,
+          "DocVQA": 5349,
+          "K-MMBench": 4329
+        },
+        "scoring_rows": {
+          "TextVQA": 1000,
+          "DocVQA": 1000,
+          "K-MMBench": 4329
+        },
+        "distinct_holdout_group_hash_pairs": 5616,
+        "stored_images": 2725,
+        "questions_sha256": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+        "holdout_groups_sha256": "ca9948c0ee4e4ce2731f279b7200f334a8ec36cdd59926bd03764cd9d24e8ddb"
+      },
+      "evaluator": "757f01500c77fd9043611bcea6ad8b012579426b",
+      "torch": "2.7.1+cu128",
+      "transformers": "4.57.1",
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "shots": 0,
+      "greedy": true,
+      "timing_scopes": {
+        "end_to_end": "synchronized wall time from PIL image and prompt through decoded text, including input transfers",
+        "preprocessing": "CPU image processing and prompt tokenization, before device transfers",
+        "model": "vision encoding and autoregressive generation on device-resident inputs, before CPU text decoding",
+        "cuda": "CUDA-event model interval including host launch/control gaps between model operations"
+      },
+      "max_new_tokens": {
+        "DocVQA": 64,
+        "TextVQA": 64,
+        "K-MMBench": 8
+      },
+      "implementation": {
+        "evaluation/visual.py": "a16dad02ad462a1453dfa865993efbe4711355533f0248fed5ce3f3e2f7f674c",
+        "evaluation/vqa_metrics.py": "30039e5f059281fd65d21284023fdf64a5a15747b6c491056899bba14970c4ce",
+        "evaluation/smolvlm.py": "1c799c123ebae7983cb5e9030e9a42b9ab1c79f709ef93ff14e611cfff13a6f8",
+        "evaluation/generation_profile.py": "ea99d2a9d7da2174ac7a31d23fc69494eb10d501c19ea20deeea3e5ca22087b5",
+        "demo/generate.py": "6a352f17bbfea7acd4ab180fd10e79d32dc0056b9439f85a2c1ad6ff8d51fb4f",
+        "data/multimodal.py": "759387ad7297295bf8609a9a12d60859b2a18bda77e36edb4097e843ca705a68"
+      }
+    },
+    "lora": {
+      "model": {
+        "checkpoint": "runs/vlm-series-20261128/lora-c4/cp-5-lora-a1e1c1dac395/cp-5-lora.pt",
+        "sha256": "58bc2a836aea672a0e024d8df3fe244675b99e0ea4ac1b32338b13e03fda3dce",
+        "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c"
+      },
+      "benchmark": {
+        "revisions": {
+          "lmms-lab/textvqa": "9c0699cd19768ac5ab97568f6b3cbac4c0062884",
+          "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+          "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+        },
+        "ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+        "eligible_rows": {
+          "TextVQA": 5000,
+          "DocVQA": 5349,
+          "K-MMBench": 4329
+        },
+        "scoring_rows": {
+          "TextVQA": 1000,
+          "DocVQA": 1000,
+          "K-MMBench": 4329
+        },
+        "distinct_holdout_group_hash_pairs": 5616,
+        "stored_images": 2725,
+        "questions_sha256": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+        "holdout_groups_sha256": "ca9948c0ee4e4ce2731f279b7200f334a8ec36cdd59926bd03764cd9d24e8ddb"
+      },
+      "evaluator": "757f01500c77fd9043611bcea6ad8b012579426b",
+      "torch": "2.7.1+cu128",
+      "transformers": "4.57.1",
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "shots": 0,
+      "greedy": true,
+      "timing_scopes": {
+        "end_to_end": "synchronized wall time from PIL image and prompt through decoded text, including input transfers",
+        "preprocessing": "CPU image processing and prompt tokenization, before device transfers",
+        "model": "vision encoding and autoregressive generation on device-resident inputs, before CPU text decoding",
+        "cuda": "CUDA-event model interval including host launch/control gaps between model operations"
+      },
+      "max_new_tokens": {
+        "DocVQA": 64,
+        "TextVQA": 64,
+        "K-MMBench": 8
+      },
+      "implementation": {
+        "evaluation/visual.py": "a16dad02ad462a1453dfa865993efbe4711355533f0248fed5ce3f3e2f7f674c",
+        "evaluation/vqa_metrics.py": "30039e5f059281fd65d21284023fdf64a5a15747b6c491056899bba14970c4ce",
+        "evaluation/smolvlm.py": "1c799c123ebae7983cb5e9030e9a42b9ab1c79f709ef93ff14e611cfff13a6f8",
+        "evaluation/generation_profile.py": "ea99d2a9d7da2174ac7a31d23fc69494eb10d501c19ea20deeea3e5ca22087b5",
+        "demo/generate.py": "6a352f17bbfea7acd4ab180fd10e79d32dc0056b9439f85a2c1ad6ff8d51fb4f",
+        "data/multimodal.py": "759387ad7297295bf8609a9a12d60859b2a18bda77e36edb4097e843ca705a68"
+      }
+    },
+    "smol": {
+      "model": {
+        "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+        "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+        "processor": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3"
+      },
+      "benchmark": {
+        "revisions": {
+          "lmms-lab/textvqa": "9c0699cd19768ac5ab97568f6b3cbac4c0062884",
+          "lmms-lab/DocVQA": "539088ef8a8ada01ac8e2e6d4e372586748a265e",
+          "NCSOFT/K-MMBench": "03d682e76405292ac5194b6289feb85ef5c4d98b"
+        },
+        "ids_sha256": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+        "eligible_rows": {
+          "TextVQA": 5000,
+          "DocVQA": 5349,
+          "K-MMBench": 4329
+        },
+        "scoring_rows": {
+          "TextVQA": 1000,
+          "DocVQA": 1000,
+          "K-MMBench": 4329
+        },
+        "distinct_holdout_group_hash_pairs": 5616,
+        "stored_images": 2725,
+        "questions_sha256": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+        "holdout_groups_sha256": "ca9948c0ee4e4ce2731f279b7200f334a8ec36cdd59926bd03764cd9d24e8ddb"
+      },
+      "evaluator": "757f01500c77fd9043611bcea6ad8b012579426b",
+      "torch": "2.7.1+cu128",
+      "transformers": "4.57.1",
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "shots": 0,
+      "greedy": true,
+      "timing_scopes": {
+        "end_to_end": "synchronized wall time from PIL image and prompt through decoded text, including input transfers",
+        "preprocessing": "CPU image processing and prompt tokenization, before device transfers",
+        "model": "vision encoding and autoregressive generation on device-resident inputs, before CPU text decoding",
+        "cuda": "CUDA-event model interval including host launch/control gaps between model operations"
+      },
+      "max_new_tokens": {
+        "DocVQA": 64,
+        "TextVQA": 64,
+        "K-MMBench": 8
+      },
+      "implementation": {
+        "evaluation/visual.py": "a16dad02ad462a1453dfa865993efbe4711355533f0248fed5ce3f3e2f7f674c",
+        "evaluation/vqa_metrics.py": "30039e5f059281fd65d21284023fdf64a5a15747b6c491056899bba14970c4ce",
+        "evaluation/smolvlm.py": "1c799c123ebae7983cb5e9030e9a42b9ab1c79f709ef93ff14e611cfff13a6f8",
+        "evaluation/generation_profile.py": "ea99d2a9d7da2174ac7a31d23fc69494eb10d501c19ea20deeea3e5ca22087b5",
+        "demo/generate.py": "6a352f17bbfea7acd4ab180fd10e79d32dc0056b9439f85a2c1ad6ff8d51fb4f",
+        "data/multimodal.py": "759387ad7297295bf8609a9a12d60859b2a18bda77e36edb4097e843ca705a68"
+      }
+    }
+  },
+  "processor_ranges": {
+    "joint": {
+      "DocVQA": {
+        "input_positions": [
+          66,
+          99
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "K-MMBench": {
+        "input_positions": [
+          85,
+          837
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          8,
+          8
+        ],
+        "generated_positions": [
+          0,
+          8
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "TextVQA": {
+        "input_positions": [
+          66,
+          85
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      }
+    },
+    "sft": {
+      "DocVQA": {
+        "input_positions": [
+          66,
+          99
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "K-MMBench": {
+        "input_positions": [
+          85,
+          837
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          8,
+          8
+        ],
+        "generated_positions": [
+          0,
+          8
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "TextVQA": {
+        "input_positions": [
+          66,
+          85
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      }
+    },
+    "extra_sft": {
+      "DocVQA": {
+        "input_positions": [
+          66,
+          99
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "K-MMBench": {
+        "input_positions": [
+          85,
+          837
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          8,
+          8
+        ],
+        "generated_positions": [
+          0,
+          8
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "TextVQA": {
+        "input_positions": [
+          66,
+          85
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      }
+    },
+    "lora": {
+      "DocVQA": {
+        "input_positions": [
+          66,
+          99
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "K-MMBench": {
+        "input_positions": [
+          85,
+          837
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          8,
+          8
+        ],
+        "generated_positions": [
+          0,
+          8
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      },
+      "TextVQA": {
+        "input_positions": [
+          66,
+          85
+        ],
+        "visual_positions": [
+          49,
+          49
+        ],
+        "native_context": [
+          512,
+          512
+        ],
+        "frames": [
+          1,
+          1
+        ],
+        "local_crops": [
+          0,
+          0
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          224,
+          224
+        ],
+        "processor_width": [
+          224,
+          224
+        ]
+      }
+    },
+    "smol": {
+      "DocVQA": {
+        "input_positions": [
+          621,
+          1185
+        ],
+        "visual_positions": [
+          576,
+          1088
+        ],
+        "native_context": [
+          8192,
+          8192
+        ],
+        "frames": [
+          9,
+          17
+        ],
+        "local_crops": [
+          8,
+          16
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          2,
+          64
+        ],
+        "processor_height": [
+          512,
+          512
+        ],
+        "processor_width": [
+          512,
+          512
+        ]
+      },
+      "K-MMBench": {
+        "input_positions": [
+          552,
+          3351
+        ],
+        "visual_positions": [
+          320,
+          1088
+        ],
+        "native_context": [
+          8192,
+          8192
+        ],
+        "frames": [
+          5,
+          17
+        ],
+        "local_crops": [
+          4,
+          16
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          8,
+          8
+        ],
+        "generated_positions": [
+          2,
+          8
+        ],
+        "processor_height": [
+          512,
+          512
+        ],
+        "processor_width": [
+          512,
+          512
+        ]
+      },
+      "TextVQA": {
+        "input_positions": [
+          360,
+          1161
+        ],
+        "visual_positions": [
+          320,
+          1088
+        ],
+        "native_context": [
+          8192,
+          8192
+        ],
+        "frames": [
+          5,
+          17
+        ],
+        "local_crops": [
+          4,
+          16
+        ],
+        "global_frames": [
+          1,
+          1
+        ],
+        "max_new_tokens": [
+          64,
+          64
+        ],
+        "generated_positions": [
+          3,
+          64
+        ],
+        "processor_height": [
+          512,
+          512
+        ],
+        "processor_width": [
+          512,
+          512
+        ]
+      }
+    }
+  },
+  "prompts": {
+    "language_prompt_choices_sha256": "a4796cbbe01c943692d2451815ce31d36b1804a46ceea5723b56fc1935a3e830",
+    "visual_prompt_limits_sha256": "4a43a58851447681bdb5d460a7291edd26ffa88e06be73369f441bc8bdac8a6f",
+    "language_template": "def prompt_and_choices(task, row):\n    if task.startswith(\"KMMLU/\"):\n        text = row[\"question\"].strip() + \"\\n\" + \"\\n\".join(f\"{c}. {row[c]}\" for c in \"ABCD\") + \"\\n정답：\"\n        return text, list(\"ABCD\"), int(row[\"answer\"]) - 1\n    task = task.removeprefix(\"KoBEST/\")\n    gold = int(row[\"label\"])\n    if task == \"boolq\":\n        return f\"{row['paragraph']} 질문: {row['question']} 답변: \", [\"아니오\", \"예\"], gold\n    if task == \"copa\":\n        connector = {\"원인\": \" 왜냐하면\", \"결과\": \" 그래서\"}[row[\"question\"].strip()]\n        return f\"{row['premise']} {connector}\", [row[\"alternative_1\"], row[\"alternative_2\"]], gold\n    if task == \"wic\":\n        text = f\"문장1: {row['context_1']} 문장2: {row['context_2']} 두 문장에서 {row['word']}가 같은 뜻으로 쓰였나?\"\n        return text, [\"아니오\", \"예\"], gold\n    if task == \"sentineg\":\n        return f\"문장: {row['sentence']} 긍부정:\", [\"부정\", \"긍정\"], gold\n    if task == \"hellaswag\":\n        return \"문장: \" + row[\"context\"], [row[f\"ending_{i}\"] for i in range(1, 5)], gold\n    raise ValueError(f\"unsupported task {task}\")\n",
+    "visual_template": "def prompt(row):\n    if row[\"task\"] != \"K-MMBench\":\n        return row[\"question\"] + \"\\nAnswer the question using a single word or phrase.\", 64\n    # NCSOFT's Korean inference template. The caller supplies the original image.\n    lines = []\n    if row[\"hint\"] and row[\"hint\"] != \"nan\":\n        lines.append(\"힌트: \" + row[\"hint\"])\n    lines += [\"질문: \" + row[\"question\"], \"Options:\"]\n    for key, value in sorted(row[\"options\"].items()):\n        if value and value != \"nan\":\n            lines.append(f\"{key}. {value}\")\n    lines += [\"\", \"주어진 선택지 중 해당 옵션의 문자로 바로 답하세요.\"]\n    return \"\\n\".join(lines), 8\n",
+    "hash_format": "SHA-256 of manifest-ordered JSON arrays, compact UTF-8, newline after every row"
+  },
+  "inputs": {
+    "results/final-evaluation/selection.json": "df4cf0a40cc069d8ee413e968ba6fa40fe0d9385827039b17162f1e2fecfd387",
+    "results/vlm-20261128/alignment-selection.json": "28b28b8cb76016b89b12128219816b5de6626cd1e2eaeb1d5974cd431667173b",
+    "results/vision-full-20261128/selection-finalists.json": "26fbaf1c103375fad7db8fae15777a3039f11565fa50ad43025d76a402fdaa4e",
+    "results/vlm-20261128/alignment-c4.json": "29a65be7da090489014864655113b850973c04024462dea8e08613acf15b9691",
+    "results/vlm-20261128/alignment-gstar.json": "b2914393054b12b9c4af2b1ebf82c2f2524cafc8d1e67e0b8fa89c08c57f9078",
+    "results/vlm-20261128/alignment-b0.json": "0827b8d2440fda74a0801e47a1fe3c9dd03351ecf3fbd4acdcf70c28e9595ad1",
+    "results/vlm-20261128/joint-c4.json": "da968c148c8da2991bfca214ac7ccd2cd00506fc59c259edc73dae202d40d15d",
+    "results/vlm-20261128/sft-c4.json": "8bf0eeaa6583f8f64c9222d0d4c26d769685fc22f6615b640b51c9d2f8054cb3",
+    "results/vlm-20261128/extra_sft-c4.json": "10df681d8f8cabc7009dab226bfcced30ec9d87bc99c487ea853d9af4aa1fccf",
+    "results/vlm-20261128/lora-c4.json": "0560caee9b80c775c1d9221c5924063a390d0a6b2fec1d3e9a714f5717528cae",
+    "results/vlm-20261128/cp5-comparison.json": "45602c9203904eda07edea36bc3f3eec5660790df1a946f6ab7a66f845f5568b",
+    "data-cache/multimodal/cp5-source-audit.json": "773eb5aba13d17e513243235c6866a5103e756e9351a1b5dd268bdeff8877d38",
+    "data-cache/multimodal/cp5-source.jsonl": "1b3b87dc9a91df1376f56914fec47dce697ef7c847f062ae51ddd1ae1b478e3e",
+    "results/final-evaluation/demo.json": "3aae21b4e49d301378093b68d5b6602f2488f91e88e3bd902641fc5d4f800efa",
+    "results/vlm-20261128/demo-selection.json": "ebd9edfe39f77b54236e34a855f40fe9d1dcb44d9743f6efbb9a18f9776e06aa",
+    "runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d/run.json": "999870ba890be8449032d529c82d6fa8864db9112047d3765f5948c102200123",
+    "runs/vlm-series-20261128/alignment-c4/cp-2-3ece3bc89c1d/metrics.jsonl": "724694d56e8f08589daa2a75fe14990a57d5387dced8a7724944be393cd89b73",
+    "runs/vlm-series-20261128/alignment-gstar/cp-2-fdfe707b3f75/run.json": "1428a66d95a1fdbd7c21cea16155d21dd76b8167a7f9515dab12067cb296ee0b",
+    "runs/vlm-series-20261128/alignment-gstar/cp-2-fdfe707b3f75/metrics.jsonl": "77b3f32358d1d229b7dc5dcc2f47d884dec207dc142c32147ad646666ccc159c",
+    "runs/vlm-series-20261128/alignment-b0/cp-2-d879191ded99/run.json": "e76553d9883d1bfc377557c3e04b12b1afe69d412e126a25a96481cbbf638cb9",
+    "runs/vlm-series-20261128/alignment-b0/cp-2-d879191ded99/metrics.jsonl": "3f9860b8015ba8c0c9200041b6f57b7215d6364c90be545285992b3153f242e7",
+    "results/vision-full-20261128/b0.json": "4520422d09ae39a5dcc1eb3c4555dfc2d60a85df6025ddcad6045d2b963d32f5",
+    "runs/b0-full-20261127T191253Z-cbf37dd3/run.json": "b479dcc35c3f413e893415a8298fa0f5f301c1aeb690baf09b79b92e46707659",
+    "results/final-evaluation/b0-internal.json": "0f75e6d1fced5415a3932ce6ba2bd7e2ddd894119eb7bf55119f7cad466cf66c",
+    "results/vision-full-20261128/c4.json": "4fb202d623089467497ae3b822546d222fffdf39af11c74322b8d3ee299f44e5",
+    "runs/c4-full-20261128T001549Z-45f517c8/run.json": "1d2d6a3b4c88e7f70715b782f50266adaa9453ddbf8488eed33897ce9576f6ae",
+    "results/final-evaluation/c4-internal.json": "36088989994edec1bed15b89bfd90fcb58394e263a4ed31a230c0f2572af66d0",
+    "results/vision-full-20261128/deit-s16.json": "240398de1a0613016cb0f919a6742f549a26a14537b709741664598f772e5961",
+    "runs/deit-s16-full-20261127T215409Z-31c9da52/run.json": "f1ff6a44e5e29900bbc3d75fbfe0352086277125ada0630cd6d1b5897f082344",
+    "results/final-evaluation/deit-s16-internal.json": "edf3210be4edaf6147b189dd9a3ae3dd57bb2033f21a1cc3b4412012911a805e",
+    "results/final-evaluation/language/summary.json": "c388e695bce6b59a33abdf5c31b862d008ca364fc88c1b40962e665c798b60c3",
+    "data-cache/evaluation-ids/questions.jsonl": "0e9a70efe24b8aae2e223b0831df976aadbaf82f503547f8806931dd8f65e5df",
+    "results/final-evaluation/language/responses.sqlite": "44cd4190000ac77b3c632c5be9ed0efad0b6dab64c9048f7542bd0cacc2396e0",
+    "data-cache/visual-benchmarks/metadata.json": "7298f89df12ca27c5b88a41066b9726389d6abaf8dc16200e388465cd595a81c",
+    "data-cache/visual-benchmarks/questions.jsonl": "bd93c8ee80a4efba1e4eeb9480019100b14cb348723dcb5cbe1df34d6855394c",
+    "results/native-inference-20261128.json": "46c8f7e191d1eb500c6d1777dc42dac47b132fa14e73e7f4ca41c97b3433ac4c",
+    "results/architecture-20261128/parameters.csv": "b7375c016be959a1f58feed1c097b0a418c2ada1bd399e022963cd2ec9040ed9",
+    "results/final-evaluation/visual-joint/summary.json": "3c9ca050925fc99e6e0f8bb1a026dd301859b7467ff3e06ff67404f0968f6fed",
+    "results/final-evaluation/visual-joint/responses.sqlite": "0a278f65b2da5c9c14e2bb53f5719ea3dd15a074183ee7d31c8aab678e5d0fd1",
+    "results/final-evaluation/visual-sft/summary.json": "067dd3c7eb66b53fdc6d4fa4f1b1c61c63df603fe8e40a74351f5afe3bda18dc",
+    "results/final-evaluation/visual-sft/responses.sqlite": "d0f5003ce37a49521ebb12e1b6fd7cd235ef73515500f5fc24ebe7f4ed6938e6",
+    "results/final-evaluation/visual-extra_sft/summary.json": "75c7b92c866b357e876944333736a619b16fdbc007f63a63e8384ab1c051bceb",
+    "results/final-evaluation/visual-extra_sft/responses.sqlite": "4eee12fb96293417754557a3b4864c037ccd7d21c3c7300ccd5b377bfb83bd3a",
+    "results/final-evaluation/visual-lora/summary.json": "0a0c90aa3ed1b7302ad52e7bb3a7c6ce4f79b2c5c1bf110dfebfa4c9505c069d",
+    "results/final-evaluation/visual-lora/responses.sqlite": "23ea4bdf4619731f2aaae19e26c7fafdcfcf05a5146d9a1668cb8b7f8e684f64",
+    "results/final-evaluation/visual-smol/summary.json": "0aef39223f7ca9ad12f43ab889b68f1ca4e31054f8cdcfcfbe74b58afcc204b6",
+    "results/final-evaluation/visual-smol/responses.sqlite": "af61dfc6800cfd2c311825d85839a3d146b9640a647ab65ecacaf6669c221f61",
+    "data-cache/multimodal/dataset.json": "ef96b04f57818864389e0cb5011ca06d5e16da3148c9e045394726fb770cb932",
+    "results/final-evaluation/lm-internal.json": "4899061f0b3f90c178a9fb4adf71542942b84134b2613ffadea6349eb307e256",
+    "results/final-evaluation/joint-internal.json": "111a6980646f5a0f4a457e43b7f7d6f3d92ac42f5405e3ef362f1edbca93fcb9",
+    "runs/vlm-series-20261128/joint-c4/cp-3-8966ae4442e4/run.json": "b2806fe18bfad8dc4d5f36ac80ab651068b0c9b4ddb94a9c8441736aaf198c19",
+    "runs/vlm-series-20261128/joint-c4/cp-3-8966ae4442e4/metrics.jsonl": "2fc647e4a269c22b20b3d3f86ae05f054bacfc0ebb43606ae52dde59b9cc8d46",
+    "results/final-evaluation/sft-internal.json": "9c3dfb49b5e918dd3650e7dd88e1d608fb91976530b5ce21e6882ea4a279fd9f",
+    "runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/run.json": "ab4bc224717d5c3f1d75b5cb2e82ffef8b93ae5e8b5274f5a1cbde98435978ff",
+    "runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/metrics.jsonl": "99cc3bfadeaa7e7a9a7fd427f3ef9877eb6e0ee638828d8da48c744b60602be0",
+    "results/final-evaluation/extra_sft-internal.json": "d48a3126d0cc47796716487c0aea479e5bd73f5a600db3ca0ba734b48559acaa",
+    "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/run.json": "4daf0d294c19cd7ae3c793ddedd51d67fe778b0efa2b2e957d50412ad6ba3827",
+    "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/metrics.jsonl": "9fbd7dd7ed8b31819df6f063177dc203a89b7f9b0ed7770628449699a1dae781",
+    "results/final-evaluation/lora-internal.json": "e6c03236eca82c5d85cf48f836186e91e65cd54acb34b0dc30a3d58a18ba6e64",
+    "runs/vlm-series-20261128/lora-c4/cp-5-lora-a1e1c1dac395/run.json": "e55e768f2d277d21b8e28d8115e6042659409e299e5caf60437ada2b9221d3a8",
+    "runs/vlm-series-20261128/lora-c4/cp-5-lora-a1e1c1dac395/metrics.jsonl": "d2aee29ee2afd09d9cb7033db8c9ee7231ab5773d09788408dae670a3daf14a9",
+    "data-cache/benchmark-inputs/metadata.json": "71a62f6121de2f2a2550d9017f89a8eb813d6f0216cdba486e22e5d0cf012edb",
+    "data-cache/benchmark-inputs/sources/skt_kobest_v1-test.jsonl-boolq": "e6fb1bceab2e3e132119e7ce23d98c38e7700ce38bd0d00ec4f26c9a07d6b583",
+    "data-cache/benchmark-inputs/sources/skt_kobest_v1-test.jsonl-copa": "2912f4055e3fb170b94d0c25fef09a2015b5c61d99a1b6355d276d1099bd9f79",
+    "data-cache/benchmark-inputs/sources/skt_kobest_v1-test.jsonl-hellaswag": "4e4a21822a18c8fa181a158ba1aaca8a28d6085b2b91861577d633a099997346",
+    "data-cache/benchmark-inputs/sources/skt_kobest_v1-test.jsonl-sentineg": "0fe36f1348039878945a276ce84f87949b9d8ca6f21b375b94e156fbab1753fc",
+    "data-cache/benchmark-inputs/sources/skt_kobest_v1-test.jsonl-wic": "4cfe0308d434cf9935d29768de0a5ce6ff811b4095fecc26a95c01b5cb5ca0ec",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Accounting-test.csv-data": "57f9ad22a932fdcf8891f32ab15f3651f28af951681a82ab78a3763f3ec58730",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Agricultural-Sciences-test.csv-data": "3ba04eee8e5738d3fd8416d3f87d93a7e3b85b90165049cfbcd32d4e190ea7e2",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Aviation-Engineering-and-Maintenance-test.csv-data": "6be70548311599cc9e657931369e22d0eaef49dc2a86572b61463350be61c696",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Biology-test.csv-data": "024b729adabc6316e5109fd218bb72d255990239a7614c15bf1fead5e2fe94d7",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Chemical-Engineering-test.csv-data": "d663acd53b86caa55a4c3d8fa3b63b78670622b50bd1e02e0366a1a439f38412",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Chemistry-test.csv-data": "6fcb111504024f9e5cfd4af994ac39747466bca27434726faa696209689b9d6f",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Civil-Engineering-test.csv-data": "ace4a1b7b943c74b99b08c11d2e2fd2195d26b7acec51974ff91837494776d43",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Computer-Science-test.csv-data": "1f4ea55c56b0045f3cbbb1934f52f80d0890b9750438502e48cb74f8ddbc1c32",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Construction-test.csv-data": "283007f0fb2847c094e409dcc233c6500d104a7baa85249957480c9ad25c58d9",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Criminal-Law-test.csv-data": "997d867568fb7f12486d938645e2a95fe1f541c591a426cbd16b2dbf6fb5c601",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Ecology-test.csv-data": "9393f1e0fd85732366dba000b63f88d8bf6c9f08d8bcf192de0c5b9d9e750c0c",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Economics-test.csv-data": "5dd198f9aea4b9131ee2532c7daa0e861ccf24d61add29822683d5aec2ad54bb",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Education-test.csv-data": "7c75aafb5ae29f42294b9be600c0db7df1aa003f9005198624d696d18b1a5b17",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Electrical-Engineering-test.csv-data": "0425e8e56bde00ea81b895179663629f81a49970f6ad09c1a3b11315a990aa9a",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Electronics-Engineering-test.csv-data": "d10d9a2158c60379ecadb299939f92feec17c615811773c6882138d5b07df885",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Energy-Management-test.csv-data": "be658506ed332d17f8ef3909f0795a083c768f52b94d56d80d90e12d909fccc0",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Environmental-Science-test.csv-data": "0d0bccb6a823b4c7e8bdbf9232034176fd00185e4e2a14dcb769100f19628adf",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Fashion-test.csv-data": "a2d654566f485d63246fab0fe9dc9e6884935c4146d0512a9aa6cefd2b7d8250",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Food-Processing-test.csv-data": "4c8b43760631fd8ce5436015baa939004da5d661778903d7008c3dd44e69ced9",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Gas-Technology-and-Engineering-test.csv-data": "3e51efdffe7ec98bd756a8001ed80ef6e675d287cbd72481752bc862afcd0f48",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Geomatics-test.csv-data": "e9b7e5119f2b1eb555b6b93b0b61b5dcf500ce5d9978677e5c166d4c70b81365",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Health-test.csv-data": "88814c54e05aab2d99519d211c672efbb2daff3acc337d315d4a398a63f5da07",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Industrial-Engineer-test.csv-data": "ae20b5ee0687f8bce947ec161e4fa3a81bcba56de6605977bac8a8aaa78ec2cf",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Information-Technology-test.csv-data": "44576d84cf99731cabbcf826a5476622a67d47c6619bb9c2230d6ef3d89ffc09",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Interior-Architecture-and-Design-test.csv-data": "ad211ff9d8447f0dc35856fa28848df28fced19d4252ecb1dc175d11895e1dae",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Law-test.csv-data": "dfd473e541ebffe09e1257ee1d9d4a5aa2dab1c26c09710757e870b8c81c862d",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Machine-Design-and-Manufacturing-test.csv-data": "4c454b6a9bf02730a453ae9b433b3086ef005812e19267d051a47b9ef35eba4c",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Management-test.csv-data": "ccf0b3ab0aec012225d61fed7b35ed94b1b5020bf851309b6cfd4406ce604693",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Maritime-Engineering-test.csv-data": "837c27023bea505e16b0fd568d494ff261e0cf008630c3b6b237dc45458973ec",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Marketing-test.csv-data": "a4958fe910b4415e3f5893ccc767558ba1b7641e705a3089b419be5126d66a29",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Materials-Engineering-test.csv-data": "04cc20ab3f6da895e62db01a0312ee719c94d628969a4db0999abf10e57d0745",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Mechanical-Engineering-test.csv-data": "ddeec8f94d4e5a1e9c6d4c0f09d6c9163383c2907475194d9f7ac4564826051e",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Nondestructive-Testing-test.csv-data": "acab3a30ab9c184b6780f805c262289d99cd8d30467cc846d9094309f7e3e97e",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Patent-test.csv-data": "a220242616aca2c110303f78dafc7996f5683cf6c7f8a5e1df46c7fe4840894e",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Political-Science-and-Sociology-test.csv-data": "e4ca34705fa5a2846dd3b3c297736f19065293c495929aa45e287c2d3e1c1034",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Psychology-test.csv-data": "625ed34880528dda3b43bcc8e67b067aa9ba4d0df24c14a983adf555b4be16e0",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Public-Safety-test.csv-data": "0a8a26de738adbf0be1aa8c24c3daf8a36f543b65bc616812f606618284e4806",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Railway-and-Automotive-Engineering-test.csv-data": "f6ff7b40ce388ef7c8913c99304f508266a9f711c49204598288cda279d1c77d",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Real-Estate-test.csv-data": "29a6cb8f8eb2a6ba49bc9801506625c0b7b7898c6e186186e10ff63989eedfc5",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Refrigerating-Machinery-test.csv-data": "459769c594fb4c32db593f1e87b2f2ba47cbabe94cab10f954de4b222d7058de",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Social-Welfare-test.csv-data": "fd957f11e87848b7e83a9f2997cfbe4df8c1aaa0b22af10a6243758a61465204",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Taxation-test.csv-data": "dcfbd0393cb7556d838c93b3dac32007747a81c616fb7c73a7dedc6e31716af3",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-Telecommunications-and-Wireless-Technology-test.csv-data": "c732e5b12a931e1cc7f187d11306e92729516b74f0ff3ac775d2f6a231a3d46d",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-korean-history-test.csv-data": "d7ed0a2d581f754462248fea8aa8379df67de6c34b95c1eecc7705182426ed4a",
+    "data-cache/benchmark-inputs/sources/HAERAE-HUB_KMMLU-math-test.csv-data": "11ac1c99414f4b583f611e849df4842f1a61a212b2525b79dd9c355294850fd4"
+  },
+  "units": {
+    "scores": "External accuracy and visual scores are percentages. Macro-F1 and CE retain native units.",
+    "delta": "Later stage minus earlier stage. External benchmark differences use percentage points.",
+    "training_update_hours": "Sum of synchronized optimizer-update wall times on the retained training trajectory.",
+    "training_wall_hours": "VLM first timed update start through final logged checkpoint per retained run segment, including VAL and checkpoint writes. Excludes startup, discarded work and idle gaps between resumes.",
+    "training_total_parameters": "Includes LoRA adapters during training. Benchmark parameter counts use the merged inference Student.",
+    "targets_per_update_second": "Effective target tokens divided by summed synchronized optimizer-update seconds.",
+    "checkpoint_bytes": "Terminal training checkpoint bytes on disk, including optimizer and resume state.",
+    "gflops": "One image, forward convolution and matrix products, multiply-add counts as two operations.",
+    "parameters": "Vision classifier and dense head included for Vision. Student removes classifier head and adds shared Decoder and Connector. SmolVLM uses native model parameters."
+  },
+  "outputs": {
+    "alignment.csv": "675b3253cd6450e869416d5b8cc82ec22b2a88ca4788c86d89d9b5ed09aa30a9",
+    "cp5-comparison.csv": "f9fa19cd0c2bd82c33686db91882e43ad5986d8ce183d00b3550e586b711d639",
+    "cp5-efficiency.png": "db6be72161102312a64a33ad9d7f82f121516879aecd99daa849cf0b8f653a96",
+    "demo.json": "3aae21b4e49d301378093b68d5b6602f2488f91e88e3bd902641fc5d4f800efa",
+    "inference-costs.csv": "e2975a9e5e114a6bf0fbb6b977f29e66b00c404f1885c5b2dd7b4566e2205430",
+    "internal-test.csv": "fb07239ccd800fda77745d08928b96e4b2428140f05efac545701bcd0a9380b7",
+    "language-benchmarks.csv": "77d5468760ccfc9f9438d253cfffe4707ccf067bde6e8b320ecb941ca2a5692c",
+    "language-benchmarks.png": "7952989c453478668fdafa7a29224ac899d37462d1c0a33e5a809367d54aca1f",
+    "post-training.csv": "3417ae265588fa3d497b73e67811518cb5735ccad1f629814e233aeb366f6b54",
+    "post-training.png": "6e7f70d5ca2f163a4a710c0d9a6732581e79be3401b1672259d9cf6998139436",
+    "vision-test.csv": "40a6aec46c42b1495e5e24987a3bf54c6aa4fe3fdfcad5507f3781a8fd95f87d",
+    "vision-test.png": "bb5fbd9c94d2a61a4694b11a62d9675c81f1087e52f449be329aa9cf300ab233",
+    "visual-benchmarks.csv": "5d13b50e288f7c24efe22aab31964bfdb663b1425dde1b5b3c9b197e1ff49d79",
+    "visual-benchmarks.png": "9c96958539488420d2a8e799679180a937c984770db392c4ce94852d98b0bec9"
+  }
+}
