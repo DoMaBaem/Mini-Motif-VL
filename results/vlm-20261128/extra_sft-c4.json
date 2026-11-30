@@ -1,0 +1,71 @@
+{
+  "run": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b",
+  "stage": "extra_sft",
+  "variant": "c4",
+  "parent": {
+    "parent": "2038118b3db0b3db886f48b713ee9d5e06915a9dd09aaa25dcbf6db3e1557c06"
+  },
+  "seed": 42,
+  "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c",
+  "train_manifest": "1b3b87dc9a91df1376f56914fec47dce697ef7c847f062ae51ddd1ae1b478e3e",
+  "val_manifest": "a6773d2529432fafbdd4c0ee32bc257d9899ccd03cd550ebfa5d2ee4e81ddf09",
+  "scheduler": {
+    "epochs": 1,
+    "microbatch": 1,
+    "accumulation": 16,
+    "peak_lr": 1e-05,
+    "min_lr": 1e-06,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "adam_eps": 1e-08,
+    "weight_decay": 0.05,
+    "warmup_fraction": 0.05,
+    "val_fraction": 0.05,
+    "clip_norm": 1.0,
+    "precision": "bf16",
+    "gradient_checkpointing": true
+  },
+  "lr_schedule_sha256": "818b69ed52d58857c4f1388d007fda06eef88062a5825849d810b8e41d5845f0",
+  "exposures_sha256": "84fdb908deca622e919556072e397dface4b78b0bf5f370dece73d1dc13426a2",
+  "initial_connector_sha256": null,
+  "checkpoint": "runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt",
+  "checkpoint_sha256": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+  "code": "89aaebd6c348ecf5182e80ee0f81d532b4b79fb2",
+  "exposures": 2000,
+  "steps": 125,
+  "target_tokens": 106463,
+  "final_val_ce": 3.599545495860717,
+  "by_task": {
+    "en_vqa": {
+      "ce": 1.5865291708472808,
+      "targets": 558
+    },
+    "ko_caption": {
+      "ce": 4.246464659280183,
+      "targets": 4317
+    },
+    "en_caption": {
+      "ce": 4.451160678928307,
+      "targets": 2061
+    },
+    "ko_vqa": {
+      "ce": 3.3214613443611727,
+      "targets": 13483
+    },
+    "docvqa": {
+      "ce": 4.0631288100922776,
+      "targets": 788
+    },
+    "textvqa": {
+      "ce": 3.5128770164317555,
+      "targets": 468
+    }
+  },
+  "question_order_sha256": "f714abb455b9651775a694dd2a6cc95e9349dead774d32576e16c235959d1a28",
+  "trainable_parameters": 179585128,
+  "total_parameters": 179585128,
+  "update_routing_bias": true,
+  "adaptation": "full"
+}

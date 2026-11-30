@@ -1,5 +1,13 @@
 # Experiment status
 
+## 2026-12-01 04:29 KST — C4 Full SFT 1 epoch 완료
+
+- 같은 C4 Instruction SFT 모델에서 179,585,128개 파라미터를 전체 미세조정했다. 고정 원천 문답 2,000건을 각각 한 번 학습해 응답 106,463 targets, 125회 업데이트를 완료했다. 학습 순서·토큰 수와 부모 가중치가 사전 검증값과 일치했다. [Full SFT 결과](results/vlm-20261128/extra_sft-c4.json) · [구간별 CE](results/vlm-20261128/curves/extra_sft-c4/interval-ce.csv) · [학습 곡선](results/vlm-20261128/curves/extra_sft-c4/loss.png)
+- 공통 내부 VAL 1,000문항(유효 정답 21,675토큰)의 최종 task CE는 3.599545, auxiliary loss는 0.00165053이다. 시작 모델의 CE 3.603278보다 0.003733 낮았다. 한국어 VQA는 3.331204에서 3.321461로, DocVQA는 4.072908에서 4.063129로 낮아졌다. 나머지 네 과제의 CE는 소폭 상승했다. [시작 모델의 과제별 결과](results/vlm-20261128/sft-c4.json)
+- 첫 업데이트 시작부터 마지막 저장까지 03:54:32~04:29:58 KST, 35분 25.65초(0.590458 GPU h)였다. 검증과 저장은 각 20회였다. 업데이트에 쓴 시간은 891.62초(평균 7.133초/update, 응답 119.40 tokens/s), 최대 VRAM은 할당 3.444 GiB, 예약 3.865 GiB였다. 추론에 쓰이는 고유 가중치·버퍼는 718,340,864바이트(685.06 MiB)였다.
+- 학습 커밋 `89aaebd6c348ecf5182e80ee0f81d532b4b79fb2`, 진입점 `bash scripts/run_cp5_full.sh`. 실제 명령은 `.venv-tools/vlm-python/bin/python -m training.multimodal --stage extra_sft --data data-cache/multimodal --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --runs runs/vlm-series-20261128/extra_sft-c4 --parent runs/vlm-series-20261128/sft-c4/cp-4-4d78e154b80c/cp-4.pt`이다. 콘솔 `runs/extra_sft-c4-console-sJ8t79un/console.log`, 실행 폴더 `runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/`. 해당 폴더의 원시 로그는 `metrics.jsonl`, 최종 파일은 `cp-5-sft.pt`이며 실제 SHA-256은 `22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93`이다.
+- 후속 대기열이 동일한 Instruction SFT 부모에서 rank 8 LoRA를 시작했다. 04:31:19 KST에 실제 7/125회 업데이트, 6,288 targets를 확인했다. 실행 로그 `runs/vlm-series-20261128/lora-c4/cp-5-lora-a1e1c1dac395/metrics.jsonl`. 두 분기의 최종 비교는 LoRA의 마지막 VAL 측정 후 수행한다.
+
 ## 2026-12-01 03:57 KST — Full SFT 학습 시작 및 LoRA 설정 확정
 
 - RTX 5070 Laptop GPU에서 `bash scripts/run_cp5_full.sh`를 실행했다. 학습 코드 `89aaebd6c348ecf5182e80ee0f81d532b4b79fb2`, 서비스 `mini-motif-cp5-full-20261201`. 03:57:02 KST에 실제 12/125회 업데이트와 응답 10,284/106,463 targets를 확인했다. 7번째 업데이트의 중간 VAL CE는 3.603942였고 저장까지 완료했다. 최종 성능은 각 분기의 마지막 VAL에서 비교한다.
