@@ -1,5 +1,18 @@
 # Experiment status
 
+## 2026-12-02 KST — CP-6 공개 VLM의 기출 Val 실측
+
+2025학년도 Val 390문항을 같은 원본 이미지·프롬프트와 고정된 채점기로 평가했다. 분할 해시와 문항 순서를 확인하고 문항별 결과로 점수를 재계산했다. [모델 커밋·환경·실측·근거 파일 해시](results/csat-20261202/external-val.json)
+
+| 외부 모델 | 정답/390 | 국어 (168) | 수학 (138) | 영어 독해 (84) | 과목 평균 정답률 | 유효 답안 | 형식 오류 | 문맥 초과 / 추론 오류 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SmolVLM-256M-Instruct | 2 | 1 | 1 | 0 | 0.44% | 13 | 377 | 0 / 0 |
+| VARCO-VISION-2.0-1.7B | 36 | 29 | 0 | 7 | 8.53% | 175 | 215 | 0 / 0 |
+
+- 재현용 모델·데이터 설정 커밋은 PR #67의 병합 커밋 `21f368efd77a`다. Transformers 4.57.3, PyTorch 2.7.1+cu128, BF16, greedy, 최대 8개 토큰을 사용했다. 모델별 명령은 `python -m evaluation.csat_external --root data-cache/csat-2022-2026 --model $MODEL --split val --output runs/csat-external/$MODEL/val`, 채점은 `python -m evaluation.csat --gold data-cache/csat-2022-2026/dataset/val.jsonl --predictions runs/csat-external/$MODEL/val/predictions.jsonl --output runs/csat-external/$MODEL/val/scores`다. 로그는 각 출력 경로의 `console.log`에 있다.
+- VARCO는 오프라인 초기화에서 토크나이저 메타데이터를 읽지 못했다. 예측 0건을 확인한 뒤 같은 revision·설정·출력 디렉터리로 온라인 초기화를 허용해 재개했다. 평가 설정은 동일하다.
+- CP-5가 저장된 체크포인트 볼륨이 재부팅 직후 마운트 해제된 상태를 확인했다. 같은 세션에서 볼륨이 연결되면 `mini-motif-csat-20261202.service`가 Pilot, 기출 LoRA Train·Val 선정, Student 및 외부 모델 Test 순서로 진행한다. 진행 로그는 `runs/roofline-enabled/csat-series.log`, Student 체크포인트와 지표는 `runs/csat-c4-seed42/`에 기록한다.
+
 ## 2026-12-02 KST — B0·C4 하드웨어 Roofline 실측
 
 - 드라이버 595.99.02에서 일반 사용자 카운터 접근을 활성화한 후 CUPTI 13.2가 9,184바이트의 가용 카운터 이미지를 읽었다. 아래의 권한 오류는 재부팅 전 진단 기록이다. [권한 재검사](results/final-evaluation/roofline-counter-access-enabled.json)
