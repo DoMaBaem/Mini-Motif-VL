@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-12-02 KST — B0·C4 하드웨어 Roofline 실측
+
+- 드라이버 595.99.02에서 일반 사용자 카운터 접근을 활성화한 후 CUPTI 13.2가 9,184바이트의 가용 카운터 이미지를 읽었다. 아래의 권한 오류는 재부팅 전 진단 기록이다. [권한 재검사](results/final-evaluation/roofline-counter-access-enabled.json)
+- Nsight Compute 2026.1.1의 `dram__bytes_op_read.sum`과 `dram__bytes_op_write.sum`을 사용했다. 배치 16, seed 42, BF16 autocast, FlashAttention, 캐시와 클록 제어 해제 상태에서 연산마다 20회 예열 후 별도 1회 수집했다. B0·C4 10개 연산 모두 기존 CUPTI 추적과 커널 호출 수가 일치했다. 행렬곱 FLOP 수와 기존 CUDA event 100회 중앙값으로 Attention·FFN 6개 점을 계산했다. mapping·residual의 DRAM 전송량도 기록했다. DRAM은 캐시 적중 후 장치 외부로 나간 트래픽이며 실측 기준선은 128 MiB 복사 318.80 GB/s, BF16 4096 정방 GEMM 44.21 TFLOP/s다.
+- L8 FFN의 읽기+쓰기는 B0 15,949,056 B, C4 219,063,296 B였다. 산술 집약도는 각각 463.90, 33.77 FLOP/B, 처리량은 21.74, 8.10 TFLOP/s였다. [연산별 실측과 커널 카운터](results/final-evaluation/operator-roofline.json) · [Roofline 그림](results/final-evaluation/operator-roofline.png)
+- 재현 명령은 `OMP_NUM_THREADS=2 .venv-tools/vlm-python/bin/python -m analysis.roofline_collect --ncu runs/roofline-enabled/local/opt/nvidia/nsight-compute/2026.1.1/ncu --raw runs/roofline-enabled/dram --output results/final-evaluation/operator-roofline.json` 및 `.venv-tools/vlm-python/bin/python -m analysis.plot_operator_roofline --source results/final-evaluation/operator-roofline.json --output results/final-evaluation/operator-roofline.png`이다. 원본 Nsight CSV와 콘솔은 `runs/roofline-enabled/dram/`, `runs/roofline-enabled/collect.log`에 있다. 프로브 소스 SHA-256은 실측 JSON에 기록했다.
+
 ## 2026-12-02 KST — CP-6 기출 문항 데이터 구축 및 실행 코드 검증
 
 - 기존 농산물 주문안의 품목 표준명과 거래 단위는 거래 맥락에 따른 개별 검수가 필요했다. 선택 확장 대상을 평가원 기출로 변경하고, 공식 정답과 배점으로 국어·수학·영어 독해를 각각 채점하도록 했다. [변경 근거 및 실행 절차](docs/csat-domain-adaptation.md)

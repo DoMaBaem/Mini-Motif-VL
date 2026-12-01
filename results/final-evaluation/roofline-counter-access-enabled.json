@@ -1,0 +1,41 @@
+{
+  "gpu_compute_capability_driver": "NVIDIA GeForce RTX 5070 Laptop GPU, 12.0, 595.99.02",
+  "RmProfilingAdminOnly": 0,
+  "effective_cap_sys_admin": false,
+  "cupti": [
+    {
+      "library": "libcupti.so.13",
+      "sha256": "df23b4e21d11bfb2c86b3159def62cbd2e6e660c70a9bf75bd4612a17bd40043",
+      "calls": {
+        "initialize": {
+          "api": "cuptiProfilerInitialize",
+          "code": 0,
+          "status": "CUPTI_SUCCESS"
+        },
+        "query_image_size": {
+          "api": "cuptiProfilerGetCounterAvailability",
+          "code": 0,
+          "status": "CUPTI_SUCCESS",
+          "bytes": 9184
+        },
+        "read_counter_image": {
+          "api": "cuptiProfilerGetCounterAvailability",
+          "code": 0,
+          "status": "CUPTI_SUCCESS"
+        },
+        "deinitialize": {
+          "api": "cuptiProfilerDeInitialize",
+          "code": 0,
+          "status": "CUPTI_SUCCESS"
+        }
+      }
+    }
+  ],
+  "requested_measurements": [
+    "DRAM read bytes",
+    "DRAM write bytes",
+    "arithmetic intensity",
+    "Roofline"
+  ],
+  "scope": "Counter availability probes on an initialized primary context, in separate unprivileged processes. GPU kernel activity timestamps are independently reported in kernel-activity.json."
+}
