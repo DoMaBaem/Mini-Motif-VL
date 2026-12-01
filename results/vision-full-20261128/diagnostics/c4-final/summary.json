@@ -1,0 +1,2097 @@
+{
+  "checkpoint": "runs/c4-full-20261128T001549Z-45f517c8/cp-1-vision-c4.pt",
+  "checkpoint_sha256": "39120a5fd3ca4697bab64aada9997ca0a22a17de9cee50f0013d570efaf793d3",
+  "step": 18750,
+  "full_steps": 18750,
+  "post_multiplier": 2.0,
+  "checkpoint_code": "1e6570648da88a638c02db96fee4b1b51fe1dc2a",
+  "analysis_sha256": "1810ef7f263ae6f024bbb88df3b5590a0c6b7a89ae450fca712bb75e7f5f14f4",
+  "dataset_revision": "0519dc2f402a3a18c6e57f7913db059215eee25b",
+  "val_sha256": "f4e1cd97e2a408d715e752ea95aeba36a27744193887053d674032e01acafbf5",
+  "val_ids_sha256": "6e3eeb4f26c6b50e41de6c2c1ec5931a3eed12c1f829c1cfcec7dc5fafc96b39",
+  "image_count": 256,
+  "numerics": "BF16 model, FP32 extracted attention, FP64 spectra, uncentered 196x384 per image.",
+  "site": "Block output after the FFN residual; common site averages four streams for mHC.",
+  "layers": {
+    "layer01": {
+      "attention_scope": "window",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 17.64759964932686,
+          "spectral_entropy_nats": 5.2289794751698615,
+          "energy_effective_rank": 186.6022740626416,
+          "normalized_spectral_entropy": 0.8787251845426274
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 19.93232672574299,
+          "spectral_entropy_nats": 5.258433250321376,
+          "energy_effective_rank": 192.18015710188206,
+          "normalized_spectral_entropy": 0.8836748643278308
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 2.038577304136274,
+          "spectral_entropy_nats": 1.3160160157826584,
+          "energy_effective_rank": 3.7285373141979727,
+          "normalized_spectral_entropy": 0.7344825231199356
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 20.03514836897924,
+          "spectral_entropy_nats": 5.239698255667013,
+          "energy_effective_rank": 188.61318085976973,
+          "normalized_spectral_entropy": 0.8805264657324192
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 19.490808608460686,
+          "spectral_entropy_nats": 5.274024115352391,
+          "energy_effective_rank": 195.19989095611783,
+          "normalized_spectral_entropy": 0.8862948948360041
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 20.137656036434937,
+          "spectral_entropy_nats": 5.1481603570751595,
+          "energy_effective_rank": 172.11456954557968,
+          "normalized_spectral_entropy": 0.8651436061869325
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 40.83389849337255,
+          "spectral_entropy_nats": 5.608300228165026,
+          "energy_effective_rank": 272.68034948612,
+          "normalized_spectral_entropy": 0.9424696877022418
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 29.574900506776284,
+          "spectral_entropy_nats": 5.487593871681101,
+          "energy_effective_rank": 241.6750056383822,
+          "normalized_spectral_entropy": 0.9221850956742038
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 25.157932975766503,
+          "spectral_entropy_nats": 5.493316088641528,
+          "energy_effective_rank": 243.06188668738068,
+          "normalized_spectral_entropy": 0.9231467089638372
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 19.328869872850245,
+          "spectral_entropy_nats": 3.1701172988390263,
+          "energy_effective_rank": 23.810277110494017,
+          "normalized_spectral_entropy": 0.9975027070236723
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 16.777572459889093,
+          "spectral_entropy_nats": 3.166670361166382,
+          "energy_effective_rank": 23.728345856410233,
+          "normalized_spectral_entropy": 0.9964181005768812
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 3.104624418572592,
+        "spectral_entropy_nats": 2.1968305741465644,
+        "energy_effective_rank": 9.34186072579174,
+        "normalized_spectral_entropy": 0.4162150153946892
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 1.4737843023764872,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream1": {
+          "rms": 1.4715707498824395,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream2": {
+          "rms": 1.4794438409942272,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream3": {
+          "rms": 1.474256642633211,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "common": {
+          "rms": 1.473994632160809,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.7064245120626631,
+          "per_head": [
+            0.7113069400481752,
+            0.6836287710256681,
+            0.6926914062743927,
+            0.7136298084109262,
+            0.7300521951312513,
+            0.7072379514855649
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.6867595912289723,
+          "per_head": [
+            0.7335295375240614,
+            0.6759684380370772,
+            0.7344793481062545,
+            0.718481456206435,
+            0.5587587398355996,
+            0.6993400276644062
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.7471294611387457,
+          "per_head": [
+            0.7560116195750104,
+            0.733271987409297,
+            0.7370438253933478,
+            0.7724138390589435,
+            0.7376792633597744,
+            0.7463562320361011
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "layer02": {
+      "attention_scope": "window",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 25.132653226157988,
+          "spectral_entropy_nats": 5.297353971932506,
+          "energy_effective_rank": 199.80741386001446,
+          "normalized_spectral_entropy": 0.8902154557458457
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 29.848420102150058,
+          "spectral_entropy_nats": 5.315258512912917,
+          "energy_effective_rank": 203.41709227742214,
+          "normalized_spectral_entropy": 0.8932242973662561
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 1.5458843025452917,
+          "spectral_entropy_nats": 1.1111126763005579,
+          "energy_effective_rank": 3.0377365321469236,
+          "normalized_spectral_entropy": 0.6201237919391376
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 33.608151838544885,
+          "spectral_entropy_nats": 5.330965597622951,
+          "energy_effective_rank": 206.63740644361616,
+          "normalized_spectral_entropy": 0.8958638584844422
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 25.280673596798394,
+          "spectral_entropy_nats": 5.271919234525393,
+          "energy_effective_rank": 194.78945056380735,
+          "normalized_spectral_entropy": 0.8859411715517712
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 17.96687851181055,
+          "spectral_entropy_nats": 4.925337189347811,
+          "energy_effective_rank": 137.73577685045643,
+          "normalized_spectral_entropy": 0.8276983780862377
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 49.60453710857202,
+          "spectral_entropy_nats": 5.6445671089910245,
+          "energy_effective_rank": 282.75112930428344,
+          "normalized_spectral_entropy": 0.9485643036206903
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 23.425351291653364,
+          "spectral_entropy_nats": 5.30277111827599,
+          "energy_effective_rank": 200.89273688412428,
+          "normalized_spectral_entropy": 0.8911258021992935
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 23.400038287761948,
+          "spectral_entropy_nats": 5.368975386517914,
+          "energy_effective_rank": 214.64282905981716,
+          "normalized_spectral_entropy": 0.9022513684985387
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 14.71859549152771,
+          "spectral_entropy_nats": 3.162320265501283,
+          "energy_effective_rank": 23.62534946645455,
+          "normalized_spectral_entropy": 0.9950493082601625
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 17.934327341656278,
+          "spectral_entropy_nats": 3.167207184852512,
+          "energy_effective_rank": 23.741087214123958,
+          "normalized_spectral_entropy": 0.9965870164338134
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 2.669437850420839,
+        "spectral_entropy_nats": 2.2204391187439336,
+        "energy_effective_rank": 9.59409901952277,
+        "normalized_spectral_entropy": 0.4206879278116413
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 1.6931862938769866,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream1": {
+          "rms": 1.690142243025295,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream2": {
+          "rms": 1.692351959799347,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream3": {
+          "rms": 1.6965414221749378,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "common": {
+          "rms": 1.6929313630227831,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.7430434615634581,
+          "per_head": [
+            0.7737241650232748,
+            0.740494071488159,
+            0.7748241825439826,
+            0.6861857655569519,
+            0.7409218213267325,
+            0.7421107634416478
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.7327513807160518,
+          "per_head": [
+            0.7157771657419624,
+            0.7228298486560913,
+            0.7432445824799325,
+            0.6804610043277071,
+            0.7600787189749469,
+            0.774116964115671
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.7928445307133727,
+          "per_head": [
+            0.8038686560187727,
+            0.7834398561598002,
+            0.8127272914850381,
+            0.747921194490081,
+            0.8121240250623728,
+            0.7969861610641713
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "layer03": {
+      "attention_scope": "window",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 25.34353288451101,
+          "spectral_entropy_nats": 5.318435497164748,
+          "energy_effective_rank": 204.06437283177547,
+          "normalized_spectral_entropy": 0.8937581866435492
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 29.299601412479312,
+          "spectral_entropy_nats": 5.32505239001635,
+          "energy_effective_rank": 205.41912209404487,
+          "normalized_spectral_entropy": 0.894870149392635
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 1.2759294262823242,
+          "spectral_entropy_nats": 0.8434331334787889,
+          "energy_effective_rank": 2.324333040253571,
+          "normalized_spectral_entropy": 0.4707289945799286
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 36.22904380350253,
+          "spectral_entropy_nats": 5.332891853125672,
+          "energy_effective_rank": 207.03582649105715,
+          "normalized_spectral_entropy": 0.896187563947457
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 21.641320910006154,
+          "spectral_entropy_nats": 5.1789825407757535,
+          "energy_effective_rank": 177.50211791783556,
+          "normalized_spectral_entropy": 0.8703232457684078
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 16.11238457928219,
+          "spectral_entropy_nats": 4.638343286775432,
+          "energy_effective_rank": 103.37294631388912,
+          "normalized_spectral_entropy": 0.7794693171006176
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 53.81260051785183,
+          "spectral_entropy_nats": 5.649566682295726,
+          "energy_effective_rank": 284.1683039846351,
+          "normalized_spectral_entropy": 0.949404477309585
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 20.837145740524132,
+          "spectral_entropy_nats": 5.0895337362707895,
+          "energy_effective_rank": 162.31416320000844,
+          "normalized_spectral_entropy": 0.8552914565600195
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 23.36109728074795,
+          "spectral_entropy_nats": 5.244838248279252,
+          "energy_effective_rank": 189.5851470255095,
+          "normalized_spectral_entropy": 0.8813902367566095
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 7.897096716232967,
+          "spectral_entropy_nats": 3.1109003664903634,
+          "energy_effective_rank": 22.4412406484517,
+          "normalized_spectral_entropy": 0.9788696266827456
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 16.43959858624262,
+          "spectral_entropy_nats": 3.1641718502294722,
+          "energy_effective_rank": 23.669134325904103,
+          "normalized_spectral_entropy": 0.9956319241713556
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 2.533545618824281,
+        "spectral_entropy_nats": 2.2497842058304527,
+        "energy_effective_rank": 9.870227298628599,
+        "normalized_spectral_entropy": 0.42624769469453755
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 2.0560180988656507,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream1": {
+          "rms": 2.064667853185739,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream2": {
+          "rms": 2.0585220836787337,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream3": {
+          "rms": 2.057984250152972,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "common": {
+          "rms": 2.0591844439217573,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.6874896240431957,
+          "per_head": [
+            0.7013645838550826,
+            0.7336866116893036,
+            0.6754121148304857,
+            0.6761125612005975,
+            0.7017881269099717,
+            0.636573745773733
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.7464487470028933,
+          "per_head": [
+            0.7495703563705617,
+            0.7674268336109259,
+            0.7395124701145747,
+            0.762619155050353,
+            0.7155289164681321,
+            0.7440347504028124
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.7862679349429502,
+          "per_head": [
+            0.7866703869753555,
+            0.7914847966532427,
+            0.7849031644712953,
+            0.7878110937742108,
+            0.7883687529544232,
+            0.7783694148291739
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "layer04": {
+      "attention_scope": "global",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 26.666928319668735,
+          "spectral_entropy_nats": 5.3323690371759005,
+          "energy_effective_rank": 206.92761314908887,
+          "normalized_spectral_entropy": 0.8960997052086483
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 31.90470538148063,
+          "spectral_entropy_nats": 5.342468356190487,
+          "energy_effective_rank": 209.0280296625724,
+          "normalized_spectral_entropy": 0.897796886466863
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 1.780420509564414,
+          "spectral_entropy_nats": 1.2818862643326792,
+          "energy_effective_rank": 3.6034303412357707,
+          "normalized_spectral_entropy": 0.7154343461541494
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 37.1640481117135,
+          "spectral_entropy_nats": 5.345016066096365,
+          "energy_effective_rank": 209.5612514030843,
+          "normalized_spectral_entropy": 0.8982250267699249
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 19.129757430235298,
+          "spectral_entropy_nats": 5.070673012793449,
+          "energy_effective_rank": 159.2814897587812,
+          "normalized_spectral_entropy": 0.8521219293517118
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 14.594168566150879,
+          "spectral_entropy_nats": 4.450412370828594,
+          "energy_effective_rank": 85.66226133746763,
+          "normalized_spectral_entropy": 0.7478876997734076
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 57.67427781467135,
+          "spectral_entropy_nats": 5.649568913975838,
+          "energy_effective_rank": 284.16893815809516,
+          "normalized_spectral_entropy": 0.9494048523413723
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 20.897595410078303,
+          "spectral_entropy_nats": 4.9059698596358405,
+          "energy_effective_rank": 135.09386858101405,
+          "normalized_spectral_entropy": 0.8244437161668206
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 27.771779608206117,
+          "spectral_entropy_nats": 5.17580663153561,
+          "energy_effective_rank": 176.9392815331154,
+          "normalized_spectral_entropy": 0.8697895371458385
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 6.642410261455892,
+          "spectral_entropy_nats": 3.0791021795843077,
+          "energy_effective_rank": 21.738876025211834,
+          "normalized_spectral_entropy": 0.9688640734091013
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 15.57312835273426,
+          "spectral_entropy_nats": 3.160513510046818,
+          "energy_effective_rank": 23.58270277511469,
+          "normalized_spectral_entropy": 0.9944807982377041
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 2.3093228743428496,
+        "spectral_entropy_nats": 2.1546343478217937,
+        "energy_effective_rank": 9.007037983180433,
+        "normalized_spectral_entropy": 0.4082204512275436
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 2.503174761996413,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream1": {
+          "rms": 2.501936201498832,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream2": {
+          "rms": 2.5019015780598637,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream3": {
+          "rms": 2.500106234175115,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "common": {
+          "rms": 2.5017710109180937,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.7334208727121767,
+          "per_head": [
+            0.725325931640513,
+            0.7955996633812604,
+            0.7130896318152996,
+            0.6757345954541664,
+            0.7249896781742086,
+            0.765785735807612
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.8205624581672977,
+          "per_head": [
+            0.8106402197926381,
+            0.7643752448446098,
+            0.8323875404710226,
+            0.8444337261382168,
+            0.8366005605102127,
+            0.834937457247086
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.8208228307918702,
+          "per_head": [
+            0.8177932221923565,
+            0.8473065240006913,
+            0.815036943064746,
+            0.8004049772274329,
+            0.8165690772519304,
+            0.8278262410140644
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "layer05": {
+      "attention_scope": "window",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 25.622782082551378,
+          "spectral_entropy_nats": 5.326756088725581,
+          "energy_effective_rank": 205.76939268025635,
+          "normalized_spectral_entropy": 0.8951564543914944
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 31.121310461352113,
+          "spectral_entropy_nats": 5.337821148470867,
+          "energy_effective_rank": 208.05888663815702,
+          "normalized_spectral_entropy": 0.8970159274899875
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 1.2881801904615608,
+          "spectral_entropy_nats": 0.8587316375465884,
+          "energy_effective_rank": 2.360165249466598,
+          "normalized_spectral_entropy": 0.47926725227050504
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 36.10135538929592,
+          "spectral_entropy_nats": 5.351056247023375,
+          "energy_effective_rank": 210.83086977916136,
+          "normalized_spectral_entropy": 0.8992400736112753
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 23.080665031876965,
+          "spectral_entropy_nats": 5.173235243523981,
+          "energy_effective_rank": 176.4848864492035,
+          "normalized_spectral_entropy": 0.8693574177589143
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 10.32181576076234,
+          "spectral_entropy_nats": 4.39088522201326,
+          "energy_effective_rank": 80.7118352594846,
+          "normalized_spectral_entropy": 0.7378842172437021
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 57.39907318010499,
+          "spectral_entropy_nats": 5.650512411692392,
+          "energy_effective_rank": 284.4371774240319,
+          "normalized_spectral_entropy": 0.9495634062636112
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 18.229343631650398,
+          "spectral_entropy_nats": 4.739450172324707,
+          "energy_effective_rank": 114.37129988323392,
+          "normalized_spectral_entropy": 0.7964602360905858
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 25.02705302895816,
+          "spectral_entropy_nats": 5.0770161672908065,
+          "energy_effective_rank": 160.2950480368397,
+          "normalized_spectral_entropy": 0.8531878906224991
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 6.936422005072438,
+          "spectral_entropy_nats": 3.0888262855040063,
+          "energy_effective_rank": 21.95129829271705,
+          "normalized_spectral_entropy": 0.9719238409394184
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 15.232333256795426,
+          "spectral_entropy_nats": 3.1642352277056376,
+          "energy_effective_rank": 23.67063446343766,
+          "normalized_spectral_entropy": 0.9956518664000115
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 2.2558451588058923,
+        "spectral_entropy_nats": 2.129744443051651,
+        "energy_effective_rank": 8.764234467873637,
+        "normalized_spectral_entropy": 0.40350477027381243
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 2.934172294169765,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream1": {
+          "rms": 2.9394168833994554,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream2": {
+          "rms": 2.934773265920138,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream3": {
+          "rms": 2.9444991966694065,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "common": {
+          "rms": 2.938120012977173,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.7080592294769891,
+          "per_head": [
+            0.7485630552293923,
+            0.6204526235150278,
+            0.7071930017437456,
+            0.7580395006234354,
+            0.7473366324195978,
+            0.6667705633307359
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.7708158969032076,
+          "per_head": [
+            0.6954151015404895,
+            0.7691066886174519,
+            0.7989459668823081,
+            0.7681462294435454,
+            0.8022365486030306,
+            0.7910448463324206
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.8061064737930111,
+          "per_head": [
+            0.807163769046049,
+            0.7694273772103027,
+            0.8087314766165278,
+            0.8292653593751459,
+            0.820500605807958,
+            0.8015502547020834
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "layer06": {
+      "attention_scope": "window",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 27.210305325517634,
+          "spectral_entropy_nats": 5.329305232270932,
+          "energy_effective_rank": 206.2945975263054,
+          "normalized_spectral_entropy": 0.8955848356163492
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 40.40053437954001,
+          "spectral_entropy_nats": 5.347895183540442,
+          "energy_effective_rank": 210.16547225161253,
+          "normalized_spectral_entropy": 0.8987088598045313
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 1.3821598170557803,
+          "spectral_entropy_nats": 0.9929547105736647,
+          "energy_effective_rank": 2.699198050541557,
+          "normalized_spectral_entropy": 0.5541785756552804
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 32.60160701930751,
+          "spectral_entropy_nats": 5.346253491181292,
+          "energy_effective_rank": 209.82072826087585,
+          "normalized_spectral_entropy": 0.8984329749156909
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 22.802152845842834,
+          "spectral_entropy_nats": 5.164089127278526,
+          "energy_effective_rank": 174.87809431684332,
+          "normalized_spectral_entropy": 0.8678204213480851
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 11.34268195363216,
+          "spectral_entropy_nats": 4.283658027723224,
+          "energy_effective_rank": 72.50518146018466,
+          "normalized_spectral_entropy": 0.7198647860070859
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 60.77486389734431,
+          "spectral_entropy_nats": 5.653261842900511,
+          "energy_effective_rank": 285.2202939455703,
+          "normalized_spectral_entropy": 0.9500254456457151
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 17.267722555631547,
+          "spectral_entropy_nats": 4.586116393547323,
+          "energy_effective_rank": 98.11265836296376,
+          "normalized_spectral_entropy": 0.770692635798294
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 23.521758476829472,
+          "spectral_entropy_nats": 4.982764005510317,
+          "energy_effective_rank": 145.87702985068478,
+          "normalized_spectral_entropy": 0.8373489016481904
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 8.339835872309841,
+          "spectral_entropy_nats": 3.118176820513507,
+          "energy_effective_rank": 22.605128843598834,
+          "normalized_spectral_entropy": 0.9811592210104625
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 15.063263266509043,
+          "spectral_entropy_nats": 3.1636696450582633,
+          "energy_effective_rank": 23.657250548544585,
+          "normalized_spectral_entropy": 0.9954739013064144
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 2.183243457846099,
+        "spectral_entropy_nats": 2.0733929566734703,
+        "energy_effective_rank": 8.254872033199746,
+        "normalized_spectral_entropy": 0.3928283280181233
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 3.441984749233328,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream1": {
+          "rms": 3.4425706719666738,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream2": {
+          "rms": 3.444590446385525,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "stream3": {
+          "rms": 3.4480132873887612,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        },
+        "common": {
+          "rms": 3.4442595304202452,
+          "elements": 19267584,
+          "above_6_rms": 0,
+          "fraction": 0.0
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.6795696528023257,
+          "per_head": [
+            0.6856974944490615,
+            0.6472128659727981,
+            0.7594704879891799,
+            0.6483320116253661,
+            0.6662555892454312,
+            0.6704494675321173
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.8103832180982541,
+          "per_head": [
+            0.8001408944974359,
+            0.8289847635073505,
+            0.7777554545976514,
+            0.8427099407092509,
+            0.8180296939904017,
+            0.7946785612874344
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.8015641192293831,
+          "per_head": [
+            0.8071235367679037,
+            0.7859312006443435,
+            0.8309451297759458,
+            0.7885802081282421,
+            0.7925280227940007,
+            0.8042766172658623
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "layer07": {
+      "attention_scope": "window",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 28.521080536295017,
+          "spectral_entropy_nats": 5.329233194062738,
+          "energy_effective_rank": 206.27973696840988,
+          "normalized_spectral_entropy": 0.8955727296618144
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 36.67284535646753,
+          "spectral_entropy_nats": 5.344345709897426,
+          "energy_effective_rank": 209.42081779467773,
+          "normalized_spectral_entropy": 0.8981123740281386
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 1.6788502686695692,
+          "spectral_entropy_nats": 1.2478911569313205,
+          "energy_effective_rank": 3.482990127615782,
+          "normalized_spectral_entropy": 0.6964613154627001
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 34.84685209771808,
+          "spectral_entropy_nats": 5.342880395989509,
+          "energy_effective_rank": 209.11417527639637,
+          "normalized_spectral_entropy": 0.8978661293755708
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 20.547320520006597,
+          "spectral_entropy_nats": 5.141102786449906,
+          "energy_effective_rank": 170.90413520254504,
+          "normalized_spectral_entropy": 0.8639575879438801
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 11.00071735075356,
+          "spectral_entropy_nats": 4.197811819053476,
+          "energy_effective_rank": 66.54056881716896,
+          "normalized_spectral_entropy": 0.7054384097105605
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 58.50376206193502,
+          "spectral_entropy_nats": 5.650478534950281,
+          "energy_effective_rank": 284.4275417823385,
+          "normalized_spectral_entropy": 0.9495577133083023
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 14.933909752890434,
+          "spectral_entropy_nats": 4.444035977375437,
+          "energy_effective_rank": 85.1177828045697,
+          "normalized_spectral_entropy": 0.7468161527267136
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 20.207555040413663,
+          "spectral_entropy_nats": 4.884823891602758,
+          "energy_effective_rank": 132.2671699237932,
+          "normalized_spectral_entropy": 0.8208901557157922
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 7.568936753002492,
+          "spectral_entropy_nats": 3.105015896068841,
+          "energy_effective_rank": 22.30957360697507,
+          "normalized_spectral_entropy": 0.9770180311039263
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 13.172716299774025,
+          "spectral_entropy_nats": 3.1596390421037754,
+          "energy_effective_rank": 23.56208947167765,
+          "normalized_spectral_entropy": 0.9942056399207831
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 2.1153501033091056,
+        "spectral_entropy_nats": 1.985217751837179,
+        "energy_effective_rank": 7.562526777800177,
+        "normalized_spectral_entropy": 0.3761225134367579
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 4.214210583218635,
+          "elements": 19267584,
+          "above_6_rms": 4,
+          "fraction": 2.0760257227891156e-07
+        },
+        "stream1": {
+          "rms": 4.193326701708496,
+          "elements": 19267584,
+          "above_6_rms": 4,
+          "fraction": 2.0760257227891156e-07
+        },
+        "stream2": {
+          "rms": 4.208177239722526,
+          "elements": 19267584,
+          "above_6_rms": 3,
+          "fraction": 1.5570192920918366e-07
+        },
+        "stream3": {
+          "rms": 4.229033176950369,
+          "elements": 19267584,
+          "above_6_rms": 4,
+          "fraction": 2.0760257227891156e-07
+        },
+        "common": {
+          "rms": 4.210766344237712,
+          "elements": 19267584,
+          "above_6_rms": 4,
+          "fraction": 2.0760257227891156e-07
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.7013162982516776,
+          "per_head": [
+            0.6302932851905487,
+            0.7175891852105692,
+            0.7306090754242103,
+            0.7320387619569819,
+            0.6704475920516453,
+            0.7269198896761105
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.8116764240485158,
+          "per_head": [
+            0.8278029913494627,
+            0.8114222802313245,
+            0.8129506833853268,
+            0.7841575572785624,
+            0.8155006232653027,
+            0.8182244087811156
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.8106849450093566,
+          "per_head": [
+            0.7845016828618174,
+            0.8121748914685556,
+            0.821426691736893,
+            0.824846426494258,
+            0.7959324009847181,
+            0.8252275765098973
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "layer08": {
+      "attention_scope": "global",
+      "weights": {
+        "attention.q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 24.98456707863418,
+          "spectral_entropy_nats": 5.330743688081238,
+          "energy_effective_rank": 206.59155671888536,
+          "normalized_spectral_entropy": 0.8958265667903517
+        },
+        "attention.noise_q": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 30.919648072470977,
+          "spectral_entropy_nats": 5.353635061978402,
+          "energy_effective_rank": 211.37526522498896,
+          "normalized_spectral_entropy": 0.8996734410891968
+        },
+        "attention.lambda_proj": {
+          "shape": [
+            6,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 2.105158590848558,
+          "spectral_entropy_nats": 1.430591135319863,
+          "energy_effective_rank": 4.181170098854902,
+          "normalized_spectral_entropy": 0.7984281148720289
+        },
+        "attention.k": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 35.99796204506665,
+          "spectral_entropy_nats": 5.349558678942272,
+          "energy_effective_rank": 210.51537249636326,
+          "normalized_spectral_entropy": 0.898988408674612
+        },
+        "attention.v": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 15.53587859720555,
+          "spectral_entropy_nats": 4.876337143658942,
+          "energy_effective_rank": 131.1494016093008,
+          "normalized_spectral_entropy": 0.8194639655407285
+        },
+        "attention.out": {
+          "shape": [
+            384,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 8.100991436478358,
+          "spectral_entropy_nats": 3.9120318344459952,
+          "energy_effective_rank": 50.00044145284125,
+          "normalized_spectral_entropy": 0.6574133465208373
+        },
+        "ffn.gate": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 54.117369525564605,
+          "spectral_entropy_nats": 5.645806594417111,
+          "energy_effective_rank": 283.1018124967219,
+          "normalized_spectral_entropy": 0.9487725980048906
+        },
+        "ffn.up": {
+          "shape": [
+            1024,
+            384
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 10.506213424606157,
+          "spectral_entropy_nats": 4.089039180739389,
+          "energy_effective_rank": 59.6825200318866,
+          "normalized_spectral_entropy": 0.6871592680291658
+        },
+        "ffn.down": {
+          "shape": [
+            384,
+            1024
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 14.193921964035612,
+          "spectral_entropy_nats": 4.646150816019717,
+          "energy_effective_rank": 104.18319250985924,
+          "normalized_spectral_entropy": 0.7807813651988336
+        },
+        "attn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 5.062362172545787,
+          "spectral_entropy_nats": 2.9918026045135964,
+          "energy_effective_rank": 19.921560840101264,
+          "normalized_spectral_entropy": 0.941394565423721
+        },
+        "ffn_map.project": {
+          "shape": [
+            24,
+            1536
+          ],
+          "valid_matrices": 1,
+          "total_matrices": 1,
+          "stable_rank": 11.661607081744418,
+          "spectral_entropy_nats": 3.151106645981357,
+          "energy_effective_rank": 23.361903637739065,
+          "normalized_spectral_entropy": 0.9915208533885537
+        }
+      },
+      "hidden": {
+        "valid_matrices": 256,
+        "total_matrices": 256,
+        "stable_rank": 1.8047702811976358,
+        "spectral_entropy_nats": 1.6412540436492298,
+        "energy_effective_rank": 5.4230589267624385,
+        "normalized_spectral_entropy": 0.3109546020905321
+      },
+      "outlier": {
+        "stream0": {
+          "rms": 6.197374536342715,
+          "elements": 19267584,
+          "above_6_rms": 40,
+          "fraction": 2.076025722789116e-06
+        },
+        "stream1": {
+          "rms": 6.192741109175833,
+          "elements": 19267584,
+          "above_6_rms": 39,
+          "fraction": 2.024125079719388e-06
+        },
+        "stream2": {
+          "rms": 6.187044186432831,
+          "elements": 19267584,
+          "above_6_rms": 39,
+          "fraction": 2.024125079719388e-06
+        },
+        "stream3": {
+          "rms": 6.208984186509488,
+          "elements": 19267584,
+          "above_6_rms": 39,
+          "fraction": 2.024125079719388e-06
+        },
+        "common": {
+          "rms": 6.196341025445667,
+          "elements": 19267584,
+          "above_6_rms": 41,
+          "fraction": 2.1279263658588434e-06
+        }
+      },
+      "attention_entropy": {
+        "signal": {
+          "mean": 0.7134181072976891,
+          "per_head": [
+            0.7470579581725416,
+            0.7064920538440655,
+            0.6907590020334227,
+            0.729530811275662,
+            0.7132578907633671,
+            0.6934109276970754
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "noise": {
+          "mean": 0.8329233030096543,
+          "per_head": [
+            0.8532873422117685,
+            0.8322178114019096,
+            0.795128908719005,
+            0.8187850182032573,
+            0.8375147123279392,
+            0.8606060251940459
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "abs_difference": {
+          "mean": 0.8055810678664549,
+          "per_head": [
+            0.8165198985370807,
+            0.8111990585000187,
+            0.7960657102230471,
+            0.8154513843236396,
+            0.808692213544641,
+            0.7855581420703022
+          ],
+          "valid_queries": [
+            50176,
+            50176,
+            50176,
+            50176,
+            50176,
+            50176
+          ],
+          "invalid_queries": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

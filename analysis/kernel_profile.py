@@ -84,7 +84,7 @@ def device_kernels(functions):
 
 
 @torch.inference_mode()
-def measure(checkpoint):
+def observe_checkpoint(checkpoint, observer):
     saved = torch.load(checkpoint,map_location="cpu",weights_only=False,mmap=True)
     cfg = from_checkpoint(saved["provenance"]["config"]["model"])
     model = VisionClassifier(cfg,42,False).cuda().eval()
@@ -120,8 +120,16 @@ def measure(checkpoint):
         else:
             _,post,mixed = outputs[f"L{len(model.encoder.blocks)}.attention_mapping"]
             functions["residual_post_mix"] = lambda: (mixed+post*final_attention.unsqueeze(-2)).to(inputs["residual_input"].dtype)
+        return observer(functions, saved, backend)
+
+
+def measure(checkpoint):
+    def collect(functions, saved, backend):
         times = {role:elapsed(func) for role,func in functions.items()}
         trace = device_kernels(functions)
+        return times, trace, saved, backend
+
+    times, trace, saved, backend = observe_checkpoint(checkpoint, collect)
     result = dict(checkpoint=str(checkpoint),checkpoint_sha256=file_hash(checkpoint),step=saved["step"],
                   code=saved["provenance"]["code"]["commit"], analysis_sha256=file_hash(Path(__file__)),
                   gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),backend=backend.name,
