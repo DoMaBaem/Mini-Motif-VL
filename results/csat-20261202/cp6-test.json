@@ -1,0 +1,1031 @@
+{
+  "selection": {
+    "selected_step": 74,
+    "validation": {
+      "0": {
+        "subject_macro_accuracy_pct": 0.5952380952380952,
+        "overall": {
+          "n": 390,
+          "correct": 2,
+          "accuracy_pct": 0.5128205128205128,
+          "earned_points": 5,
+          "possible_points": 1017,
+          "score_pct": 0.4916420845624385,
+          "valid_answers": 9,
+          "valid_answer_rate_pct": 2.3076923076923075,
+          "missing": 0,
+          "invalid_format": 381,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 1,
+            "accuracy_pct": 0.5952380952380952,
+            "earned_points": 3,
+            "possible_points": 372,
+            "score_pct": 0.8064516129032258,
+            "valid_answers": 6,
+            "valid_answer_rate_pct": 3.5714285714285716,
+            "missing": 0,
+            "invalid_format": 162,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 1,
+            "accuracy_pct": 1.1904761904761905,
+            "earned_points": 2,
+            "possible_points": 189,
+            "score_pct": 1.0582010582010581,
+            "valid_answers": 3,
+            "valid_answer_rate_pct": 3.5714285714285716,
+            "missing": 0,
+            "invalid_format": 81,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        },
+        "target_ce": 7.609653704611541,
+        "target_tokens": 782,
+        "ce_error_count": 0
+      },
+      "19": {
+        "subject_macro_accuracy_pct": 1.1904761904761905,
+        "overall": {
+          "n": 390,
+          "correct": 5,
+          "accuracy_pct": 1.2820512820512822,
+          "earned_points": 12,
+          "possible_points": 1017,
+          "score_pct": 1.1799410029498525,
+          "valid_answers": 15,
+          "valid_answer_rate_pct": 3.8461538461538463,
+          "missing": 0,
+          "invalid_format": 375,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 4,
+            "accuracy_pct": 2.380952380952381,
+            "earned_points": 10,
+            "possible_points": 372,
+            "score_pct": 2.6881720430107525,
+            "valid_answers": 12,
+            "valid_answer_rate_pct": 7.142857142857143,
+            "missing": 0,
+            "invalid_format": 156,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 1,
+            "accuracy_pct": 1.1904761904761905,
+            "earned_points": 2,
+            "possible_points": 189,
+            "score_pct": 1.0582010582010581,
+            "valid_answers": 3,
+            "valid_answer_rate_pct": 3.5714285714285716,
+            "missing": 0,
+            "invalid_format": 81,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        },
+        "target_ce": 7.328438033228335,
+        "target_tokens": 782,
+        "ce_error_count": 0
+      },
+      "37": {
+        "subject_macro_accuracy_pct": 1.9841269841269842,
+        "overall": {
+          "n": 390,
+          "correct": 7,
+          "accuracy_pct": 1.794871794871795,
+          "earned_points": 16,
+          "possible_points": 1017,
+          "score_pct": 1.5732546705998034,
+          "valid_answers": 18,
+          "valid_answer_rate_pct": 4.615384615384615,
+          "missing": 0,
+          "invalid_format": 372,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 4,
+            "accuracy_pct": 2.380952380952381,
+            "earned_points": 10,
+            "possible_points": 372,
+            "score_pct": 2.6881720430107525,
+            "valid_answers": 13,
+            "valid_answer_rate_pct": 7.738095238095238,
+            "missing": 0,
+            "invalid_format": 155,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 3,
+            "accuracy_pct": 3.5714285714285716,
+            "earned_points": 6,
+            "possible_points": 189,
+            "score_pct": 3.1746031746031744,
+            "valid_answers": 5,
+            "valid_answer_rate_pct": 5.9523809523809526,
+            "missing": 0,
+            "invalid_format": 79,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        },
+        "target_ce": 7.074554542141497,
+        "target_tokens": 782,
+        "ce_error_count": 0
+      },
+      "56": {
+        "subject_macro_accuracy_pct": 2.380952380952381,
+        "overall": {
+          "n": 390,
+          "correct": 8,
+          "accuracy_pct": 2.051282051282051,
+          "earned_points": 18,
+          "possible_points": 1017,
+          "score_pct": 1.7699115044247788,
+          "valid_answers": 20,
+          "valid_answer_rate_pct": 5.128205128205129,
+          "missing": 0,
+          "invalid_format": 370,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 4,
+            "accuracy_pct": 2.380952380952381,
+            "earned_points": 10,
+            "possible_points": 372,
+            "score_pct": 2.6881720430107525,
+            "valid_answers": 14,
+            "valid_answer_rate_pct": 8.333333333333334,
+            "missing": 0,
+            "invalid_format": 154,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 4,
+            "accuracy_pct": 4.761904761904762,
+            "earned_points": 8,
+            "possible_points": 189,
+            "score_pct": 4.232804232804233,
+            "valid_answers": 6,
+            "valid_answer_rate_pct": 7.142857142857143,
+            "missing": 0,
+            "invalid_format": 78,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        },
+        "target_ce": 6.925532055632843,
+        "target_tokens": 782,
+        "ce_error_count": 0
+      },
+      "74": {
+        "subject_macro_accuracy_pct": 2.5793650793650795,
+        "overall": {
+          "n": 390,
+          "correct": 9,
+          "accuracy_pct": 2.3076923076923075,
+          "earned_points": 20,
+          "possible_points": 1017,
+          "score_pct": 1.966568338249754,
+          "valid_answers": 20,
+          "valid_answer_rate_pct": 5.128205128205129,
+          "missing": 0,
+          "invalid_format": 370,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 5,
+            "accuracy_pct": 2.9761904761904763,
+            "earned_points": 12,
+            "possible_points": 372,
+            "score_pct": 3.225806451612903,
+            "valid_answers": 14,
+            "valid_answer_rate_pct": 8.333333333333334,
+            "missing": 0,
+            "invalid_format": 154,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 4,
+            "accuracy_pct": 4.761904761904762,
+            "earned_points": 8,
+            "possible_points": 189,
+            "score_pct": 4.232804232804233,
+            "valid_answers": 6,
+            "valid_answer_rate_pct": 7.142857142857143,
+            "missing": 0,
+            "invalid_format": 78,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        },
+        "target_ce": 6.8723796200569325,
+        "target_tokens": 782,
+        "ce_error_count": 0
+      }
+    },
+    "actual_train_items": 1170,
+    "optimizer_updates": 74,
+    "target_tokens": 2347,
+    "compute_seconds": 1091.615714495002,
+    "train_seconds": 358.57465144100024,
+    "validation_seconds": 733.0040444710003,
+    "gpu_hours": 0.3032265873597228,
+    "peak_allocated_vram_gib": 0.8037295341491699,
+    "checkpoint_sha256": "1c045000f33743445d9b1599e12d73c6cae311214d28be4a9a2d52b90cd43bfa"
+  },
+  "pilot": {
+    "signature": {
+      "config_sha256": "d599df7d2ecf4b64406088d21063c931735ce5f7030514211f366bebda39153c",
+      "routing_sha256": "359417c55571ab449a16ad7a998a068bd5436f9e59653cdf99e2c66a441e3bc1",
+      "source_sha256": {
+        "data/__init__.py": "1db47d4508416757ec861a31121caec5b07b2927667f8d859609fc3283960418",
+        "data/benchmark_questions.py": "e4974151e11e737fe00f4c3412a17345aa70c2f16810b23c169d0878384f30ed",
+        "data/cp5_source.py": "f923f7aa4eb203b7893eabbe58b82cbbe1d0cdc2b28a4cabd14e889f7ee8d5fa",
+        "data/csat.py": "034d244358b5454ecec1ebca03e3be4ebfcaa85ea6cb6d73c3d70ebaa8d99c89",
+        "data/etri_images.py": "8ffd0537ca4ca8c90d7367457255c19ebf5739adaf4cb65c8e4a6d4630386c33",
+        "data/fineweb_source.py": "a08557f8f1d8f5cdd7a0e697edcbb5ac4dac45c3f419629ee8d0491a22468b5c",
+        "data/imagenet100.py": "5a2624f103957126e985fcba820f12574b01bb8c54be198db638b1a1d3c82ed0",
+        "data/language.py": "dc95e20f1b098f19f2c69f4f7dff16cb5a7fba6758065710feced1911fe1098d",
+        "data/mm_partition.py": "93095f14d5458772cd7654537c369a1b6d04a91cda5fcc7447a7e5d0d4b3d3b6",
+        "data/mm_questions.py": "907b04a2478f41ac9782f72644a8a130db1b835c3ebc27b164a1b03415d9a315",
+        "data/multimodal.py": "759387ad7297295bf8609a9a12d60859b2a18bda77e36edb4097e843ca705a68",
+        "data/multimodal_pool.py": "8516ec487ca6916d55bf8ca8a1b32ccbb23470b77cc60b14417616bf3e5914c0",
+        "data/prepare_documents.py": "c650006a9d553d41d59f665dc9b32d65accdde34c0e085f64c99baae025c2978",
+        "data/prepare_multimodal.py": "0aa0dc96d90beddf2db8c41eb2a3af3875b812b8fd5ead8bb47d8e48ef0a1235",
+        "data/teacher.py": "fca482614a0e8ba48607f52ff84a8702efe679410910f23833e0a358ceae415e",
+        "data/teacher_reserve.py": "b9c8b6b7cc3cf8c3894ef17494cca3b37b20e5c1e402d36c3bbef4f4c687d36b",
+        "models/__init__.py": "82324a0dc827b5c55b5bce61d3a4bd48c2dab858db1943396b3f5cde3e6b65e8",
+        "models/decoder.py": "e6d376f3d7927d9f0eb38de59f0593ab53ae512b14560e615198cce55e98fecd",
+        "models/lora.py": "19589ddd703bea7d9f3702203ef04afe0a2f46ac51d19083667a9e55d7f961ed",
+        "models/vision.py": "3379b6c9f383208d9f290d6ffd333af89652635289fd6681df152927b031315f",
+        "models/vlm.py": "56505a1222a92984b31a22c9e283304962a93d8a10444eff84fea9b48c27d44c",
+        "training/__init__.py": "b817a50a455c90ffab86ea63a83f579c6c43594722ef3b172571b3a9e0d5371e",
+        "training/candidates.py": "50de67d8ae63f27b4040139bfa0e8b793b47f59fa059eb62167a34fcd4d87550",
+        "training/config.py": "64e5fdb368da73e7b2649956edf794835e5aa5779bb921d9d1165f267de882d5",
+        "training/environment.py": "9a679c6041a0d82535a3becd82ef61fd2b59230fe6e4c2c7923e82512f818de1",
+        "training/exam_sft.py": "4b6cd0d29e1a58c358c3c40d65aae77da9f392d879e743165c8b46d87a38708f",
+        "training/language.py": "ee2049194c29462e5da751bff1bdb3b035553dac04c3350d551d2e9d853c9074",
+        "training/multimodal.py": "0c43cd7b4fe63c7e7c9973eecb89afaef41e645744a3070c1b1329b701422a9f",
+        "training/routing.py": "3239ec20c09819cd1a6b41b6eccbeb11e3e017563c4a84e7ffe9f29bf3fc8ea4",
+        "training/targets.py": "eb70734b317b64bd75dc6ea2307a97fe4af96ebccb8b772bc705b3fcf76f005a",
+        "training/vision.py": "e487db9e82992ff1677483e14bce7d05b2cfb7c093a463cc4ed26dab5e2f5d0c",
+        "evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "evaluation/vqa_metrics.py": "30039e5f059281fd65d21284023fdf64a5a15747b6c491056899bba14970c4ce",
+        "evaluation/csat_external.py": "172e6d60233b68a1c82d3d301409edcae6d0f8981e5d354ad1ed2986346e334f",
+        "evaluation/prepare_visual.py": "66979325c7df5821df5d7395ab149a27fc94db2f3f3d5eaa84aaa83cec0ed478",
+        "evaluation/language.py": "982c91bd5b77d6ffe3088d8ffdb57b1c55cc1d946ebde9dbf084fe76da50f05f",
+        "evaluation/artifacts.py": "fe329170ba249fbe6bf0aeb35447b25df876120f6901d332b3fccf6261b7db6b",
+        "evaluation/reference_models.py": "05177c9065b4d645252054bde25264d9654fa00198ba983ef1e884afa373df60",
+        "evaluation/check_references.py": "427db8a12abccc6fce9ee3192182808643efec06642a6f3d050a2113b32346e9",
+        "evaluation/cp5_selection.py": "012bbaf0d3cd672fb828a61f2bac4cfeb7732aa321f31de7db8086df1a4c67bc",
+        "evaluation/benchmark_ids.py": "0924b5e6f7d666319349b0e34281faca37376ea2e4f1637d8e1b17826b413a6c",
+        "evaluation/csat.py": "a03e0815f8687e553ab18cc7577073dcb37f9fff903bdc6974d7c1d1c1e1aa89",
+        "evaluation/check_language_templates.py": "014fba16ff0f5a521c40d6479ccf488e61054f2a20c9273f066576817e371261",
+        "evaluation/smolvlm.py": "1c799c123ebae7983cb5e9030e9a42b9ab1c79f709ef93ff14e611cfff13a6f8",
+        "evaluation/internal.py": "87b05e01977f7a54edd1c051ce20a8567e626d0816da974d2b0935ad6af0294f",
+        "evaluation/generation_profile.py": "ea99d2a9d7da2174ac7a31d23fc69494eb10d501c19ea20deeea3e5ca22087b5",
+        "evaluation/visual.py": "a16dad02ad462a1453dfa865993efbe4711355533f0248fed5ce3f3e2f7f674c"
+      },
+      "torch": "2.7.1+cu128",
+      "cuda": "12.8",
+      "packages": {
+        "numpy": "2.5.4",
+        "pillow": "13.0.0",
+        "tokenizers": "0.22.2"
+      },
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "base": "22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93",
+      "tokenizer": "5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c"
+    },
+    "train_sha256": "53b521cad9112ae2b64547781c2724dd9fd362298355ee16e7d820600a39c36e",
+    "item": "2022_06_kor_common_01",
+    "target_tokens": 2,
+    "image_shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "expanded_length": 67,
+    "target_ce": 9.281549453735352,
+    "gradient_norm": 12.969250679016113,
+    "optimizer_updates": 0,
+    "first_greedy_token_id": 25,
+    "seconds": 1.2037198349999017,
+    "peak_allocated_bytes": 851238912
+  },
+  "test_manifest_sha256": "cb201aadf048d72b551c8473613716b7d431f3bfb5dee5eb0546f342914b293e",
+  "test": {
+    "unadapted": {
+      "scores": {
+        "subject_macro_accuracy_pct": 0.0,
+        "overall": {
+          "n": 390,
+          "correct": 0,
+          "accuracy_pct": 0.0,
+          "earned_points": 0,
+          "possible_points": 1017,
+          "score_pct": 0.0,
+          "valid_answers": 9,
+          "valid_answer_rate_pct": 2.3076923076923075,
+          "missing": 0,
+          "invalid_format": 381,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 372,
+            "score_pct": 0.0,
+            "valid_answers": 6,
+            "valid_answer_rate_pct": 3.5714285714285716,
+            "missing": 0,
+            "invalid_format": 162,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 189,
+            "score_pct": 0.0,
+            "valid_answers": 3,
+            "valid_answer_rate_pct": 3.5714285714285716,
+            "missing": 0,
+            "invalid_format": 81,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        }
+      },
+      "sha256": {
+        "runs/csat-c4-seed42/test/unadapted.json": "e751b56de96f416c3fe4c46d422d81c6a7a514b8eb0355023f2b53004e3f2ca3"
+      }
+    },
+    "selected": {
+      "scores": {
+        "subject_macro_accuracy_pct": 1.5873015873015872,
+        "overall": {
+          "n": 390,
+          "correct": 5,
+          "accuracy_pct": 1.2820512820512822,
+          "earned_points": 10,
+          "possible_points": 1017,
+          "score_pct": 0.983284169124877,
+          "valid_answers": 20,
+          "valid_answer_rate_pct": 5.128205128205129,
+          "missing": 0,
+          "invalid_format": 370,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 2,
+            "accuracy_pct": 1.1904761904761905,
+            "earned_points": 4,
+            "possible_points": 372,
+            "score_pct": 1.075268817204301,
+            "valid_answers": 14,
+            "valid_answer_rate_pct": 8.333333333333334,
+            "missing": 0,
+            "invalid_format": 154,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 3,
+            "accuracy_pct": 3.5714285714285716,
+            "earned_points": 6,
+            "possible_points": 189,
+            "score_pct": 3.1746031746031744,
+            "valid_answers": 6,
+            "valid_answer_rate_pct": 7.142857142857143,
+            "missing": 0,
+            "invalid_format": 78,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        }
+      },
+      "sha256": {
+        "runs/csat-c4-seed42/test/selected.json": "bdf8e9039f1be53f7a7ef5b6882632e4822b93a8ff31cb9488be84c047dfb41a"
+      }
+    },
+    "smol": {
+      "scores": {
+        "subject_macro_accuracy_pct": 0.6815044858523119,
+        "overall": {
+          "n": 390,
+          "correct": 3,
+          "accuracy_pct": 0.7692307692307693,
+          "earned_points": 7,
+          "possible_points": 1017,
+          "score_pct": 0.688298918387414,
+          "valid_answers": 16,
+          "valid_answer_rate_pct": 4.102564102564102,
+          "missing": 0,
+          "invalid_format": 374,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 1,
+            "accuracy_pct": 0.5952380952380952,
+            "earned_points": 2,
+            "possible_points": 372,
+            "score_pct": 0.5376344086021505,
+            "valid_answers": 3,
+            "valid_answer_rate_pct": 1.7857142857142858,
+            "missing": 0,
+            "invalid_format": 165,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 2,
+            "accuracy_pct": 1.4492753623188406,
+            "earned_points": 5,
+            "possible_points": 456,
+            "score_pct": 1.0964912280701755,
+            "valid_answers": 13,
+            "valid_answer_rate_pct": 9.420289855072463,
+            "missing": 0,
+            "invalid_format": 125,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 2,
+            "accuracy_pct": 2.0202020202020203,
+            "earned_points": 5,
+            "possible_points": 312,
+            "score_pct": 1.6025641025641026,
+            "valid_answers": 13,
+            "valid_answer_rate_pct": 13.131313131313131,
+            "missing": 0,
+            "invalid_format": 86,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 189,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 84,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        }
+      },
+      "manifest": {
+        "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+        "revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+        "model_class": "Idefics3ForConditionalGeneration",
+        "split": "test",
+        "split_sha256": "cb201aadf048d72b551c8473613716b7d431f3bfb5dee5eb0546f342914b293e",
+        "items": 390,
+        "prompt": "record.prompt",
+        "image": "ordered parts composed at source resolution; native processor",
+        "max_new_tokens": 8,
+        "do_sample": false,
+        "num_beams": 1,
+        "device": "cuda",
+        "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "cuda": "12.8",
+        "dtype": "torch.bfloat16",
+        "attention": "sdpa",
+        "torch": "2.7.1+cu128",
+        "transformers": "4.57.3",
+        "pillow": "13.0.0",
+        "runner_sha256": "172e6d60233b68a1c82d3d301409edcae6d0f8981e5d354ad1ed2986346e334f",
+        "loader_sha256": "034d244358b5454ecec1ebca03e3be4ebfcaa85ea6cb6d73c3d70ebaa8d99c89"
+      },
+      "sha256": {
+        "runs/csat-external/smol/test/scores/summary.json": "bc9a99a7b37b3be27e367beb24d5ecc0aad3541787623bab7026625e292d72a6",
+        "runs/csat-external/smol/test/scores/items.jsonl": "bcba8014745d55a38c6bd639fe37971bcd8cda977301ddf1eaf94030c32bfb95",
+        "runs/csat-external/smol/test/predictions.jsonl": "3dcaf43fbd033fb5816c5e9f0f4f44a539d1d2a2decc57a58c9aad4bb2d6eb20"
+      }
+    },
+    "varco": {
+      "scores": {
+        "subject_macro_accuracy_pct": 12.5,
+        "overall": {
+          "n": 390,
+          "correct": 48,
+          "accuracy_pct": 12.307692307692308,
+          "earned_points": 109,
+          "possible_points": 1017,
+          "score_pct": 10.71779744346116,
+          "valid_answers": 180,
+          "valid_answer_rate_pct": 46.15384615384615,
+          "missing": 0,
+          "invalid_format": 210,
+          "context_overflow": 0,
+          "inference_error": 0
+        },
+        "groups": {
+          "kor": {
+            "n": 168,
+            "correct": 33,
+            "accuracy_pct": 19.642857142857142,
+            "earned_points": 74,
+            "possible_points": 372,
+            "score_pct": 19.892473118279568,
+            "valid_answers": 142,
+            "valid_answer_rate_pct": 84.52380952380952,
+            "missing": 0,
+            "invalid_format": 26,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math": {
+            "n": 138,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 456,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 138,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_mcq": {
+            "n": 99,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 312,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 99,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "math_integer": {
+            "n": 39,
+            "correct": 0,
+            "accuracy_pct": 0.0,
+            "earned_points": 0,
+            "possible_points": 144,
+            "score_pct": 0.0,
+            "valid_answers": 0,
+            "valid_answer_rate_pct": 0.0,
+            "missing": 0,
+            "invalid_format": 39,
+            "context_overflow": 0,
+            "inference_error": 0
+          },
+          "eng": {
+            "n": 84,
+            "correct": 15,
+            "accuracy_pct": 17.857142857142858,
+            "earned_points": 35,
+            "possible_points": 189,
+            "score_pct": 18.51851851851852,
+            "valid_answers": 38,
+            "valid_answer_rate_pct": 45.23809523809524,
+            "missing": 0,
+            "invalid_format": 46,
+            "context_overflow": 0,
+            "inference_error": 0
+          }
+        }
+      },
+      "manifest": {
+        "model": "NCSOFT/VARCO-VISION-2.0-1.7B",
+        "revision": "ed09f37445518b1564d1ef3c6e26fbd7c1b2c818",
+        "model_class": "LlavaOnevisionForConditionalGeneration",
+        "split": "test",
+        "split_sha256": "cb201aadf048d72b551c8473613716b7d431f3bfb5dee5eb0546f342914b293e",
+        "items": 390,
+        "prompt": "record.prompt",
+        "image": "ordered parts composed at source resolution; native processor",
+        "max_new_tokens": 8,
+        "do_sample": false,
+        "num_beams": 1,
+        "device": "cuda",
+        "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+        "cuda": "12.8",
+        "dtype": "torch.bfloat16",
+        "attention": "sdpa",
+        "torch": "2.7.1+cu128",
+        "transformers": "4.57.3",
+        "pillow": "13.0.0",
+        "runner_sha256": "172e6d60233b68a1c82d3d301409edcae6d0f8981e5d354ad1ed2986346e334f",
+        "loader_sha256": "034d244358b5454ecec1ebca03e3be4ebfcaa85ea6cb6d73c3d70ebaa8d99c89"
+      },
+      "sha256": {
+        "runs/csat-external/varco/test/scores/summary.json": "dbb45771dc3c85eeebeea4d9764767d97a8a085160724894794d348fecd3edd8",
+        "runs/csat-external/varco/test/scores/items.jsonl": "a62529ec90f5823aca04871edad47e084dbf33043f181cfb23780550b0962089",
+        "runs/csat-external/varco/test/predictions.jsonl": "ed2627c5075150b8a12384422f5b663135bba74f08aa37a1d7e3ea2830aad358"
+      }
+    }
+  },
+  "paired": {
+    "newly_correct": 5,
+    "lost_correct": 0
+  },
+  "answer_audit": {
+    "unadapted": {
+      "normalized_valid": {
+        "4": 9
+      },
+      "most_common_invalid": [
+        [
+          "4번 문항을 풀고 전",
+          44
+        ],
+        [
+          "28번 문항을 풀고 전",
+          27
+        ],
+        [
+          "1번 문항을 풀고 전",
+          21
+        ]
+      ]
+    },
+    "selected": {
+      "normalized_valid": {
+        "4": 20
+      },
+      "most_common_invalid": [
+        [
+          "4번 문항을 풀고 전",
+          31
+        ],
+        [
+          "28번 문항을 풀고 전",
+          29
+        ],
+        [
+          "23번 문항을 풀고 전",
+          18
+        ]
+      ]
+    },
+    "posthoc_constant_4_correct": 75
+  }
+}
