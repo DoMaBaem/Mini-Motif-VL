@@ -45,7 +45,7 @@ AdamW peak1e-4/min1e-6, β(.9,.95), eps1e-8, wd.05(bias/norm/scalar·vector 제�
 - Caption: https://huggingface.co/datasets/kms7530/ko-coco-bal (captions_ko/en 목록, GPT 통합 caption_ko 제외). 한국어 QA: https://huggingface.co/datasets/etri-vilab/Ko-LLaVA-Instruct-150K (COCO train2017 이미지 연결, 독립 first human/gpt pair). 영어 QA/OCR: https://huggingface.co/datasets/HuggingFaceM4/the_cauldron (vqav2/textvqa/docvqa).
 - Alignment 20K: KO14K/EN6K captions. 고정 지시문은 한국어 “이미지를 설명해 주세요.”, 영어 “Describe the image.”이며 세 후보가 같은 목록과 순서를 사용한다. Joint 10K: caption4K(KO2800/EN1200), VQA4K(KO2000/EN2000), OCR/doc2K(각1000). Instruction10K: KO QA7000, 영어 vqav2/textvqa/docvqa 각1000. 표본=1 image+1 caption 또는 독립 QA. 단계 간 train 이미지 재사용 허용. 영어 OCR 학습 한계 명시.
 - 공통 VAL/Test 각1000: KO caption350, EN caption150, KO VQA150, EN VQA150, TextVQA100, DocVQA100. Alignment VAL은 caption500만. 전체 단계 글로벌 이미지 그룹 split, COCO ID+decoded hash, 원천 간 중복 및 외부 benchmark 이미지·문항 대조. 실제 접근/라이선스/필드/표본 수 확인 후 manifest 고정. 무단 대체 금지.
-- 자체 농산물 주문 데이터 선택 확장만(CP-6), 핵심 일정에서 제외.
+- 선택 확장 CP-6은 국어·수학·영어 평가원 기출 문항 이미지를 사용한다. 기존 농산물 주문 후보는 품목명·단위 검수 부담 때문에 보류했다. 2022~2024학년도 Train 1,170문항, 2025학년도 Val 390문항, 2026학년도 Test 390문항. C4 CP-5 Full SFT에서 새 LoRA를 학습하고 과목별로 평가한다. [설계·실행 안내](docs/csat-domain-adaptation.md)
 
 ## 실험 순서
 1. 데이터/Tokenizer/Pilot; Vision 및 LM 독립 실행 가능.

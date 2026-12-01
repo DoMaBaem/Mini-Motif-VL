@@ -1,0 +1,105 @@
+# CP-6 기출 문항 도메인 적응
+
+**연구 질문**　동일한 Mini-Motif-VL이 국어·수학·영어 문항 이미지를 함께 학습한 뒤, 처음 보는 학년도의 각 과목 정답률이 어떻게 바뀌는가? C4 CP-5 Full SFT 가중치의 적응 전후 차이를 측정하고, 같은 문제를 푼 외부 VLM의 점수를 함께 제시한다.
+
+## 자체 데이터셋 변경 근거
+
+초기 CP-6 후보는 가족 사업장의 손글씨 주문 사진과 주문 메시지였다. 품목 표준명·방언·거래 단위가 주문자마다 달라, 정답을 만들려면 거래 맥락을 아는 사람이 주문별로 확인해야 한다. 이번 제출에서는 공식 정답과 배점을 대조할 수 있는 평가원 기출을 사용한다. 연구팀이 수행한 작업은 회차 선정, 문항과 공통 지문 이미지 연결, 정답·배점 정렬, 고정 분할 및 검수다. 문항의 출제 기관은 한국교육과정평가원이다. 이 변경은 선택 확장 CP-6에 적용한다. CP-1~CP-5의 학습·평가나 기존 2,000건 Full/LoRA 비교에는 CP-6 자료를 사용하지 않는다.
+
+## 데이터와 분할
+
+2022~2026학년도 고3 6월·9월 평가원 모의평가와 11월 본수능(홀수형)을 사용한다. 연도는 **학년도**다. 6월·9월·본수능은 각각 650문항이다. 모든 회차에 대해 국어 공통 34문항과 선택 2과목 각 11문항, 수학 공통 22문항과 선택 3과목 각 8문항, 영어 독해 18~45번을 포함한다. 수험생 개인은 선택과목 하나만 응시하므로 아래 배점 반영 득점률은 수험생의 100점 환산 원점수와 구별된다.
+
+| 분할 | 학년도 | 회차 | 국어 | 수학 | 영어 독해 | 합계 |
+|---|---|---:|---:|---:|---:|---:|
+| Train | 2022~2024 | 9 | 504 | 414 | 252 | 1,170 |
+| Val | 2025 | 3 | 168 | 138 | 84 | 390 |
+| Test | 2026 | 3 | 168 | 138 | 84 | 390 |
+| 전체 | 2022~2026 | 15 | 840 | 690 | 420 | 1,950 |
+
+| 한 샘플의 구성 | 역할 |
+|---|---|
+| 문항 ID, 학년도, 회차, 과목, 선택과목, 문항 번호, 지문 그룹 | 문항 추적, 분할 고정, 과목별 집계 |
+| 이미지 목록, 프롬프트 | 필요한 지문·문항·선택지를 순서대로 결합해 입력. 여러 문항이 한 페이지에 보일 때는 프롬프트가 대상 번호를 지정 |
+| 정답, 인정 답안 목록, 응답 유형, 배점 | 학습 시 정답 토큰 구성, 평가 시 채점. 생성 프롬프트에서 제외 |
+| 출처 URL, 원문 쪽수, 이미지 크기와 SHA-256 | 공식 회차·자료 대조, 입력 파일 검증 |
+
+객관식 1,755문항과 수학 정수 단답형 195문항을 수록했다. 공통 문항과 홀짝형 중복을 제거하고, 같은 회차와 지문을 한 분할에 묶었다. 설치 시 고정 ID와 순서, 분할 간 문항·지문 그룹·동일 이미지 해시 중복을 검사한다. 같은 내용을 다시 쓴 유사 지문과 외부 모델의 기출 사전 노출 여부는 별도 한계다. 일부 국어 문항은 공유 지문과 매체 도표 보존을 위해 원문 페이지를 사용한다.
+
+[문항 ID와 분할](../data/manifests/csat_2022_2026.csv) · [15개 회차와 EBSi 출처](../data/manifests/csat_sessions.csv) · [상세 연구계획서 §2.5.5·§2.5.7·§2.6.7·§3.6.5](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit)
+
+## 파인튜닝 조건
+
+| 항목 | 설정 |
+|---|---|
+| 시작점 | 프로젝트에서 처음부터 학습한 C4의 최종 CP-5 Full SFT. 새 LoRA를 GDLA 12층 × 5개 투영에 부착 |
+| 갱신 범위 | LoRA 466,944개 파라미터, rank 8, alpha 16, dropout 0. 원 가중치와 expert routing bias 고정 |
+| 입력·목표 | 비율 유지 224×224, 시각 49토큰, 시각·텍스트를 합쳐 최대 512토큰. 정답과 EOS에 대한 교차엔트로피(CE), MoE 보조손실 별도 기록 |
+| 학습량 | 세 과목을 합쳐 seed 42로 섞어 1 epoch. microbatch 1, 누적 16, 74회 업데이트. 마지막 2문항도 실제 정답 토큰 수로 정규화 |
+| 최적화 | AdamW, β₁ 0.9, β₂ 0.95, ε 10⁻⁸, weight decay 0.05, gradient norm clip 1.0, BF16 및 gradient checkpointing |
+| 학습률 | 처음 4회 선형 warmup, 이후 peak 10⁻⁵에서 10⁻⁶까지 cosine decay |
+| 선택 | 업데이트 0·19·37·56·74의 Val 국어·수학·영어 정답률 단순평균 최대. 동률이면 정답 토큰 CE가 낮은 순, 이어서 이른 업데이트 순 |
+| 추론 | Greedy decoding, 새 토큰 최대 8개. 모든 모델에 같은 원본 이미지·질문을 주고 모델별 공식 전처리를 적용 |
+
+224 입력에서 국어 Train 크롭 450문항의 내용 영역 폭 중앙값은 50픽셀이었다. 작은 글씨나 수식은 판독이 어려울 수 있다. 실제 카메라나 AI 안경으로 촬영한 자료는 이번 평가 모집단에 포함되지 않는다. Pilot에서 입력 해상도·타일링·학습량 변경이 필요하면 근거를 기록하고 별도 조건을 승인받는다.
+
+[고정 실험 설정과 해시](../configs/csat_lora.yaml) · [접근 권한이 있는 프로젝트 Drive](https://drive.google.com/drive/folders/1lTx8e9ZafpPSTcOxo-VcUtq6QE6Vxjcw) · [실험 설계 PDF](https://drive.google.com/file/d/1E0c3cu3-C8WEwRRvXpwynOvw1LCCWgi_/view)
+
+## Ubuntu에서 데이터 준비와 Student 실행
+
+프로젝트 루트에서 기존 CP-5 학습 환경을 사용한다. Drive에서 두 ZIP 조각을 `data-cache/` 아래에 내려받는다. 아래 명령은 고정된 SHA-256을 확인한 후 검증된 JSONL과 이미지만 설치한다. GitHub에는 처리 코드, 출처, 문항 ID·분할을 둔다. 기출 원본과 정답 묶음은 Drive 접근 권한을 통해 받는다.
+
+[ZIP 조각 1](https://drive.google.com/file/d/1eEnLSbBsDHUPk-V3laDLMz0d6T40aWRO/view) · [ZIP 조각 2](https://drive.google.com/file/d/13bCLQc2u0YfuylvEVwKBQRUu4K411jJK/view)
+
+```bash
+set -euo pipefail
+cat data-cache/csat_vlm_dataset.zip.001 data-cache/csat_vlm_dataset.zip.002 > data-cache/csat_vlm_dataset.zip
+echo '7bc26e8d66fbac8c3fd863951444857d5b678ab92967ff137e05df11bef9dd95  data-cache/csat_vlm_dataset.zip' | sha256sum -c -
+
+PY=.venv-tools/vlm-python/bin/python
+DATA=data-cache/csat-2022-2026
+RUN=runs/csat-c4-seed42
+BASE=runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt
+TOK=data-cache/tokenizers-200m/super32/tokenizer.json
+"$PY" -m data.csat --archive data-cache/csat_vlm_dataset.zip --output "$DATA"
+ARGS=(--data "$DATA" --checkpoint "$BASE" --tokenizer "$TOK" --run "$RUN")
+"$PY" -m training.exam_sft pilot "${ARGS[@]}"
+```
+
+Pilot의 마스크, 기울기, 추론과 VRAM 기록 및 Train의 글자 판독성을 확인한 뒤 아래 순서로 진행한다.
+
+```bash
+"$PY" -m training.exam_sft train "${ARGS[@]}"
+"$PY" -m training.exam_sft test  "${ARGS[@]}"
+```
+
+학습이 중단됐을 때 같은 인자에 `--resume`을 붙여 마지막으로 저장된 업데이트부터 재개한다. `selection.json`은 Val로 잠근 시점과 누적 학습량을, `test/summary.json`은 적응 전과 선택 모델의 과목별 결과를 담는다. 0번째 업데이트가 선정되면 적응 전 Test 예측을 재사용한다.
+
+## 평가와 결과표
+
+과목별 정답률은 정답 문항 수를 전체 문항 수로, 배점 반영 득점률은 맞힌 문항의 배점 합을 해당 과목의 전체 배점 합으로 나눠 백분율로 보고한다. 대표 요약치는 세 과목 정답률의 단순평균이다. 수학은 객관식과 단답형을 추가로 나눠 보고한다. 무효 응답·누락·문맥 초과·추론 오류는 해당 문항의 오답으로 집계한다. 공식 복수 정답은 인정 답안 중 하나와 일치하면 정답이다.
+
+비교 표에는 Student 적응 전후, 도메인 추가학습 없이 평가한 SmolVLM-256M-Instruct와 VARCO-VISION-2.0-1.7B를 둔다. Qwen3-VL-2B-Instruct는 선택 비교군이다. 모델마다 입력 처리 해상도와 사전학습 데이터가 다르므로 적응 효과는 같은 C4의 전후 비교로 해석한다. 공개 기출이 외부 모델의 사전학습에 포함됐을 가능성도 보고한다.
+
+### 외부 VLM 실행과 결과 저장
+
+비교 모델은 고정된 Hugging Face 커밋의 공개 가중치와 프로세서를 사용한다. 해당 가중치를 처음 받을 때 네트워크가 필요하다. 외부 평가용 Python 환경에는 호환되는 PyTorch·torchvision, Pillow, PyYAML 및 Transformers 4.57.3을 준비한다. `EXT_PY`에는 해당 인터프리터를 지정한다. 현재 VAL로 명령과 입출력을 확인한 다음, 조건을 고정하고 `SPLIT=test`로 같은 명령을 한 번 실행한다.
+
+```bash
+EXT_PY="${EXT_PY:-$PY}"
+SPLIT=val
+for MODEL in smol varco; do
+  OUT="runs/csat-external/$MODEL/$SPLIT"
+  "$EXT_PY" -m evaluation.csat_external --root "$DATA" --split "$SPLIT" --model "$MODEL" --output "$OUT"
+  "$PY" -m evaluation.csat --gold "$DATA/dataset/$SPLIT.jsonl" --predictions "$OUT/predictions.jsonl" --output "$OUT/scores"
+done
+```
+
+외부 생성이 중단되면 같은 출력 폴더로 다시 실행한다. 선택 비교군은 `--model qwen`으로 같은 절차를 따른다. Student와 외부 모델이 Test를 모두 끝내면 다음 명령이 같은 문항·정답·배점에 대한 결과만 모아 `comparison.csv`와 `comparison.png`를 쓴다. 그림을 생성할 Python 환경에는 Matplotlib가 필요하다.
+
+```bash
+"$PY" -m analysis.csat_comparison --gold "$DATA/dataset/test.jsonl" \
+  --run "C4 CP-5=$RUN/test/unadapted.json" --run "C4 + exam LoRA=$RUN/test/selected.json" \
+  --run "SmolVLM=runs/csat-external/smol/test/scores" --run "VARCO=runs/csat-external/varco/test/scores" \
+  --output runs/csat-comparison-test --plot
+```

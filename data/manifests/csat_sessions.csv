@@ -1,0 +1,16 @@
+academic_year,exam_month,exam_date,split,ebsi_page
+2022,6,2021-06-03,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202106033&targetCd=D300
+2022,9,2021-09-01,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202109013&targetCd=D300
+2022,11,2021-11-18,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202111183&targetCd=D300
+2023,6,2022-06-09,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202206093&targetCd=D300
+2023,9,2022-08-31,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202209013&targetCd=D300
+2023,11,2022-11-17,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202211173&targetCd=D300
+2024,6,2023-06-01,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202306013&targetCd=D300
+2024,9,2023-09-06,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202309063&targetCd=D300
+2024,11,2023-11-16,train,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202311163&targetCd=D300
+2025,6,2024-06-04,val,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202406043&targetCd=D300
+2025,9,2024-09-04,val,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202409043&targetCd=D300
+2025,11,2024-11-14,val,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202411143&targetCd=D300
+2026,6,2025-06-04,test,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202506043&targetCd=D300
+2026,9,2025-09-03,test,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202509033&targetCd=D300
+2026,11,2025-11-13,test,https://www.ebsi.co.kr/ebs/xip/xipa/retrieveSCVMainInfo.ebs?irecord=202511133&targetCd=D300
