@@ -1,5 +1,26 @@
 # Experiment status
 
+## 2026-12-02 KST — 기출 Val 객관식의 이미지 교체 및 선택지 진단
+
+- 선정된 74회 어댑터에 대해 2025학년도 Val 객관식 전수 351문항을 고정했다. 같은 과목 안에서 seed 42로 서로 다른 이미지와 지문 그룹을 일대일 교체했다. 동일 프롬프트로 원래 자유 생성과 단일 토큰 정답 번호 1–5의 첫 위치 logit 비교를 대조했다. 기존 원본 자유 생성 응답은 고정 6문항에서 다시 생성해 대조했다. [집계와 분포](results/csat-20261202/choice-diagnostic-val.json)
+- 자유 생성은 원본 9/351(유효 20), 교체 6/351(유효 17)이었다. 원본의 유효 답안 20개가 모두 4였다. 선택지 채점은 원본 67/351(19.09%), 교체 65/351(18.52%)이었다. 번호가 바뀐 26개 중 원본만 정답인 5개, 교체만 정답인 3개였다(대응 exact McNemar 양측 p=0.727). 5지 균등 추측 기대 정답은 70.2, 항상 4를 택하면 78이다. 이 한 번의 교체 실험에서 원래 이미지의 뚜렷한 정답률 이점은 확인되지 않았다. 이 결과로 언어 사전학습량·해상도·멀티모달 데이터의 개별 효과를 특정할 수 없다.
+- 실행은 `OMP_NUM_THREADS=2 .venv-tools/vlm-python/bin/python -m evaluation.csat_choice_diagnostic --data data-cache/csat-2022-2026 --base runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --run runs/csat-c4-seed42 --rows runs/csat-choice-diagnostic/paired.jsonl --output results/csat-20261202/choice-diagnostic-val.json`이다. 로그는 `runs/csat-choice-diagnostic/console.log`다. 모델 가중치 갱신은 0회였다. 진단 코드와 원시 비교 파일의 SHA-256은 결과 JSON에 있다.
+
+## 2026-12-02 KST — CP-6 기출 적응 및 고정 Test 완료
+
+2026학년도 고정 Test 390문항을 동일 이미지·지시문으로 평가했다. 아래 정답 수는 국어 168, 수학 138, 영어 독해 84문항 기준이다. [문항별 재채점과 출력 진단 요약](results/csat-20261202/cp6-test.json) · [비교표](results/csat-20261202/comparison.csv) · [그림](results/csat-20261202/comparison.png)
+
+| 모델 | 국어 | 수학 | 영어 | 정답/390 | 과목 평균 (%) | 유효/390 | 형식 오류 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| C4 CP-5 | 0 | 0 | 0 | 0 | 0.00 | 9 | 381 |
+| C4 + 기출 LoRA | 2 | 0 | 3 | 5 | 1.59 | 20 | 370 |
+| SmolVLM-256M | 1 | 2 | 0 | 3 | 0.68 | 16 | 374 |
+| VARCO-VISION-2.0-1.7B | 33 | 0 | 15 | 48 | 12.50 | 180 | 210 |
+
+- CP-5 체크포인트 볼륨을 다시 마운트한 뒤 Pilot에서 마스크·기울기·추론을 확인했다. 학습 코드 커밋은 `8507506f2eb8`이다. Train 1,170문항·1 epoch·유효 응답 2,347토큰을 학습했다. 과목 평균 Val 정답률이 0.595%에서 2.579%가 됐고 74회를 선정했다. 학습 358.57초, 검증 733.00초, 합계 0.3032 GPU시간, 최대 할당 VRAM 0.804 GiB였다. 선정 상태의 SHA-256은 `1c045000f33743445d9b1599e12d73c6cae311214d28be4a9a2d52b90cd43bfa`다.
+- 기출 Test에서 적응 전의 유효 응답 9개와 적응 후의 20개는 모두 4였다. 적응 후 정답 5개는 국어 2개, 영어 3개였고 수학 정답은 0개였다. 사후 진단으로 모든 문항에 4를 대입하면 공식 인정 답안 75개와 일치한다. 적응 후 형식 오류 370건 가운데 31건에서 정확히 ‘4번 문항을 풀고 전’이라는 문자열이 생성됐다. 정답 수 증가는 이미지 판독이나 추론 개선의 독립적 증거가 되지 않는다.
+- 재현 명령은 [고정 데이터와 전체 실행 절차](docs/csat-domain-adaptation.md)의 `python -m training.exam_sft pilot|train|test`(각각 실행), `python -m evaluation.csat_external`, `python -m evaluation.csat`, `python -m analysis.csat_comparison --plot`이다. Student 원본은 `runs/csat-c4-seed42/{pilot.json,latest.pt,selection.json,val/,test/}`, 실행 로그는 `runs/roofline-enabled/csat-series.log`, 외부 원본·로그는 `runs/csat-external/{smol,varco}/test/`다. Test 예측의 문항 ID와 공식 정답·배점을 고정 분할과 대조해 수치를 재계산했다.
+
 ## 2026-12-02 KST — CP-6 공개 VLM의 기출 Val 실측
 
 2025학년도 Val 390문항을 같은 원본 이미지·프롬프트와 고정된 채점기로 평가했다. 분할 해시와 문항 순서를 확인하고 문항별 결과로 점수를 재계산했다. [모델 커밋·환경·실측·근거 파일 해시](results/csat-20261202/external-val.json)
