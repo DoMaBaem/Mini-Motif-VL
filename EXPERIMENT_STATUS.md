@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-12-02 KST — 여섯 시점의 Vision 표현·FFN·Landscape 후처리
+
+- [요청 PR #65](https://github.com/DoMaBaem/Mini-Motif-VL/pull/65)를 `8d591a3e7345d7aa571733889728bc329ff4408f`에 병합했다. B0/A1/F2/R1/R2 30개 체크포인트의 기존 표현 진단과 세 모델의 18개 loss 단면을 사용했다. 추가 학습·GPU forward 없이 CSV/JSON 및 원래 체크포인트·고정 VAL의 provenance를 검증했다.
+- 본학습 18,750 step에서 B0/F2의 8층 FFN gate stable rank는 22.5304/44.7252, spectral entropy는 5.3809/5.6383 nat였다. B0와 A1의 최종 Global attention entropy는 B0 MHA 0.6324, A1 signal 0.7162, noise 0.8049, 절댓값 차분 0.7972였다. Landscape의 최종 격자 내 최대−최소 CE는 B0 0.15723, R1 0.18126, R2 0.13248이었다.
+- Google 계획서 §2.7과 §3.1–3.7을 보완했다. §3.5의 B0 분류 forward 비용을 Pilot 8.30 ms에서 18,750 step 중앙값 9.04 ms로 정정하고 13종의 p50/p95와 할당/예약 메모리를 같은 조건으로 통일했다. CUPTI 커널 시간은 기존 실측을 유지하고 권한 오류 35로 DRAM bytes·AI는 N/A다.
+- 새 PNG/PDF 4쌍과 수치표, 기존 결과 대조 및 해석은 [분석 보완 보고서](results/analysis-followup-20261202/README.md)에 있다. 실행 명령은 `.venv/bin/python -m analysis.representation_trajectory`, `.venv/bin/python -m analysis.ffn_spectra_followup`, `OMP_NUM_THREADS=2 .venv-tools/vlm-python/bin/python -m analysis.landscape_trajectory --verify-checkpoints`, `python3 -m analysis.vision_cost_summary`이다. 원시 진단은 `results/vision-full-20261128/diagnostics/`, 로그·원본 가중치는 각 JSON의 run/checkpoint 위치와 `runs/vision-full-20261128-diagnostics/`에 있다.
+
 ## 2026-12-02 KST — C4 표현·커널 시간 추가 실측과 계획서 결과 보완
 
 - C4의 분류 본학습 18,750번째 가중치로 06:58:46~06:58:52 KST에 고정 VAL 256장을 분석했다. 기존 대표 모델과 표본 ID가 일치했다. 8층 Q stable rank 24.984567, hidden stable rank 1.804770, spectral entropy 1.641254 nat(정규화 0.310955), effective rank 5.423059였다. Global Attention 정규화 entropy는 signal 0.713418, noise 0.832923, 절대 차분 0.805581이었다. 네 스트림 평균 출력 RMS는 6.196341, 이상치는 41/19,267,584개였다. [층별 측정값](results/vision-full-20261128/diagnostics/c4-final/summary.json)
