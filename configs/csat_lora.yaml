@@ -1,0 +1,39 @@
+dataset:
+  archive_sha256: 7bc26e8d66fbac8c3fd863951444857d5b678ab92967ff137e05df11bef9dd95
+  split_sha256:
+    train: 53b521cad9112ae2b64547781c2724dd9fd362298355ee16e7d820600a39c36e
+    val: 40b10f528c569feacdcc6bbf7303acc15a25dca87f27ce0bbf2433692019deb2
+    test: cb201aadf048d72b551c8473613716b7d431f3bfb5dee5eb0546f342914b293e
+  split_sizes: {train: 1170, val: 390, test: 390}
+model:
+  checkpoint_sha256: 22b3ed2e3b936cbd2876aacec3d5d655e6ad55120197d12a46aff6f49d0f5b93
+  tokenizer_sha256: 5b30e16c0fc87a65d3aae48704e78416e9cafa1aae5f127a4a37330033b1ac5c
+  image_size: 224
+  max_sequence_length: 512
+  visual_tokens: 49
+  adapter:
+    rank: 8
+    alpha: 16
+    dropout: 0.0
+    targets: [q_down, q_up, kv_down, kv_up, out]
+    expected_trainable_parameters: 466944
+train:
+  seed: 42
+  epochs: 1
+  micro_batch_size: 1
+  gradient_accumulation_steps: 16
+  optimizer: adamw
+  beta1: 0.9
+  beta2: 0.95
+  epsilon: 1.0e-8
+  weight_decay: 0.05
+  peak_lr: 1.0e-5
+  min_lr: 1.0e-6
+  warmup_fraction: 0.05
+  global_grad_clip_norm: 1.0
+  precision: bf16
+  gradient_checkpointing: true
+evaluation:
+  checkpoint_fractions: [0.0, 0.25, 0.5, 0.75, 1.0]
+  max_new_tokens: 8
+  selection: subject_macro_accuracy_pct

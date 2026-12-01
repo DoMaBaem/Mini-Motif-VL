@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-12-02 KST — CP-6 기출 문항 데이터 구축 및 실행 코드 검증
+
+- 기존 농산물 주문안의 품목 표준명과 거래 단위는 거래 맥락에 따른 개별 검수가 필요했다. 선택 확장 대상을 평가원 기출로 변경하고, 공식 정답과 배점으로 국어·수학·영어 독해를 각각 채점하도록 했다. [변경 근거 및 실행 절차](docs/csat-domain-adaptation.md)
+- 2022~2026학년도 평가원 6월·9월 모의평가와 본수능 15회에서 1,950문항을 구성했다. Train 1,170, Val 390, Test 390이다. 실제 ZIP의 SHA-256과 이미지 2,114개의 해시·크기를 검증했다. 분할 간 동일 이미지 해시, 문항 ID 및 지문 그룹의 교집합은 각각 0건이다. [회차와 EBSi 원문](data/manifests/csat_sessions.csv)
+- C4 CP-5 Full SFT 기반 LoRA 학습·재개, Val 선정 및 별도 Test 실행, 외부 VLM 추론, 공통 채점과 과목별 비교표·그래프 생성을 구현했다. 고정 학습량은 1 epoch / 74 업데이트이며 실험 점수는 GPU 실행 후 기록한다.
+- 실제 Train 문항 이미지 한 장으로 무작위 초기화한 같은 전체 C4 구조의 CPU FP32 forward/backward를 실행했다. LoRA 파라미터 466,944개에 해당하는 텐서 120개의 기울기가 모두 유한했고 동결 가중치의 gradient는 없었다. 구조 검증에는 테스트용 토크나이저를 사용했다. CPU에서 재개 전후 가중치 일치, Test 선택 잠금 및 오류 응답 분모 유지도 검증했다. 실제 CP-5·SuperBPE로 수행하는 RTX 5070 Pilot, 본학습 및 각 모델의 점수·비용은 미측정이다.
+
 ## 2026-12-02 KST — 여섯 시점의 Vision 표현·FFN·Landscape 후처리
 
 - [요청 PR #65](https://github.com/DoMaBaem/Mini-Motif-VL/pull/65)를 `8d591a3e7345d7aa571733889728bc329ff4408f`에 병합했다. B0/A1/F2/R1/R2 30개 체크포인트의 기존 표현 진단과 세 모델의 18개 loss 단면을 사용했다. 추가 학습·GPU forward 없이 CSV/JSON 및 원래 체크포인트·고정 VAL의 provenance를 검증했다.
@@ -385,7 +392,7 @@ Ubuntu 26.04.1 사용 승인. NVIDIA 드라이버 595.99.02에서 GPU 장치가 
 | CP-4 | Instruction SFT | — | Pending |
 | CP-5-SFT | Matched-budget extra SFT | — | Pending |
 | CP-5-KD | Matched-budget response KD | — | Pending |
-| CP-6 | Optional domain extension | — | Deferred |
+| CP-6 | Optional CSAT/mock-exam domain adaptation | C4 CP-5 Full SFT + LoRA | Dataset and CPU checks complete, GPU Pilot pending |
 
 ## Run log template
 | Run ID | Commit / config / manifest hash | Started / ended KST | Status | VAL / measured cost | Artifact |

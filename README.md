@@ -2,6 +2,10 @@
 
 시각지능학습 기말 프로젝트. Motif-3 기반 소형 비전·언어 모델의 구조와 학습 효율을 비교한다. 최종 단계에서는 같은 원천 정답을 사용해 전체 미세조정(Full SFT)과 LoRA SFT의 성능 및 학습 비용을 측정한다.
 
+## 수능·모의평가 기출 문항 적응 (선택 CP-6)
+
+평가원 15회분에서 구성한 1,950문항으로 국어·수학·영어를 함께 학습하고, 학년도 단위로 분리한 Test에서 과목별 정답률과 배점 반영 득점률을 비교한다. 검증된 ZIP 복원, CP-5 기준 모델, GPU Pilot, LoRA 학습·재개 및 평가 명령은 [CP-6 실행 안내](docs/csat-domain-adaptation.md)에 있다. [데이터·실험 설계 Drive](https://drive.google.com/drive/folders/1lTx8e9ZafpPSTcOxo-VcUtq6QE6Vxjcw)
+
 ## RTX 5070 Ubuntu에서 B0 Pilot 실행
 
 실험 호스트는 Ubuntu 26.04.1 LTS이며 프로젝트는 Python 3.12를 사용한다. PR #2가 병합된 `main`에서 실행한다.
