@@ -83,7 +83,7 @@ Pilot의 마스크, 기울기, 추론과 VRAM 기록 및 Train의 글자 판독�
 
 ### 외부 VLM 실행과 결과 저장
 
-비교 모델은 고정된 Hugging Face 커밋의 공개 가중치와 프로세서를 사용한다. 해당 가중치를 처음 받을 때 네트워크가 필요하다. 외부 평가용 Python 환경에는 호환되는 PyTorch·torchvision, Pillow, PyYAML 및 Transformers 4.57.3을 준비한다. `EXT_PY`에는 해당 인터프리터를 지정한다. 현재 VAL로 명령과 입출력을 확인한 다음, 조건을 고정하고 `SPLIT=test`로 같은 명령을 한 번 실행한다.
+비교 모델은 고정된 Hugging Face 커밋의 공개 가중치와 프로세서를 사용한다. 해당 가중치를 처음 받을 때 네트워크가 필요하다. 외부 평가용 Python 환경에는 호환되는 PyTorch·torchvision, Pillow, PyYAML 및 Transformers 4.57.3을 준비한다. `EXT_PY`에는 해당 인터프리터를 지정한다. 먼저 Val에서 외부 모델의 입출력을 검증한다. C4 기출 LoRA 체크포인트를 Val로 선정한 뒤, 고정된 조건에서 외부 모델도 `SPLIT=test`로 한 번 평가한다.
 
 ```bash
 EXT_PY="${EXT_PY:-$PY}"
