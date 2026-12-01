@@ -1,0 +1,29 @@
+{
+  "source": "results/vision-full-20261128/diagnostics/representations",
+  "sha256": {
+    "weights.csv": "417390ef6081a5a031b1251424fd80be9a5d7eaf7d60245eda40518be78b7633",
+    "hidden.csv": "36de86afb407819e13ca84241e130266f16e7f7a793a57155b78169629264a53",
+    "attention.csv": "5866389cb75d4606bdf61dee918d1b77f48230f66cc78ac3da04c297c4fb966d",
+    "provenance.json": "50cc43b3e7616a749509f3fb885ea0e78136900925eceaf1c0c6445cff0857b5",
+    "val-ids.txt": "6e3eeb4f26c6b50e41de6c2c1ec5931a3eed12c1f829c1cfcec7dc5fafc96b39"
+  },
+  "steps": [
+    0,
+    1875,
+    4688,
+    9375,
+    14063,
+    18750
+  ],
+  "progress_pct": [
+    0,
+    10,
+    25,
+    50,
+    75,
+    100
+  ],
+  "aggregation": "Arithmetic mean across the listed layers. Hidden metrics first averaged over 256 individual images.",
+  "rank_definitions": "For p_i = sigma_i^2 / sum(sigma^2): stable rank = 1/max(p), H = -sum(p log p), energy effective rank = exp(H) per matrix, normalized H = H/log(min(rows,cols)).",
+  "differential": "A1 q is the signal Q; noise_q is a separate projection; K, V and O are shared. abs_difference is row-normalized |signal - lambda * noise|."
+}
