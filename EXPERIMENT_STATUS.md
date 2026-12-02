@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-12-02 KST — C4 기출 입력 확대 및 기초 시각 읽기 진단
+
+- RTX 5070 Laptop GPU에서 기출 적응 전 CP-5와 선정된 CP-6(step 74)를 고정했다. 2025학년도 Val 중 지문과 개별 문항 이미지가 구분되는 국어 141개, 영어 15개 전수에서 같은 질문을 비교했다. 지문을 포함한 원래 입력, 문항만 확대, 같은 과목의 다른 문항 확대 순서로 CP-5 정답은 30/35/31개, CP-6은 33/34/31개였다(각 156개). 문항 확대는 지문 제거도 수반한다. CP-6 원래 입력 예측 156개가 기존 객관식 진단과 전부 일치했다.
+- 합성 숫자 1–5 읽기와 검은 원 1–5개 세기는 각각 20개 조건 × 다섯 정답으로 균형을 맞췄다. 첫 답 위치의 1–5 logit을 비교했다. 두 체크포인트 모두 숫자 읽기 20/100, 모두 1을 출력했다. 원 세기 원본/교체 정답은 CP-5가 19/20개, CP-6이 19/23개였다(각 100개). 진단 경과 82.82초, optimizer update 0회. 기존 CP-5와 CP-6 파일은 그대로 사용했다. [집계 및 해시](results/csat-20261202/readability-val.json)
+- 재현 명령은 `OMP_NUM_THREADS=2 .venv-tools/vlm-python/bin/python -m evaluation.csat_readability --data data-cache/csat-2022-2026 --base runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt --tokenizer data-cache/tokenizers-200m/super32/tokenizer.json --run runs/csat-c4-seed42 --rows runs/csat-readability/items.json --output results/csat-20261202/readability-val.json`. 기반 커밋 `9a564a24979c`, 진단 소스 SHA-256은 결과에 기록했다. 표준 출력 `runs/csat-readability/console.log`, CSAT 단위 테스트 3개 통과 `runs/csat-readability/tests.log`.
+- 일정 근거(기존 실측)는 C4 Alignment 65분 8초, Joint 95분 33초, Instruction SFT 95분 45초, 추가 Full SFT 35.43분 / LoRA 30.04분, 기출 LoRA와 Val 18.19분, 한 Student의 6,329건 시각 벤치마크 30분 57초다. 224 입력 및 기존 학습 길이·저장 주기가 비슷하다는 조건에서 2K 통제/변경 두 분기의 Full SFT와 각 1회 벤치마크는 약 2시간 13분이다. 데이터 선별·중복 제거·분석 포함 작업 일정은 반나절~하루 추정이다. 기존 전체 Full SFT 체크포인트 한 분기당 약 41 GiB, 체크포인트 볼륨 여유 44 GiB였다. 두 새 분기를 모두 보존할 때 추가 쓰기 공간이 필요하다.
+
 ## 2026-12-02 KST — 기출 Val 객관식의 이미지 교체 및 선택지 진단
 
 - 선정된 74회 어댑터에 대해 2025학년도 Val 객관식 전수 351문항을 고정했다. 같은 과목 안에서 seed 42로 서로 다른 이미지와 지문 그룹을 일대일 교체했다. 동일 프롬프트로 원래 자유 생성과 단일 토큰 정답 번호 1–5의 첫 위치 logit 비교를 대조했다. 기존 원본 자유 생성 응답은 고정 6문항에서 다시 생성해 대조했다. [집계와 분포](results/csat-20261202/choice-diagnostic-val.json)
