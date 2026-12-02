@@ -88,6 +88,8 @@ Pilot의 마스크, 기울기, 추론과 VRAM 기록 및 Train의 글자 판독�
 "$EXT_PY" -m training.external_exam_lora --model varco --data "$DATA"
 ```
 
+VARCO는 길게 결합한 지문에서 동결된 SigLIP의 26개 층 출력을 모두 보관하면 8 GiB GPU에서 메모리 부족이 발생했다. 기본 모델이 요청하는 마지막 encoder 출력(최종 layer norm 전)만 전달한다. 같은 해상도와 타일 순서에서 실제 Train 타일 2개의 BF16 값을 기본 구현과 원소별 대조한 뒤 학습한다. 고정 Val 다섯 문항의 초기 생성 문자열도 이전 기본 모델과 대조한다. 토크나이저가 모델 정보를 조회하는 환경에서는 오프라인 모드를 해제하고 이미 내려받은 고정 리비전 캐시를 사용한다.
+
 각 모델의 원시 로그·중간 가중치·optimizer/RNG·Val 응답·선정 기록·Test 응답은 `runs/csat-external-lora/{smol,varco}/`에 둔다. 시작·종료 모델의 revision, 토크나이저, 데이터 분할과 소스 해시를 대조한다.
 
 ### 외부 VLM 실행과 결과 저장

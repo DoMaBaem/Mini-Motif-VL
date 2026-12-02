@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
+from types import SimpleNamespace
 import random
 import sqlite3
 import time
@@ -62,6 +63,38 @@ def install(generator, key, settings):
             setattr(layer.self_attn, name, AttentionAdapter(linear, settings))
     decoder.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     return {n: p for n,p in model.named_parameters() if p.requires_grad}
+
+
+class LastSiglipFeature(nn.Module):
+    """VARCO requests only SigLIP's final pre-layernorm encoder output."""
+    def __init__(self, tower):
+        super().__init__()
+        self.vision = tower.vision_model
+
+    def forward(self, pixel_values, *, output_hidden_states):
+        if output_hidden_states is not True:
+            raise ValueError("Expected the native VARCO feature selection path")
+        patches = self.vision.embeddings(pixel_values)
+        last = self.vision.encoder(inputs_embeds=patches).last_hidden_state
+        return SimpleNamespace(hidden_states=(last,))
+
+
+@torch.inference_mode()
+def reduce_varco_vision_memory(generator, dataset):
+    native = generator.model.model
+    if generator.model.config.vision_feature_layer != -1:
+        raise ValueError("Last-layer optimization incompatible with vision configuration")
+    original = native.vision_tower
+    lean = LastSiglipFeature(original)
+    with dataset.load_image(0) as image:
+        prompt = generator.inputs(image, dataset.rows[0]["prompt"])
+    tiles = prompt["pixel_values"].reshape(-1, *prompt["pixel_values"].shape[-3:])[:2]
+    expected = original(tiles, output_hidden_states=True).hidden_states[-1]
+    observed = lean(tiles, output_hidden_states=True).hidden_states[-1]
+    if not torch.equal(expected, observed):
+        raise ValueError("Native and reduced-memory SigLIP features differ")
+    native.vision_tower = lean
+    print("Verified exact native SigLIP feature parity on two real image tiles", flush=True)
 
 
 def responses(generator, ds):
@@ -139,6 +172,8 @@ def run(args):
     params = install(gen, args.model, cfg["model"]["adapter"])
     train = open_split(args.data, "train", None, cfg["dataset"])
     val = open_split(args.data, "val", None, cfg["dataset"])
+    if args.model == "varco":
+        reduce_varco_vision_memory(gen, train)
     tr_ids, va_ids = responses(gen, train), responses(gen, val)
     order = list(range(len(train)))
     random.Random(seed).shuffle(order)
