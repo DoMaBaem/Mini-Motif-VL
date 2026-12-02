@@ -41,7 +41,7 @@ class NativeGenerator:
         self.context = self.model.config.text_config.max_position_embeddings
         self.inference_mode = torch.inference_mode
 
-    def answer(self, image, prompt):
+    def inputs(self, image, prompt):
         conversation = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
         text = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
         batch = self.processor(text=text, images=[image], return_tensors="pt")
@@ -50,11 +50,19 @@ class NativeGenerator:
         count = inputs["input_ids"].shape[-1]
         if count + MAX_NEW_TOKENS > self.context:
             raise NativeContextOverflow(f"{count} prompt tokens + {MAX_NEW_TOKENS} exceed {self.context}")
+        return inputs
+
+    def prediction(self, inputs):
+        count = inputs["input_ids"].shape[-1]
         with self.inference_mode():
             output = self.model.generate(**inputs, do_sample=False, num_beams=1, max_new_tokens=MAX_NEW_TOKENS)
         response = output[:, count:]
         prediction = self.processor.batch_decode(response, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
-        return prediction, {"input_tokens": count, "generated_tokens": response.shape[-1], "source_image_wh": list(image.size)}
+        return prediction, {"input_tokens": count, "generated_tokens": response.shape[-1]}
+
+    def answer(self, image, prompt):
+        prediction, stats = self.prediction(self.inputs(image, prompt))
+        return prediction, {**stats, "source_image_wh": list(image.size)}
 
 
 def _resume(stream, expected_ids):
