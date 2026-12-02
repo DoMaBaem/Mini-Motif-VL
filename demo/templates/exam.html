@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-Motif-VL · 기출 추론</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#172c2a;font:16px/1.6 "Noto Sans CJK KR",sans-serif}main{max-width:1160px;margin:auto;padding:22px}header{border-bottom:2px solid #22483f}h1{font-size:clamp(22px,4vw,32px);margin:8px 0}h2{font-size:20px}section,aside{background:white;padding:18px;border:1px solid #c5d2cd;border-radius:8px}article{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);gap:16px}select,button{font:inherit;padding:.4em .65em;border-radius:5px;border:1px solid #618078}button{background:#19493d;color:white;cursor:pointer}button.secondary{background:white;color:#19493d}form{margin:14px 0}img{width:100%;height:auto}output{display:block;background:#f0f5f2;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px}small{color:#49615d}@media(max-width:720px){article{grid-template-columns:1fr}aside{grid-row:1}}
+</style><main>
+<header><small>Mini-Motif-VL · C4 · 기출 LoRA (CP-6)</small><h1>수능·모의고사 기출 추론</h1></header>
+<form method="get"><label>2025학년도 검증 문항 <select name="item">{% for item in rows %}<option value="{{ loop.index0 }}" {% if loop.index0 == i %}selected{% endif %}>{{ item.id }}</option>{% endfor %}</select></label> <button class="secondary">문항 열기</button></form>
+<article><section><h2>모델에 입력하는 이미지</h2><small>{{ rows[shown].id }}</small><img src="{{ url_for('image',i=shown) }}" alt="지문과 선택지를 포함한 문항 이미지"></section>
+<aside><h2>{{ row.prompt }}</h2><p>모델의 자유 생성 응답을 원래 문항의 공식 답으로 채점합니다.</p>
+<form method="post" action="{{ url_for('home',item=i) }}"><button name="mode" value="original">원본으로 추론</button>
+{% if can_swap %}<button class="secondary" name="mode" value="swapped">다른 이미지로 추론</button>{% endif %}</form>
+{% if result %}<small>{{ '교체 이미지' if result.mode == 'swapped' else '원본 이미지' }} · 모델 원문</small><output>{{ result.raw or '(빈 응답)' }}</output><p><strong>{{ result.status }}</strong> · 원래 문항의 공식 정답 {{ result.gold }}</p>{% endif %}
+</aside></article></main></html>
