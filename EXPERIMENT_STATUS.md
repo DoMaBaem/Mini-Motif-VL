@@ -1,5 +1,11 @@
 # Experiment status
 
+## 2026-12-03 KST — 기출 동일 예산 비교 · SmolVLM 완료
+
+- 학습·평가 코드 `fe422ceea7b3`. 기존 CP-6와 같은 seed 42, Train 1,170문항 1 epoch, 누적 16, 74회 AdamW 업데이트와 Val 0/19/37/56/74회 선정 규칙을 사용했다. 언어 attention의 Q/K/V/O에 rank 8, alpha 16, dropout 0. 학습 파라미터 921,600개, 모델별 종료 토큰을 포함한 유효 응답 2,453토큰. 원시 로그 `runs/csat-external-lora/smol/console.log`, `latest.pt`에 학습·optimizer·RNG를 보존했다.
+- `PYTHONPATH="$PWD/runs/roofline-enabled/external-deps:$PWD" HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 .venv-tools/vlm-python/bin/python -m training.external_exam_lora --model smol`. Transformers 4.57.3, PyTorch 2.7.1+cu128, RTX 5070 Laptop. 학습 321.3초, Val 614.9초, peak allocated 1.073 GiB. Val 선택 가중치 `runs/csat-external-lora/smol/adapter-56.pt`, SHA-256 `e6698b8c1c21786d8ddeb19ecd10d36a5c1f06ac04b89fc535f5bf8df6e13387`.
+- 고정 Test 390문항 정답 3→2, 세 과목 평균 0.68%→0.44%, 유효 16→17. 원래 오류였다가 맞힌 문항 0개, 원래 맞혔다가 틀린 문항 1개. 결과는 형식 준수율과 정답률을 구분해 해석한다. `python -m analysis.csat_adaptation --model smol`로 Val·Test를 문항별 재채점했다. [실측·선정 기록](results/csat-adapted-20261203/smol.json). 관련 테스트 7개 통과. Google 연구계획서의 방법과 기존 세 표에 반영했다.
+
 ## 2026-12-03 KST — 원래 Mini-Motif-VL 제출 주제 및 기출 웹 데모
 
 - 기존 C4 기출 LoRA step 74를 해시 대조 후 RTX 5070 Laptop에서 로딩했다. 학습 업데이트 0회. Flask가 제공하는 Val 390문항에서 원본과 사전 고정 교체 이미지로 자유 생성한다. 기반 커밋 `d9f5675da7ca`. 실행 명령·가중치 요구사항과 원인별 후속 대조 실험은 [기출 데모 및 분석](docs/csat-domain-adaptation.md)에 기록했다.
