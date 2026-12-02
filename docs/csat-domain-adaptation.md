@@ -84,6 +84,7 @@ Pilot의 마스크, 기울기, 추론과 VRAM 기록 및 Train의 글자 판독�
 고정 HF revision의 Val 기준선을 먼저 생성한 뒤 다음을 실행한다. 두 모델을 순차 실행하며 중단 후 같은 명령은 마지막으로 완료한 update에서 이어간다. step 0 Val에서 기존 추론을 재사용하기 전 고정 간격 원문 재현을 검사하고 390건의 응답 CE를 측정한다. step 19/37/56/74의 Val과 최종 Test는 원본 프롬프트에서 새로 생성한다. 각 업데이트의 CE는 누적 배치의 정답·EOS 토큰 수로 정규화한다.
 
 ```bash
+EXT_PY="${EXT_PY:-$PY}"
 "$EXT_PY" -m training.external_exam_lora --model smol --data "$DATA"
 "$EXT_PY" -m training.external_exam_lora --model varco --data "$DATA"
 ```
@@ -111,9 +112,9 @@ done
 ```bash
 "$PY" -m analysis.csat_comparison --gold "$DATA/dataset/test.jsonl" \
   --run "C4 CP-5=$RUN/test/unadapted.json" --run "C4 + exam LoRA=$RUN/test/selected.json" \
-  --run "SmolVLM=runs/csat-external/smol/test/scores" --run "VARCO=runs/csat-external/varco/test/scores" \
+  --run "SmolVLM=runs/csat-external/smol/test/scores" \
   --run "SmolVLM + exam LoRA=runs/csat-external-lora/smol/test.json" \
-  --run "VARCO + exam LoRA=runs/csat-external-lora/varco/test.json" \
+  --run "VARCO=runs/csat-external/varco/test/scores" --run "VARCO + exam LoRA=runs/csat-external-lora/varco/test.json" \
   --output results/csat-matched-lora --plot
 ```
 

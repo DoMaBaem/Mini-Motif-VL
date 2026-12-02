@@ -3,10 +3,11 @@ import unittest
 from types import SimpleNamespace
 
 import torch
+from transformers import SiglipVisionConfig, SiglipVisionModel
 from torch import nn
 from torch.nn import functional as F
 
-from training.external_exam_lora import AttentionAdapter, response_loss
+from training.external_exam_lora import AttentionAdapter, LastSiglipFeature, response_loss
 
 
 class MatchedExamTest(unittest.TestCase):
@@ -24,6 +25,19 @@ class MatchedExamTest(unittest.TestCase):
             torch.testing.assert_close(adapter.eval()(image), expected)
             adapter.train()
             self.assertIsNone(adapter.merged)
+
+    def test_final_siglip_feature_matches_native_before_post_layernorm(self):
+        config = SiglipVisionConfig(hidden_size=16, num_attention_heads=2, intermediate_size=32,
+                                    num_hidden_layers=3, patch_size=4, image_size=16)
+        native = SiglipVisionModel(config).eval()
+        # A non-identity output norm distinguishes the pre-norm feature used by VARCO.
+        with torch.inference_mode():
+            native.vision_model.post_layernorm.bias.fill_(3)
+            tiles = torch.randn(2, 3, 16, 16)
+            original = native(tiles, output_hidden_states=True)
+            compact = LastSiglipFeature(native)(tiles, output_hidden_states=True)
+            self.assertTrue(torch.equal(compact.hidden_states[-1], original.hidden_states[-1]))
+            self.assertFalse(torch.equal(compact.hidden_states[-1], original.last_hidden_state))
 
     def test_only_response_and_end_token_are_scored(self):
         inputs = {"input_ids": torch.tensor([[1, 2, 3]]), "attention_mask": torch.ones(1, 3)}
