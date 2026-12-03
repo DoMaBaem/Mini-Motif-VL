@@ -7,7 +7,7 @@ from transformers import SiglipVisionConfig, SiglipVisionModel
 from torch import nn
 from torch.nn import functional as F
 
-from training.external_exam_lora import AttentionAdapter, LastSiglipFeature, response_loss
+from training.external_exam_lora import AttentionAdapter, LastSiglipFeature, response_loss, responses
 
 
 class MatchedExamTest(unittest.TestCase):
@@ -38,6 +38,16 @@ class MatchedExamTest(unittest.TestCase):
             compact = LastSiglipFeature(native)(tiles, output_hidden_states=True)
             self.assertTrue(torch.equal(compact.hidden_states[-1], original.hidden_states[-1]))
             self.assertFalse(torch.equal(compact.hidden_states[-1], original.last_hidden_state))
+
+    def test_chat_terminator_is_the_only_supervised_stop(self):
+        tok = SimpleNamespace(eos_token_id=151645, encode=lambda text, add_special_tokens: [17])
+        cfg = SimpleNamespace(eos_token_id=[151645, 151643])
+        gen = SimpleNamespace(processor=SimpleNamespace(tokenizer=tok), model=SimpleNamespace(generation_config=cfg))
+        data = SimpleNamespace(rows=[{"answer": "1"}])
+        self.assertEqual(responses(gen, data), [[17, 151645]])
+        cfg.eos_token_id = [151643]
+        with self.assertRaises(ValueError):
+            responses(gen, data)
 
     def test_only_response_and_end_token_are_scored(self):
         inputs = {"input_ids": torch.tensor([[1, 2, 3]]), "attention_mask": torch.ones(1, 3)}

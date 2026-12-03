@@ -12,6 +12,7 @@ from analysis.csat_comparison import verified_score
 from data.language import file_hash
 from evaluation.artifacts import atomic_json
 from evaluation.csat import read_rows
+from evaluation.csat_external import MODELS
 from training.exam_sft import selection_key
 
 
@@ -76,7 +77,7 @@ def report(key, data, run, baseline):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", required=True, choices=("smol", "varco"))
+    parser.add_argument("--model", required=True, choices=MODELS)
     parser.add_argument("--data", type=Path, default=Path("data-cache/csat-2022-2026/dataset"))
     parser.add_argument("--runs", type=Path, default=Path("runs/csat-external-lora"))
     parser.add_argument("--baselines", type=Path, default=Path("runs/csat-external"))

@@ -79,14 +79,15 @@ Pilot의 마스크, 기울기, 추론과 VRAM 기록 및 Train의 글자 판독�
 
 과목별 정답률은 정답 문항 수를 전체 문항 수로, 배점 반영 득점률은 맞힌 문항의 배점 합을 해당 과목의 전체 배점 합으로 나눠 백분율로 보고한다. 대표 요약치는 세 과목 정답률의 단순평균이다. 수학은 객관식과 단답형을 추가로 나눠 보고한다. 무효 응답·누락·문맥 초과·추론 오류는 해당 문항의 오답으로 집계한다. 공식 복수 정답은 인정 답안 중 하나와 일치하면 정답이다.
 
-비교 표에는 Mini-Motif, SmolVLM, VARCO 각각의 기출 적응 전·후를 싣는다. Qwen은 선택 후보로 남긴다. 각 모델의 언어 디코더 attention에 rank 8, alpha 16, dropout 0의 LoRA를 적용한다. 외부 모델은 Q/K/V/O 투영에 적용하며 비전 모듈·커넥터·기반 가중치·bias는 동결한다. C4와 같은 문항 순서, 74회 업데이트, 학습률, 검증 시점과 선정 규칙을 사용한다. 각 모델의 기본 전처리·토크나이저·응답 종료 토큰을 쓰므로 입력 크기, 실제 정답 토큰 수와 학습 파라미터 수는 다를 수 있다. 각 모델의 과목별·평균 정답률, 유효 답안·형식 오류 및 번호 분포를 함께 보고한다. 공개 기출에 대한 원 모델의 사전 노출은 미확인이다.
+비교 표에는 Mini-Motif, SmolVLM, VARCO, Qwen3-VL-2B-Instruct 각각의 기출 적응 전·후를 싣는다. 각 모델의 언어 디코더 attention에 rank 8, alpha 16, dropout 0의 LoRA를 적용한다. 외부 모델은 Q/K/V/O 투영에 적용하며 비전 모듈·커넥터·기반 가중치·bias는 동결한다. C4와 같은 문항 순서, 74회 업데이트, 학습률, 검증 시점과 선정 규칙을 사용한다. 각 모델의 기본 전처리·토크나이저·응답 종료 토큰을 쓰므로 입력 크기, 실제 정답 토큰 수와 학습 파라미터 수는 다를 수 있다. 각 모델의 과목별·평균 정답률, 유효 답안·형식 오류 및 번호 분포를 함께 보고한다. 공개 기출에 대한 원 모델의 사전 노출은 미확인이다.
 
-고정 HF revision의 Val 기준선을 먼저 생성한 뒤 다음을 실행한다. 두 모델을 순차 실행하며 중단 후 같은 명령은 마지막으로 완료한 update에서 이어간다. step 0 Val에서 기존 추론을 재사용하기 전 고정 간격 원문 재현을 검사하고 390건의 응답 CE를 측정한다. step 19/37/56/74의 Val과 최종 Test는 원본 프롬프트에서 새로 생성한다. 각 업데이트의 CE는 누적 배치의 정답·EOS 토큰 수로 정규화한다.
+고정 HF revision의 Val 기준선을 먼저 생성한 뒤 다음을 실행한다. 외부 모델을 순차 실행하며 중단 후 같은 명령은 마지막으로 완료한 update에서 이어간다. step 0 Val에서 기존 추론을 재사용하기 전 고정 간격 원문 재현을 검사하고 390건의 응답 CE를 측정한다. step 19/37/56/74의 Val과 최종 Test는 원본 프롬프트에서 새로 생성한다. 각 업데이트의 CE는 누적 배치의 정답·EOS 토큰 수로 정규화한다.
 
 ```bash
 EXT_PY="${EXT_PY:-$PY}"
 "$EXT_PY" -m training.external_exam_lora --model smol --data "$DATA"
 "$EXT_PY" -m training.external_exam_lora --model varco --data "$DATA"
+"$EXT_PY" -m training.external_exam_lora --model qwen --data "$DATA"
 ```
 
 VARCO는 길게 결합한 지문에서 동결된 SigLIP의 26개 층 출력을 모두 보관하면 8 GiB GPU에서 메모리 부족이 발생했다. 기본 모델이 요청하는 마지막 encoder 출력(최종 layer norm 전)만 전달한다. 같은 해상도와 타일 순서에서 실제 Train 타일 2개의 BF16 값을 기본 구현과 원소별 대조한 뒤 학습한다. 고정 Val 다섯 문항의 초기 생성 문자열도 이전 기본 모델과 대조한다. 토크나이저가 모델 정보를 조회하는 환경에서는 오프라인 모드를 해제하고 이미 내려받은 고정 리비전 캐시를 사용한다.
@@ -100,14 +101,14 @@ VARCO는 길게 결합한 지문에서 동결된 SigLIP의 26개 층 출력을 �
 ```bash
 EXT_PY="${EXT_PY:-$PY}"
 SPLIT=val
-for MODEL in smol varco; do
+for MODEL in smol varco qwen; do
   OUT="runs/csat-external/$MODEL/$SPLIT"
   "$EXT_PY" -m evaluation.csat_external --root "$DATA" --split "$SPLIT" --model "$MODEL" --output "$OUT"
   "$PY" -m evaluation.csat --gold "$DATA/dataset/$SPLIT.jsonl" --predictions "$OUT/predictions.jsonl" --output "$OUT/scores"
 done
 ```
 
-외부 생성이 중단되면 같은 출력 폴더로 다시 실행한다. 선택 비교군은 `--model qwen`으로 같은 절차를 따른다. Student와 두 외부 모델의 전후 Test가 모두 끝나면 다음 명령이 같은 문항·정답·배점에 대한 결과만 모아 `comparison.csv`와 `comparison.png`를 쓴다. 그림을 생성할 Python 환경에는 Matplotlib가 필요하다.
+외부 생성이 중단되면 같은 출력 폴더로 다시 실행한다. Qwen의 기본 리비전은 `89644892e4d85e24eaac8bacfd4f463576704203`이다. 학습에는 채팅 답변을 닫는 토크나이저 EOS 하나를 붙이고 추론에는 원 모델의 종료 ID 목록을 유지한다. Student와 세 외부 모델의 전후 Test가 모두 끝나면 다음 명령이 같은 문항·정답·배점에 대한 결과만 모아 `comparison.csv`와 `comparison.png`를 쓴다. 그림을 생성할 Python 환경에는 Matplotlib가 필요하다.
 
 ```bash
 "$PY" -m analysis.csat_comparison --gold "$DATA/dataset/test.jsonl" \
