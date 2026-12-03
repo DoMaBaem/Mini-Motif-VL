@@ -1,5 +1,13 @@
 # Experiment status
 
+## 2026-12-03 KST — 기출 적응 전후 비교 완료
+
+- 동일한 Train 1,170문항을 seed 42로 한 차례 학습하고, Val 390문항으로 선정 후 2026학년도 Test 390문항을 비교했다. Mini-Motif-VL은 기존 확정 결과를 재채점했다. SmolVLM·VARCO는 각 기본 모델에 기출 LoRA를 학습했다. 학습량과 선정 규칙은 같고 기본 시각 입력, 토크나이저, 어댑터 파라미터 수는 모델별로 다르다. [6개 조건 비교표](results/csat-matched-lora/comparison.csv) · [과목별 정답률 및 득점률 그림](results/csat-matched-lora/comparison.png)
+- VARCO는 Val에서 step 56을 선택했다. Test 정답은 48개에서 47개(국어 23, 수학 1, 영어 독해 23)로, 유효 답안은 180개에서 193개로 변했다. 새로 맞힌 문항은 13개, 기존에 맞혔다가 틀린 문항은 14개였다. 세 과목 평균 정답률은 12.50%에서 13.93%로 변했다. 국어는 168문항 중 10개를 덜 맞혔고, 영어는 84문항 중 8개를 더 맞혔다. 과목마다 같은 비중을 주므로 전체 정답 수가 한 개 줄어도 과목 평균은 올랐다. [74회 업데이트와 검증·Test 실측](results/csat-adapted-20261203/varco.json). 세 모델 모두 단일 seed 측정이다.
+- VARCO 학습 커밋 `0966d33230be`, RTX 5070 Laptop, 학습 1948.47초 + Val 2182.62초, 합계 1.148 GPU시간(Test 제외), 최대 할당 5.823 GiB. 학습 파라미터 3,211,264개, 정답·종료 토큰 2,453개. 초기 Val CE 4.76188, 선정 시점 3.73976. 로그 `runs/csat-external-lora/varco/training.log`, 매 업데이트의 optimizer·RNG `runs/csat-external-lora/varco/latest.pt`, 선정 가중치 `runs/csat-external-lora/varco/adapter-56.pt`, SHA-256 `ad8824b332146f31ff6fc5fe74bd04065e90603dfd4b61c07c6c4b43d287f1d5`.
+- 실행은 `HF_HUB_CACHE="$(cat runs/roofline-enabled/varco-cache.path)" PYTHONPATH="$PWD/runs/roofline-enabled/external-deps:$PWD" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True OMP_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false .venv-tools/vlm-python/bin/python -u -m training.external_exam_lora --model varco`. 토크나이저 메타데이터 조회를 위해 오프라인 모드를 해제했다. 초기 Val에서 발생한 메모리 부족은 동결 SigLIP의 마지막 encoder 출력만 보관하여 해소했다. 실제 타일 출력이 기본 모델과 원소별로 일치했고 초기 Val의 생성 원문 5개도 재현했다.
+- `python -m analysis.csat_adaptation --model varco`로 업데이트·분할·선정 단계·어댑터 해시를 검사하고 5개 Val과 Test의 예측을 재채점했다. `python -m analysis.csat_comparison --plot`으로 세 모델의 전후 Test 6개를 동일한 정답·배점에 대조했다. 관련 테스트 8개 통과.
+
 ## 2026-12-03 KST — 기출 동일 예산 비교 · SmolVLM 완료
 
 - 학습·평가 코드 `fe422ceea7b3`. 기존 CP-6와 같은 seed 42, Train 1,170문항 1 epoch, 누적 16, 74회 AdamW 업데이트와 Val 0/19/37/56/74회 선정 규칙을 사용했다. 언어 attention의 Q/K/V/O에 rank 8, alpha 16, dropout 0. 학습 파라미터 921,600개, 모델별 종료 토큰을 포함한 유효 응답 2,453토큰. 원시 로그 `runs/csat-external-lora/smol/console.log`, `latest.pt`에 학습·optimizer·RNG를 보존했다.

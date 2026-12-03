@@ -118,6 +118,20 @@ done
   --output results/csat-matched-lora --plot
 ```
 
+### 동일 문항의 기출 적응 전후 결과
+
+2026학년도 Test 390문항에서 세 과목 정답률의 단순평균과 유효 답안을 비교했다.
+
+| 모델 | 과목 평균 정답률 (전 → 후) | 정답 수 (전 → 후) | 유효 답안 수 (전 → 후) |
+|---|---:|---:|---:|
+| Mini-Motif-VL C4 | 0.00% → 1.59% | 0 → 5 | 9 → 20 |
+| SmolVLM-256M-Instruct | 0.68% → 0.44% | 3 → 2 | 16 → 17 |
+| VARCO-VISION-2.0-1.7B | 12.50% → 13.93% | 48 → 47 | 180 → 193 |
+
+Mini-Motif의 적응 후 유효 답안은 모두 4였다. SmolVLM은 정답이던 수학 한 문항을 잃었다. VARCO의 문항별 대응에서는 새 정답 13개, 잃은 정답 14개였다. 국어는 168문항 중 10개를 덜 맞혔고, 영어는 84문항 중 8개를 더 맞혔다. 과목마다 같은 비중을 주므로 전체 정답 수가 한 개 줄어도 과목 평균은 올랐다. 모델별 사전학습 데이터와 이미지 처리 방식이 다르고 단일 seed를 측정했다.
+
+[과목별 정답률과 배점 득점률](../results/csat-matched-lora/comparison.csv) · [비교 그림](../results/csat-matched-lora/comparison.png) · [SmolVLM 검증·Test](../results/csat-adapted-20261203/smol.json) · [VARCO 검증·Test](../results/csat-adapted-20261203/varco.json)
+
 ## 기출 브라우저 데모와 실패 분석
 
 저장소 루트에서 기존 VLM 환경을 사용한다. CP-5, 선정된 CP-6 어댑터, 토크나이저와 기출 데이터가 필요하다.

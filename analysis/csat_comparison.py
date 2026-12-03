@@ -116,7 +116,7 @@ def main():
         report = Path(temp) / "report"
         report.mkdir()
         with (report / "comparison.csv").open("w", encoding="utf-8-sig", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
+            writer = csv.DictWriter(stream, fieldnames=rows[0].keys(), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
         if args.plot:
