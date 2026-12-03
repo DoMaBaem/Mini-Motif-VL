@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-12-04 KST — Qwen3-VL-2B-Instruct 기출 LoRA 전후 비교
+
+- 기존 비교표의 선택 후보였던 Qwen도 같은 Train 1,170문항, 1 epoch와 74회 업데이트로 학습했다. 언어 attention Q/K/V/O에 rank 8, alpha 16, dropout 0. 공식 정답과 채팅 EOS를 포함해 2,453 targets, 학습 파라미터 3,211,264개. 고정 모델 revision `89644892e4d85e24eaac8bacfd4f463576704203` 및 원 모델의 이미지 해상도·프로세서를 사용했다.
+- 2025학년도 Val 390문항으로 step 74 선정, 검증 CE 5.82342 → 3.41007. 2026학년도 Test 390문항에서 세 과목 평균 정답률 13.89% → 15.73%, 정답 수 49 → 57, 유효 답안 수 168 → 217. 새로 맞힌 문항 15개, 잃은 정답 7개. 원래 세 모델의 저장된 문항별 응답도 동일 채점기로 재검증했다. [원시 결과 요약·해시](results/csat-qwen-20261204/qwen.json) · [8개 조건 비교](results/csat-qwen-20261204/comparison/comparison.csv) · [그래프](results/csat-qwen-20261204/comparison/comparison.png)
+- 학습 1009.8초, Val 1681.1초, 합계 0.747 GPU시간, 최대 할당 6.792 GiB. 체크포인트 `runs/csat-external-lora/qwen/adapter-74.pt`, SHA-256 `07c34b5b480179a4e1a6d301808fdc3baa77c8ac0d81facc03dbd8d0bb6880fb`, optimizer·RNG·단계 기록 `runs/csat-external-lora/qwen/latest.pt`. 학습 로그 `runs/csat-external-lora/qwen/training.log` 및 기준선 `runs/csat-external/qwen/{val,test}/`.
+- 코드 커밋 `ef3a1fa54c2d`. 재현 명령은 [기출 실험 절차](docs/csat-domain-adaptation.md)의 `evaluation.csat_external --model qwen`, `training.external_exam_lora --model qwen`, `analysis.csat_adaptation --model qwen --output results/csat-qwen-20261204`다. 네이티브 생성은 종료 ID 둘을 허용하며 정답 지도는 토크나이저의 채팅 EOS 하나를 쓴다. 오프라인 모드에서 토크나이저 메타데이터 조회가 실패해 기존 고정 리비전 캐시와 온라인 메타데이터 조회를 사용했다. 관련 테스트 9개 통과.
+
 ## 2026-12-03 KST — 기출 적응 전후 비교 완료
 
 - 동일한 Train 1,170문항을 seed 42로 한 차례 학습하고, Val 390문항으로 선정 후 2026학년도 Test 390문항을 비교했다. Mini-Motif-VL은 기존 확정 결과를 재채점했다. SmolVLM·VARCO는 각 기본 모델에 기출 LoRA를 학습했다. 학습량과 선정 규칙은 같고 기본 시각 입력, 토크나이저, 어댑터 파라미터 수는 모델별로 다르다. [6개 조건 비교표](results/csat-matched-lora/comparison.csv) · [과목별 정답률 및 득점률 그림](results/csat-matched-lora/comparison.png)

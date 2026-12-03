@@ -116,7 +116,8 @@ done
   --run "SmolVLM=runs/csat-external/smol/test/scores" \
   --run "SmolVLM + exam LoRA=runs/csat-external-lora/smol/test.json" \
   --run "VARCO=runs/csat-external/varco/test/scores" --run "VARCO + exam LoRA=runs/csat-external-lora/varco/test.json" \
-  --output results/csat-matched-lora --plot
+  --run "Qwen3-VL=runs/csat-external/qwen/test/scores" --run "Qwen3-VL + exam LoRA=runs/csat-external-lora/qwen/test.json" \
+  --output results/csat-qwen-20261204/comparison --plot
 ```
 
 ### 동일 문항의 기출 적응 전후 결과
@@ -128,10 +129,11 @@ done
 | Mini-Motif-VL C4 | 0.00% → 1.59% | 0 → 5 | 9 → 20 |
 | SmolVLM-256M-Instruct | 0.68% → 0.44% | 3 → 2 | 16 → 17 |
 | VARCO-VISION-2.0-1.7B | 12.50% → 13.93% | 48 → 47 | 180 → 193 |
+| Qwen3-VL-2B-Instruct | 13.89% → 15.73% | 49 → 57 | 168 → 217 |
 
 Mini-Motif의 적응 후 유효 답안은 모두 4였다. SmolVLM은 정답이던 수학 한 문항을 잃었다. VARCO의 문항별 대응에서는 새 정답 13개, 잃은 정답 14개였다. 국어는 168문항 중 10개를 덜 맞혔고, 영어는 84문항 중 8개를 더 맞혔다. 과목마다 같은 비중을 주므로 전체 정답 수가 한 개 줄어도 과목 평균은 올랐다. 모델별 사전학습 데이터와 이미지 처리 방식이 다르고 단일 seed를 측정했다.
 
-[과목별 정답률과 배점 득점률](../results/csat-matched-lora/comparison.csv) · [비교 그림](../results/csat-matched-lora/comparison.png) · [SmolVLM 검증·Test](../results/csat-adapted-20261203/smol.json) · [VARCO 검증·Test](../results/csat-adapted-20261203/varco.json)
+[과목별 정답률과 배점 득점률](../results/csat-qwen-20261204/comparison/comparison.csv) · [비교 그림](../results/csat-qwen-20261204/comparison/comparison.png) · [SmolVLM 검증·Test](../results/csat-adapted-20261203/smol.json) · [VARCO 검증·Test](../results/csat-adapted-20261203/varco.json) · [Qwen 검증·Test](../results/csat-qwen-20261204/qwen.json)
 
 ## 기출 브라우저 데모와 실패 분석
 
