@@ -1,4 +1,4 @@
-"""Matched exam adaptation of the pinned native SmolVLM and VARCO baselines."""
+"""Matched exam adaptation of pinned native VLM baselines."""
 import argparse
 from collections import Counter
 from contextlib import closing
@@ -99,9 +99,10 @@ def reduce_varco_vision_memory(generator, dataset):
 
 def responses(generator, ds):
     tok = generator.processor.tokenizer
-    eos = generator.model.generation_config.eos_token_id
-    if not isinstance(eos, int):
-        raise ValueError("Expected a single native response terminator")
+    stop_ids = generator.model.generation_config.eos_token_id
+    eos = tok.eos_token_id
+    if eos is None or eos not in (stop_ids if isinstance(stop_ids, list) else [stop_ids]):
+        raise ValueError("Tokenizer response terminator must be a native generation stop token")
     return [tok.encode(r["answer"], add_special_tokens=False) + [eos] for r in ds.rows]
 
 
@@ -266,7 +267,7 @@ def run(args):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model",required=True,choices=("smol","varco"))
+    parser.add_argument("--model",required=True,choices=MODELS)
     parser.add_argument("--data",type=Path,default=Path("data-cache/csat-2022-2026"))
     parser.add_argument("--output",type=Path,default=Path("runs/csat-external-lora"))
     args=parser.parse_args()
