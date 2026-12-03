@@ -1,6 +1,6 @@
 # CP-6 기출 문항 도메인 적응
 
-**연구 질문**　동일한 Mini-Motif-VL이 국어·수학·영어 문항 이미지를 함께 학습한 뒤, 처음 보는 학년도의 각 과목 정답률이 어떻게 바뀌는가? C4 CP-5 Full SFT 가중치의 적응 전후 차이를 측정하고, 같은 문제를 푼 외부 VLM의 점수를 함께 제시한다.
+**연구 질문**　동일한 Mini-Motif-VL이 국어·수학·영어 문항 이미지를 함께 학습한 뒤, 처음 보는 학년도의 각 과목 정답률이 어떻게 바뀌는가? C4 CP-5 Full SFT, SmolVLM-256M-Instruct와 VARCO-VISION-2.0-1.7B 각각의 적응 전후 차이를 같은 검증·시험 문항에서 비교한다.
 
 ## 자체 데이터셋 변경 근거
 
@@ -79,7 +79,19 @@ Pilot의 마스크, 기울기, 추론과 VRAM 기록 및 Train의 글자 판독�
 
 과목별 정답률은 정답 문항 수를 전체 문항 수로, 배점 반영 득점률은 맞힌 문항의 배점 합을 해당 과목의 전체 배점 합으로 나눠 백분율로 보고한다. 대표 요약치는 세 과목 정답률의 단순평균이다. 수학은 객관식과 단답형을 추가로 나눠 보고한다. 무효 응답·누락·문맥 초과·추론 오류는 해당 문항의 오답으로 집계한다. 공식 복수 정답은 인정 답안 중 하나와 일치하면 정답이다.
 
-비교 표에는 Student 적응 전후, 도메인 추가학습 없이 평가한 SmolVLM-256M-Instruct와 VARCO-VISION-2.0-1.7B를 둔다. Qwen3-VL-2B-Instruct는 선택 비교군이다. 모델마다 입력 처리 해상도와 사전학습 데이터가 다르므로 적응 효과는 같은 C4의 전후 비교로 해석한다. 공개 기출이 외부 모델의 사전학습에 포함됐을 가능성도 보고한다.
+비교 표에는 Mini-Motif, SmolVLM, VARCO 각각의 기출 적응 전·후를 싣는다. Qwen은 선택 후보로 남긴다. 각 모델의 언어 디코더 attention에 rank 8, alpha 16, dropout 0의 LoRA를 적용한다. 외부 모델은 Q/K/V/O 투영에 적용하며 비전 모듈·커넥터·기반 가중치·bias는 동결한다. C4와 같은 문항 순서, 74회 업데이트, 학습률, 검증 시점과 선정 규칙을 사용한다. 각 모델의 기본 전처리·토크나이저·응답 종료 토큰을 쓰므로 입력 크기, 실제 정답 토큰 수와 학습 파라미터 수는 다를 수 있다. 각 모델의 과목별·평균 정답률, 유효 답안·형식 오류 및 번호 분포를 함께 보고한다. 공개 기출에 대한 원 모델의 사전 노출은 미확인이다.
+
+고정 HF revision의 Val 기준선을 먼저 생성한 뒤 다음을 실행한다. 두 모델을 순차 실행하며 중단 후 같은 명령은 마지막으로 완료한 update에서 이어간다. step 0 Val에서 기존 추론을 재사용하기 전 고정 간격 원문 재현을 검사하고 390건의 응답 CE를 측정한다. step 19/37/56/74의 Val과 최종 Test는 원본 프롬프트에서 새로 생성한다. 각 업데이트의 CE는 누적 배치의 정답·EOS 토큰 수로 정규화한다.
+
+```bash
+EXT_PY="${EXT_PY:-$PY}"
+"$EXT_PY" -m training.external_exam_lora --model smol --data "$DATA"
+"$EXT_PY" -m training.external_exam_lora --model varco --data "$DATA"
+```
+
+VARCO는 길게 결합한 지문에서 동결된 SigLIP의 26개 층 출력을 모두 보관하면 8 GiB GPU에서 메모리 부족이 발생했다. 기본 모델이 요청하는 마지막 encoder 출력(최종 layer norm 전)만 전달한다. 같은 해상도와 타일 순서에서 실제 Train 타일 2개의 BF16 값을 기본 구현과 원소별 대조한 뒤 학습한다. 고정 Val 다섯 문항의 초기 생성 문자열도 이전 기본 모델과 대조한다. 토크나이저가 모델 정보를 조회하는 환경에서는 오프라인 모드를 해제하고 이미 내려받은 고정 리비전 캐시를 사용한다.
+
+각 모델의 원시 로그·중간 가중치·optimizer/RNG·Val 응답·선정 기록·Test 응답은 `runs/csat-external-lora/{smol,varco}/`에 둔다. 시작·종료 모델의 revision, 토크나이저, 데이터 분할과 소스 해시를 대조한다.
 
 ### 외부 VLM 실행과 결과 저장
 
@@ -95,14 +107,30 @@ for MODEL in smol varco; do
 done
 ```
 
-외부 생성이 중단되면 같은 출력 폴더로 다시 실행한다. 선택 비교군은 `--model qwen`으로 같은 절차를 따른다. Student와 외부 모델이 Test를 모두 끝내면 다음 명령이 같은 문항·정답·배점에 대한 결과만 모아 `comparison.csv`와 `comparison.png`를 쓴다. 그림을 생성할 Python 환경에는 Matplotlib가 필요하다.
+외부 생성이 중단되면 같은 출력 폴더로 다시 실행한다. 선택 비교군은 `--model qwen`으로 같은 절차를 따른다. Student와 두 외부 모델의 전후 Test가 모두 끝나면 다음 명령이 같은 문항·정답·배점에 대한 결과만 모아 `comparison.csv`와 `comparison.png`를 쓴다. 그림을 생성할 Python 환경에는 Matplotlib가 필요하다.
 
 ```bash
 "$PY" -m analysis.csat_comparison --gold "$DATA/dataset/test.jsonl" \
   --run "C4 CP-5=$RUN/test/unadapted.json" --run "C4 + exam LoRA=$RUN/test/selected.json" \
-  --run "SmolVLM=runs/csat-external/smol/test/scores" --run "VARCO=runs/csat-external/varco/test/scores" \
-  --output runs/csat-comparison-test --plot
+  --run "SmolVLM=runs/csat-external/smol/test/scores" \
+  --run "SmolVLM + exam LoRA=runs/csat-external-lora/smol/test.json" \
+  --run "VARCO=runs/csat-external/varco/test/scores" --run "VARCO + exam LoRA=runs/csat-external-lora/varco/test.json" \
+  --output results/csat-matched-lora --plot
 ```
+
+### 동일 문항의 기출 적응 전후 결과
+
+2026학년도 Test 390문항에서 세 과목 정답률의 단순평균과 유효 답안을 비교했다.
+
+| 모델 | 과목 평균 정답률 (전 → 후) | 정답 수 (전 → 후) | 유효 답안 수 (전 → 후) |
+|---|---:|---:|---:|
+| Mini-Motif-VL C4 | 0.00% → 1.59% | 0 → 5 | 9 → 20 |
+| SmolVLM-256M-Instruct | 0.68% → 0.44% | 3 → 2 | 16 → 17 |
+| VARCO-VISION-2.0-1.7B | 12.50% → 13.93% | 48 → 47 | 180 → 193 |
+
+Mini-Motif의 적응 후 유효 답안은 모두 4였다. SmolVLM은 정답이던 수학 한 문항을 잃었다. VARCO의 문항별 대응에서는 새 정답 13개, 잃은 정답 14개였다. 국어는 168문항 중 10개를 덜 맞혔고, 영어는 84문항 중 8개를 더 맞혔다. 과목마다 같은 비중을 주므로 전체 정답 수가 한 개 줄어도 과목 평균은 올랐다. 모델별 사전학습 데이터와 이미지 처리 방식이 다르고 단일 seed를 측정했다.
+
+[과목별 정답률과 배점 득점률](../results/csat-matched-lora/comparison.csv) · [비교 그림](../results/csat-matched-lora/comparison.png) · [SmolVLM 검증·Test](../results/csat-adapted-20261203/smol.json) · [VARCO 검증·Test](../results/csat-adapted-20261203/varco.json)
 
 ## 기출 브라우저 데모와 실패 분석
 

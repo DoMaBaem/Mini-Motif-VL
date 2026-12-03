@@ -15,16 +15,18 @@ def verified_score(path, gold, digest):
     if path.is_dir():
         summary = json.loads((path / "summary.json").read_text(encoding="utf-8"))
         items = read_rows(path / "items.jsonl")
+        predictions = None
+    else:
+        result = json.loads(path.read_text(encoding="utf-8"))
+        if result["manifest_sha256"] != digest:
+            raise ValueError(f"{path}: score and gold split digests differ")
+        summary, items, predictions = result["summary"], result["details"], result.get("predictions")
+    if predictions is None:
         predictions = [
             {"id": item["id"], "prediction": item["prediction"],
              "status": "ok" if item["status"] == "invalid_format" else item["status"]}
             for item in items if item["status"] != "missing"
         ]
-    else:
-        result = json.loads(path.read_text(encoding="utf-8"))
-        if result["manifest_sha256"] != digest:
-            raise ValueError(f"{path}: score and gold split digests differ")
-        summary, items, predictions = result["summary"], result["details"], result["predictions"]
 
     expected, rescored = score(gold, predictions)
     by_id = {item["id"]: item for item in items}
@@ -114,7 +116,7 @@ def main():
         report = Path(temp) / "report"
         report.mkdir()
         with (report / "comparison.csv").open("w", encoding="utf-8-sig", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
+            writer = csv.DictWriter(stream, fieldnames=rows[0].keys(), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
         if args.plot:
