@@ -12,10 +12,10 @@ from analysis.csat_comparison import verified_score
 from data.language import file_hash
 from evaluation.artifacts import atomic_json
 from evaluation.csat import normalize, score, read_rows
-from evaluation.csat_external import NativeGenerator
+from evaluation.csat_external import MODELS, NativeGenerator
 from training.exam_rationale import ARCHIVE_SHA, GENERATION_LIMIT, attach_release, parse_response
 from training.exam_sft import DEFAULT_CONFIG, open_split, selection_key
-from training.external_exam_lora import evaluate, install, restore
+from training.external_exam_lora import evaluate, install, reduce_varco_vision_memory, restore
 
 
 def read(path):
@@ -63,6 +63,7 @@ def main():
     prior = read(args.prior / "selection.json")
     meta = read(args.run / "run.json")
     old = read(args.prior / "run.json")
+    key_name = next(k for k, v in MODELS.items() if list(v) == meta["model"])
     for key in ("model", "order", "config", "train", "val", "steps", "milestones", "trainable", "seed"):
         if meta[key] != old[key]:
             raise ValueError(f"Unmatched training condition: {key}")
@@ -89,9 +90,12 @@ def main():
         refs = {r["id"]:r["rationale"] for r in map(json.loads,z.read("dataset/test.jsonl").splitlines())}
     control_file = args.run / "control-test.json"
     if not control_file.exists():
-        gen = NativeGenerator("qwen",torch.device("cuda"),torch.bfloat16)
+        gen = NativeGenerator(key_name,torch.device("cuda"),torch.bfloat16)
         gen.generation_limit = GENERATION_LIMIT
-        params = install(gen,"qwen",cfg["model"]["adapter"])
+        params = install(gen,key_name,cfg["model"]["adapter"])
+        if key_name == "varco":
+            train = open_split(args.data, "train", None, cfg["dataset"])
+            reduce_varco_vision_memory(gen, train)
         restore(params,torch.load(args.prior/f"adapter-{prior['selected_step']}.pt",weights_only=True,map_location="cpu"))
         evaluate(gen,ds,None,control_file)
     original = verified_score(args.prior/"test.json", ds.rows, ds.digest)

@@ -177,6 +177,9 @@ def _save_state(path, state):
 
 
 def _evaluate(model, data, device, settings, path, *, compute_ce):
+    if "training_target" in data.rows[0]:
+        from evaluation.csat_student_rationale import evaluate_paired
+        return evaluate_paired(model, data, device, settings, path, compute_ce)
     summary, predictions, details = evaluate_model(model, data, device,
         max_new_tokens=settings["max_new_tokens"], compute_ce=compute_ce)
     atomic_json(path, dict(manifest_sha256=data.digest, summary=summary, predictions=predictions, details=details))
