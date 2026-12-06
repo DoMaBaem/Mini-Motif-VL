@@ -1,4 +1,7 @@
 model,condition,kor_pct,math_pct,eng_pct,macro_pct,correct,valid,explanation_present,correct_with_explanation,at_generation_cap,char_bigram_f1
+Mini-Motif-VL C4,original_answer_only,1.1904761904761905,0.0,3.5714285714285716,1.5873015873015872,5,20,,,,
+Mini-Motif-VL C4,answer_only_same_prompt,0.0,0.0,0.0,0.0,0,0,0,0,39,0.0
+Mini-Motif-VL C4,answer_and_rationale,0.0,0.0,0.0,0.0,0,0,0,0,40,0.0
 SmolVLM-256M,original_answer_only,0.5952380952380952,0.7246376811594203,0.0,0.43995859213250516,2,17,,,,
 SmolVLM-256M,answer_only_same_prompt,0.0,2.1739130434782608,0.0,0.7246376811594203,3,11,13,2,45,0.000155997140453099
 SmolVLM-256M,answer_and_rationale,0.0,2.1739130434782608,0.0,0.7246376811594203,3,12,12,2,47,0.000155997140453099
