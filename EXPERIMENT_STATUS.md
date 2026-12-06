@@ -1,5 +1,10 @@
 # Experiment status
 
+## 2026-12-07 KST — Qwen 기출 정답·풀이 공동 생성 시작
+
+- 새 배포 ZIP SHA-256 `18373df2e8368504563a0a3199e62ba7e7d385482365538028af789cd09a4b03`. Train 1,170 · Val 390, 공식 답·허용 답·이미지와 고정 분할을 검증했다. 원본 Qwen 가중치에서 seed 42, 74회, 학습 파라미터 3,211,264개. 새 지도 신호는 EOS 포함 87,929토큰이다. 원본 이미지를 재사용했다.
+- 학습 코드 `1cdea4a06160`, 명령은 [공동 생성 실행 절차](docs/csat-domain-adaptation.md)에 기록했다. 원시 학습 로그 `runs/csat-rationale-20261207/qwen/training.log`, 재개 상태 `latest.pt`, 단계별 가중치 `adapter-{step}.pt`는 같은 폴더에 저장한다. 회귀 테스트 10개 통과. 평가 시 학습된 모델과 기존 답 전용 어댑터에 같은 정답·풀이 지시문을 제공한다.
+
 ## 2026-12-04 KST — Qwen3-VL-2B-Instruct 기출 LoRA 전후 비교
 
 - 기존 비교표의 선택 후보였던 Qwen도 같은 Train 1,170문항, 1 epoch와 74회 업데이트로 학습했다. 언어 attention Q/K/V/O에 rank 8, alpha 16, dropout 0. 공식 정답과 채팅 EOS를 포함해 2,453 targets, 학습 파라미터 3,211,264개. 고정 모델 revision `89644892e4d85e24eaac8bacfd4f463576704203` 및 원 모델의 이미지 해상도·프로세서를 사용했다.
