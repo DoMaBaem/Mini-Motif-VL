@@ -130,7 +130,7 @@ class ExamDataset:
         row = self.rows[i]
         before = [self.special["BOS"], self.special["IMAGE"]]
         prompt = [self.special["USER"], *self.tokenizer.encode(row["prompt"]).ids, self.special["ASSISTANT"]]
-        response = [*self.tokenizer.encode(row["answer"]).ids, self.special["EOS"]] if include_gold else []
+        response = [*self.tokenizer.encode(row.get("training_target", row["answer"])).ids, self.special["EOS"]] if include_gold else []
         if len(before) + self.visual_tokens + len(prompt) + len(response) > self.max_sequence_length:
             raise ContextOverflow(f"Expanded context exceeds {self.max_sequence_length}: {row['id']}")
         return before, prompt, response

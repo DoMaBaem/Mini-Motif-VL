@@ -1,5 +1,26 @@
 # Experiment status
 
+## 2026-12-07 KST — Mini-Motif-VL C4 공동 생성 비교 완료
+
+- C4는 두 조건 모두 390건의 생성이 끝났고 첫 줄에서 유효한 정답을 추출한 문항이 0개였다. 새 어댑터의 출력은 이미지 설명으로 시작했다. 네 모델의 대조군과 공동 생성군에서 얻은 원시 응답 총 3,120건의 ID, 정답과 출력 형식을 재검증했다. [세 과목 비교표](results/csat-rationale-20261207/all-models.csv) · [비교 그림](results/csat-rationale-20261207/all-models.png)
+- Mini-Motif-VL C4에서 같은 두 줄 지시문을 주었을 때 답 전용 어댑터와 정답·풀이 어댑터의 세 과목 평균은 각각 0.00%와 0.00%였다. 정답은 0개와 0개, 풀이 출력은 0건과 0건이었다. 문자 2-gram F1은 0.000과 0.000이었다. Test 390문항을 원시 출력에서 재채점했다. 새 정답 0개, 잃은 정답 0개.
+- Val 선정 step 74, 학습 359.2초, Val 242.8초, peak 0.943 GiB. 선정 어댑터 SHA-256 `6640f236029038d5641d7e02583e2939505d216701d382bcef45d0864cc5e40a`. [측정 결과](results/csat-rationale-20261207/c4.json). 실행 소스 SHA-256과 일치하는 커밋 `84323d9f5ec2`, 재현 명령 `bash scripts/run_remaining_exam_rationales.sh`, 원시 응답·체크포인트 `runs/csat-rationale-20261207/c4/`.
+
+## 2026-12-07 KST — VARCO-VISION-2.0-1.7B 공동 생성 비교 완료
+
+- VARCO-VISION-2.0-1.7B에서 같은 두 줄 지시문을 주었을 때 답 전용 어댑터와 정답·풀이 어댑터의 세 과목 평균은 각각 6.68%와 13.31%였다. 정답은 25개와 49개, 풀이 출력은 201건과 270건이었다. 문자 2-gram F1은 0.040과 0.055이었다. Test 390문항을 원시 출력에서 재채점했다. 새 정답 26개, 잃은 정답 2개.
+- Val 선정 step 74, 학습 1976.7초, Val 5047.8초, peak 5.828 GiB. 선정 어댑터 SHA-256 `0a700aa0d97aa667b009f17c2d48cb1e4e848f6c2c784c551ca4565386b5d0a1`. [측정 결과](results/csat-rationale-20261207/varco.json). 실행 커밋 `e39cc8ae88ca`, 재현 명령 `bash scripts/run_remaining_exam_rationales.sh`, 원시 응답·체크포인트 `runs/csat-rationale-20261207/varco/`.
+
+## 2026-12-07 KST — SmolVLM-256M 공동 생성 비교 완료
+
+- SmolVLM-256M에서 같은 두 줄 지시문을 주었을 때 답 전용 어댑터와 정답·풀이 어댑터의 세 과목 평균은 각각 0.72%와 0.72%였다. 정답은 3개와 3개, 풀이 출력은 13건과 12건이었다. 문자 2-gram F1은 0.000과 0.000이었다. Test 390문항을 원시 출력에서 재채점했다. 새 정답 0개, 잃은 정답 0개.
+- Val 선정 step 56, 학습 320.9초, Val 2017.4초, peak 1.065 GiB. 선정 어댑터 SHA-256 `747e7c9f053259fcc0f30592c6d7421e460fc6ac0eb63fa1901508e693d462c1`. [측정 결과](results/csat-rationale-20261207/smol.json). 실행 커밋 `e39cc8ae88ca`, 재현 명령 `bash scripts/run_remaining_exam_rationales.sh`, 원시 응답·체크포인트 `runs/csat-rationale-20261207/smol/`.
+
+## 2026-12-07 KST — 동일 기출 정답·풀이 비교를 기존 전체 모델로 확대
+
+- Qwen 결과와 동일한 ZIP·분할·74회 업데이트·두 줄 지시문·320토큰 상한 및 Val 선정 기준을 SmolVLM, VARCO, Mini-Motif C4에 적용한다. Test에서 각 모델의 기존 답 전용 어댑터와 새 어댑터가 같은 지시문에 응답한다. 각 모델의 기존 베이스·토크나이저와 LoRA 적용 위치를 사용한다.
+- 실행 명령 `bash scripts/run_remaining_exam_rationales.sh`. 각 단계의 학습·대조 로그와 원시 예측, optimizer 및 가중치는 `runs/csat-rationale-20261207/{smol,varco,c4}/`, 검증된 보고서는 `results/csat-rationale-20261207/{smol,varco,c4}.json`. C4 Train·Val의 원본 문맥 한도 512에 전체 목표가 들어가는지 확인했다(최장 365·218). 관련 회귀 테스트 10개 통과.
+
 ## 2026-12-07 KST — Qwen 정답·풀이 Test 및 대조 평가 완료
 
 - Qwen 공동 생성 모델은 검증에서 74번째 업데이트를 선정했다. Test 390문항의 세 과목 평균 정답률은 23.22%로 78문항을 맞혔다. 같은 정답·풀이 지시문에서 기존 답 전용 어댑터는 23.78%로 80문항을 맞혔다. 공동 생성 학습 후 새 정답 5개, 잃은 정답 7개였다. 풀이가 출력된 문항은 답 전용 어댑터 383개, 공동 생성 어댑터 376개였으며, 정답과 비어 있지 않은 풀이가 함께 나온 문항은 각각 80개와 78개였다. 모델 작성 참조 풀이와의 문자 2-gram F1은 각각 0.058, 0.058이었다. 풀이 논리에 대한 사람 평가는 미실시다.

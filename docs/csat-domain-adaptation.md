@@ -167,3 +167,5 @@ export OMP_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=ex
   --rationale-archive data-cache/csat_vlm_answer_and_rationale_1950.zip \
   --output runs/csat-rationale-20261207
 ```
+
+같은 비교를 SmolVLM, VARCO와 C4에 적용하는 명령은 `bash scripts/run_remaining_exam_rationales.sh`다. 각 모델의 기존 답 전용 어댑터와 공동 생성 어댑터에 같은 두 줄 지시문을 준다. C4는 CP-5에서 기존 언어 attention LoRA와 라우팅 정책을 사용하고, 전체 응답으로 CE를 구한다. Val 정답 점수가 더 이상 바뀔 수 없으면 첫 줄 디코딩을 끝내고, Test에서는 EOS 또는 320토큰까지 생성한다. 과목별·평균 정답률, 풀이 출력 수, 참조 풀이 대비 문자 bigram F1을 함께 기록한다.

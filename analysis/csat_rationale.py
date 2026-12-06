@@ -12,10 +12,10 @@ from analysis.csat_comparison import verified_score
 from data.language import file_hash
 from evaluation.artifacts import atomic_json
 from evaluation.csat import normalize, score, read_rows
-from evaluation.csat_external import NativeGenerator
+from evaluation.csat_external import MODELS, NativeGenerator
 from training.exam_rationale import ARCHIVE_SHA, GENERATION_LIMIT, attach_release, parse_response
 from training.exam_sft import DEFAULT_CONFIG, open_split, selection_key
-from training.external_exam_lora import evaluate, install, restore
+from training.external_exam_lora import evaluate, install, reduce_varco_vision_memory, restore
 
 
 def read(path):
@@ -63,6 +63,7 @@ def main():
     prior = read(args.prior / "selection.json")
     meta = read(args.run / "run.json")
     old = read(args.prior / "run.json")
+    key_name = next(k for k, v in MODELS.items() if list(v) == meta["model"])
     for key in ("model", "order", "config", "train", "val", "steps", "milestones", "trainable", "seed"):
         if meta[key] != old[key]:
             raise ValueError(f"Unmatched training condition: {key}")
@@ -88,12 +89,21 @@ def main():
     with ZipFile(args.archive) as z:
         refs = {r["id"]:r["rationale"] for r in map(json.loads,z.read("dataset/test.jsonl").splitlines())}
     control_file = args.run / "control-test.json"
-    if not control_file.exists():
-        gen = NativeGenerator("qwen",torch.device("cuda"),torch.bfloat16)
+    final_file = args.run / "trained-final-test.json"
+    report_final = sel["selected_step"] == 0
+    if not control_file.exists() or (report_final and not final_file.exists()):
+        gen = NativeGenerator(key_name,torch.device("cuda"),torch.bfloat16)
         gen.generation_limit = GENERATION_LIMIT
-        params = install(gen,"qwen",cfg["model"]["adapter"])
+        params = install(gen,key_name,cfg["model"]["adapter"])
+        if key_name == "varco":
+            train = open_split(args.data, "train", None, cfg["dataset"])
+            reduce_varco_vision_memory(gen, train)
+        if report_final and not final_file.exists():
+            restore(params,torch.load(args.run/"adapter-74.pt",weights_only=True,map_location="cpu"))
+            evaluate(gen,ds,None,final_file)
         restore(params,torch.load(args.prior/f"adapter-{prior['selected_step']}.pt",weights_only=True,map_location="cpu"))
-        evaluate(gen,ds,None,control_file)
+        if not control_file.exists():
+            evaluate(gen,ds,None,control_file)
     original = verified_score(args.prior/"test.json", ds.rows, ds.digest)
     control, a = audit(control_file, ds, refs)
     paired, b = audit(args.run/"test.json", ds, refs)
@@ -103,6 +113,8 @@ def main():
                   ce=v["target_ce"]) for k,v in metrics.items()}, original_answer_only=original, answer_only_same_prompt=control,
                   answer_and_rationale=paired, newly_correct=sum(not x["correct"] and y["correct"] for x,y in zip(a,b)),
                   lost_correct=sum(x["correct"] and not y["correct"] for x,y in zip(a,b)))
+    if report_final:
+        report["trained_final"], _ = audit(final_file,ds,refs)
     atomic_json(args.output,report)
     print("Verified",args.output,flush=True)
 
