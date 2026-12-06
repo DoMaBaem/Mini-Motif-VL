@@ -27,11 +27,14 @@ class NativeContextOverflow(Exception):
 
 
 class NativeGenerator:
-    def __init__(self, key, device, dtype):
+    def __init__(self, key, device, dtype, *, from_cached_revision=False):
         import torch
         import transformers
 
         repo, revision, model_class = MODELS[key]
+        if from_cached_revision:
+            from huggingface_hub import snapshot_download
+            repo = snapshot_download(repo, revision=revision, local_files_only=True)
         self.device = device
         self.dtype = dtype
         self.processor = transformers.AutoProcessor.from_pretrained(repo, revision=revision)

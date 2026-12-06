@@ -1,5 +1,13 @@
 # Experiment status
 
+## 2026-12-07 KST — 발표용 Flask GPU 실시간 추론
+
+- 구현 커밋 `6d7f57af20b5`. 명령 `bash scripts/run_live_demo.sh`, 노트북 브라우저 주소 `http://127.0.0.1:5057/`. 입력 이미지와 질문으로 매 요청 GPU 추론. 생성 중 텍스트 갱신, 완료 후 원문 및 참조 답 표시.
+- 자체 C4 CP-5 Full SFT는 `runs/vlm-series-20261128/extra_sft-c4/cp-5-sft-5965b98d398b/cp-5-sft.pt` 사용. 일반 Val 말 사진 질의의 결과는 `Surfing.`, 참조는 `Grooming.`이었다. 한 HTTP 요청에서 생성 5토큰, 가중치 로딩 이후 추론 0.457초.
+- Qwen은 고정 Qwen3-VL-2B-Instruct 리비전에 `runs/csat-rationale-20261207/qwen/adapter-74.pt`를 적용. 2026학년도 6월 수학 공통 1번에서 답 ②와 풀이, 61토큰을 0.856초에 생성. 번호가 공식 답과 일치하나 생성 계산식은 잘못됐다. 두 모델 모두 RTX 5070 Laptop GPU에서 원 평가 응답과 재현 일치. 시간은 각 1회 관측값이다.
+- 오프라인 환경에서 토크나이저의 Hub 메타데이터 조회 오류를 고정 리비전 로컬 스냅샷 직접 로드로 해결. 브라우저 폼 줄바꿈을 LF로 정규화해 일반 질문 참조 답 표시를 복구. NVML 버전 불일치 경고가 있었으나 PyTorch CUDA BF16 행렬곱과 실제 생성은 모두 성공했다.
+- 두 HTTP 스트림, Firefox 버튼 실행 및 결과 표시, 두 모델의 별도 이미지 업로드 추론, 잘못된 이미지 거절 확인. 관련 단위 테스트 7개 통과. 원시 확인 기록·서버 로그·브라우저 캡처는 `runs/live-presentation/`. Google 요약 보고서 5장의 두 화면과 실행 경로를 실제 Flask 시연으로 갱신.
+
 ## 2026-12-07 KST — Mini-Motif-VL C4 공동 생성 비교 완료
 
 - C4는 두 조건 모두 390건의 생성이 끝났고 첫 줄에서 유효한 정답을 추출한 문항이 0개였다. 새 어댑터의 출력은 이미지 설명으로 시작했다. 네 모델의 대조군과 공동 생성군에서 얻은 원시 응답 총 3,120건의 ID, 정답과 출력 형식을 재검증했다. [세 과목 비교표](results/csat-rationale-20261207/all-models.csv) · [비교 그림](results/csat-rationale-20261207/all-models.png)
