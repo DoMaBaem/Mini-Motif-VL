@@ -1,5 +1,10 @@
 # Experiment status
 
+## 2026-12-07 KST — VARCO-VISION-2.0-1.7B 공동 생성 비교 완료
+
+- VARCO-VISION-2.0-1.7B에서 같은 두 줄 지시문을 주었을 때 답 전용 어댑터와 정답·풀이 어댑터의 세 과목 평균은 각각 6.68%와 13.31%였다. 정답은 25개와 49개, 풀이 출력은 201건과 270건이었다. 문자 2-gram F1은 0.040과 0.055이었다. Test 390문항을 원시 출력에서 재채점했다. 새 정답 26개, 잃은 정답 2개.
+- Val 선정 step 74, 학습 1976.7초, Val 5047.8초, peak 5.828 GiB. 선정 어댑터 SHA-256 `0a700aa0d97aa667b009f17c2d48cb1e4e848f6c2c784c551ca4565386b5d0a1`. [측정 결과](results/csat-rationale-20261207/varco.json). 실행 커밋 `e39cc8ae88ca`, 재현 명령 `bash scripts/run_remaining_exam_rationales.sh`, 원시 응답·체크포인트 `runs/csat-rationale-20261207/varco/`.
+
 ## 2026-12-07 KST — SmolVLM-256M 공동 생성 비교 완료
 
 - SmolVLM-256M에서 같은 두 줄 지시문을 주었을 때 답 전용 어댑터와 정답·풀이 어댑터의 세 과목 평균은 각각 0.72%와 0.72%였다. 정답은 3개와 3개, 풀이 출력은 13건과 12건이었다. 문자 2-gram F1은 0.000과 0.000이었다. Test 390문항을 원시 출력에서 재채점했다. 새 정답 0개, 잃은 정답 0개.
