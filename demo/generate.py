@@ -154,7 +154,7 @@ class Generator:
 
     @timed_generation
     @torch.inference_mode()
-    def answer_with_stats(self,image,prompt,limit=64):
+    def answer_with_stats(self,image,prompt,limit=64, *, on_text=None):
         preprocessing_start = time.perf_counter()
         special = self.tokenizer.token_to_id
         prefix = [special("<BOS>"), special("<IMAGE>")]
@@ -187,6 +187,8 @@ class Generator:
                 if token == eos_id:
                     break
                 answer.append(token)
+                if on_text is not None:
+                    on_text(self.tokenizer.decode(answer))
                 if position + 1 < limit:
                     x = torch.cat((x, lang.embedding(token_id)), dim=1)
         stats["generated_positions"] = len(answer) + int(token == eos_id)
