@@ -2,8 +2,9 @@
 
 ## 2026-12-07 KST — Mini-Motif-VL C4 공동 생성 비교 완료
 
+- C4는 두 조건 모두 390건의 생성이 끝났고 첫 줄에서 유효한 정답을 추출한 문항이 0개였다. 새 어댑터의 출력은 이미지 설명으로 시작했다. 네 모델의 대조군과 공동 생성군에서 얻은 원시 응답 총 3,120건의 ID, 정답과 출력 형식을 재검증했다. [세 과목 비교표](results/csat-rationale-20261207/all-models.csv) · [비교 그림](results/csat-rationale-20261207/all-models.png)
 - Mini-Motif-VL C4에서 같은 두 줄 지시문을 주었을 때 답 전용 어댑터와 정답·풀이 어댑터의 세 과목 평균은 각각 0.00%와 0.00%였다. 정답은 0개와 0개, 풀이 출력은 0건과 0건이었다. 문자 2-gram F1은 0.000과 0.000이었다. Test 390문항을 원시 출력에서 재채점했다. 새 정답 0개, 잃은 정답 0개.
-- Val 선정 step 74, 학습 359.2초, Val 242.8초, peak 0.943 GiB. 선정 어댑터 SHA-256 `6640f236029038d5641d7e02583e2939505d216701d382bcef45d0864cc5e40a`. [측정 결과](results/csat-rationale-20261207/c4.json). 실행 커밋 `e39cc8ae88ca`, 재현 명령 `bash scripts/run_remaining_exam_rationales.sh`, 원시 응답·체크포인트 `runs/csat-rationale-20261207/c4/`.
+- Val 선정 step 74, 학습 359.2초, Val 242.8초, peak 0.943 GiB. 선정 어댑터 SHA-256 `6640f236029038d5641d7e02583e2939505d216701d382bcef45d0864cc5e40a`. [측정 결과](results/csat-rationale-20261207/c4.json). 실행 소스 SHA-256과 일치하는 커밋 `84323d9f5ec2`, 재현 명령 `bash scripts/run_remaining_exam_rationales.sh`, 원시 응답·체크포인트 `runs/csat-rationale-20261207/c4/`.
 
 ## 2026-12-07 KST — VARCO-VISION-2.0-1.7B 공동 생성 비교 완료
 
