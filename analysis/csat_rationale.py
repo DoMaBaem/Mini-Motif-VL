@@ -89,15 +89,21 @@ def main():
     with ZipFile(args.archive) as z:
         refs = {r["id"]:r["rationale"] for r in map(json.loads,z.read("dataset/test.jsonl").splitlines())}
     control_file = args.run / "control-test.json"
-    if not control_file.exists():
+    final_file = args.run / "trained-final-test.json"
+    report_final = sel["selected_step"] == 0
+    if not control_file.exists() or (report_final and not final_file.exists()):
         gen = NativeGenerator(key_name,torch.device("cuda"),torch.bfloat16)
         gen.generation_limit = GENERATION_LIMIT
         params = install(gen,key_name,cfg["model"]["adapter"])
         if key_name == "varco":
             train = open_split(args.data, "train", None, cfg["dataset"])
             reduce_varco_vision_memory(gen, train)
+        if report_final and not final_file.exists():
+            restore(params,torch.load(args.run/"adapter-74.pt",weights_only=True,map_location="cpu"))
+            evaluate(gen,ds,None,final_file)
         restore(params,torch.load(args.prior/f"adapter-{prior['selected_step']}.pt",weights_only=True,map_location="cpu"))
-        evaluate(gen,ds,None,control_file)
+        if not control_file.exists():
+            evaluate(gen,ds,None,control_file)
     original = verified_score(args.prior/"test.json", ds.rows, ds.digest)
     control, a = audit(control_file, ds, refs)
     paired, b = audit(args.run/"test.json", ds, refs)
@@ -107,6 +113,8 @@ def main():
                   ce=v["target_ce"]) for k,v in metrics.items()}, original_answer_only=original, answer_only_same_prompt=control,
                   answer_and_rationale=paired, newly_correct=sum(not x["correct"] and y["correct"] for x,y in zip(a,b)),
                   lost_correct=sum(x["correct"] and not y["correct"] for x,y in zip(a,b)))
+    if report_final:
+        report["trained_final"], _ = audit(final_file,ds,refs)
     atomic_json(args.output,report)
     print("Verified",args.output,flush=True)
 

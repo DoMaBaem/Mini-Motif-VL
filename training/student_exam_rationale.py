@@ -65,7 +65,15 @@ def run(args):
         results.append(audit(output,test,refs))
     (new,b),(control,a)=results
     original=verified_score(args.prior/"test/selected.json",test.rows,test.digest)
-    atomic_json(args.output,dict(model={**signature,"target_tokens":sel["target_tokens"]},selected=sel["selected_step"],
+    extra = {}
+    if sel["selected_step"] == 0:
+        final_path = args.run / "trained-final-test.json"
+        if not final_path.exists():
+            saved = torch.load(args.run/"adapters/step-74.pt",map_location="cpu",weights_only=False)
+            restore_adapter(model,saved["adapter"])
+            evaluate_paired(model,test,device,cfg["evaluation"],final_path,False)
+        extra["trained_final"], _ = audit(final_path,test,refs)
+    atomic_json(args.output,dict(**extra,model={**signature,"target_tokens":sel["target_tokens"]},selected=sel["selected_step"],
         adapter_sha256=hashes[0],prior_adapter_sha256=hashes[1],train_seconds=sel["train_seconds"],val_seconds=sel["validation_seconds"],
         peak_bytes=round(sel["peak_allocated_vram_gib"]*2**30),validation=sel["validation"],original_answer_only=original,
         answer_only_same_prompt=control,answer_and_rationale=new,newly_correct=sum(not x["correct"] and y["correct"] for x,y in zip(a,b)),
