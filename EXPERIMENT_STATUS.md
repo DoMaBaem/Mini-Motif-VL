@@ -1,5 +1,16 @@
 # Experiment status
 
+## 2026-12-07 KST — Qwen 정답·풀이 Test 및 대조 평가 완료
+
+- Qwen 공동 생성 모델은 검증에서 74번째 업데이트를 선정했다. Test 390문항의 세 과목 평균 정답률은 23.22%로 78문항을 맞혔다. 같은 정답·풀이 지시문에서 기존 답 전용 어댑터는 23.78%로 80문항을 맞혔다. 공동 생성 학습 후 새 정답 5개, 잃은 정답 7개였다. 풀이가 출력된 문항은 답 전용 어댑터 383개, 공동 생성 어댑터 376개였으며, 정답과 비어 있지 않은 풀이가 함께 나온 문항은 각각 80개와 78개였다. 모델 작성 참조 풀이와의 문자 2-gram F1은 각각 0.058, 0.058이었다. 풀이 논리에 대한 사람 평가는 미실시다.
+- 학습 1056.8초, Val 2679.3초, 최대 할당 6.815 GiB. 선정 가중치 `runs/csat-rationale-20261207/qwen/adapter-74.pt`, SHA-256 `5d4ec8ebb3d0c9e78b3c0fd88dde4672a2093c491822b2c98b623650c53cb8ab`. 학습 코드 `1cdea4a06160`, 평가 코드 `fa843621ce12`.
+- 학습 실행 후 동일 환경에서 `python -m analysis.csat_rationale`. 두 줄 지시문의 Test 원문은 `runs/csat-rationale-20261207/qwen/{test,control-test}.json`, 대조 평가 로그는 `runs/csat-rationale-20261207/control.log`. [검증·평가](results/csat-rationale-20261207/report.json) · [비교표](results/csat-rationale-20261207/comparison.csv) · [그림](results/csat-rationale-20261207/comparison.png)
+
+## 2026-12-07 KST — Qwen 기출 정답·풀이 공동 생성 시작
+
+- 새 배포 ZIP SHA-256 `18373df2e8368504563a0a3199e62ba7e7d385482365538028af789cd09a4b03`. Train 1,170 · Val 390, 공식 답·허용 답·이미지와 고정 분할을 검증했다. 원본 Qwen 가중치에서 seed 42, 74회, 학습 파라미터 3,211,264개. 새 지도 신호는 EOS 포함 87,929토큰이다. 원본 이미지를 재사용했다.
+- 학습 코드 `1cdea4a06160`, 명령은 [공동 생성 실행 절차](docs/csat-domain-adaptation.md)에 기록했다. 원시 학습 로그 `runs/csat-rationale-20261207/qwen/training.log`, 재개 상태 `latest.pt`, 단계별 가중치 `adapter-{step}.pt`는 같은 폴더에 저장한다. 회귀 테스트 10개 통과. 평가 시 학습된 모델과 기존 답 전용 어댑터에 같은 정답·풀이 지시문을 제공한다.
+
 ## 2026-12-04 KST — Qwen3-VL-2B-Instruct 기출 LoRA 전후 비교
 
 - 기존 비교표의 선택 후보였던 Qwen도 같은 Train 1,170문항, 1 epoch와 74회 업데이트로 학습했다. 언어 attention Q/K/V/O에 rank 8, alpha 16, dropout 0. 공식 정답과 채팅 EOS를 포함해 2,453 targets, 학습 파라미터 3,211,264개. 고정 모델 revision `89644892e4d85e24eaac8bacfd4f463576704203` 및 원 모델의 이미지 해상도·프로세서를 사용했다.

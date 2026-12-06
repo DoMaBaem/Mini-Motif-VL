@@ -38,6 +38,7 @@ class NativeGenerator:
         self.model = getattr(transformers, model_class).from_pretrained(
             repo, revision=revision, dtype=dtype, attn_implementation="sdpa",
         ).to(device).eval()
+        self.generation_limit = MAX_NEW_TOKENS
         self.context = self.model.config.text_config.max_position_embeddings
         self.inference_mode = torch.inference_mode
 
@@ -48,14 +49,14 @@ class NativeGenerator:
         # BatchFeature.to casts floating image tensors and preserves integer token IDs and grid shapes.
         inputs = batch.to(self.device, self.dtype)
         count = inputs["input_ids"].shape[-1]
-        if count + MAX_NEW_TOKENS > self.context:
-            raise NativeContextOverflow(f"{count} prompt tokens + {MAX_NEW_TOKENS} exceed {self.context}")
+        if count + self.generation_limit > self.context:
+            raise NativeContextOverflow(f"{count} prompt tokens + {self.generation_limit} exceed {self.context}")
         return inputs
 
-    def prediction(self, inputs):
+    def prediction(self, inputs, **generation_options):
         count = inputs["input_ids"].shape[-1]
         with self.inference_mode():
-            output = self.model.generate(**inputs, do_sample=False, num_beams=1, max_new_tokens=MAX_NEW_TOKENS)
+            output = self.model.generate(**inputs, do_sample=False, num_beams=1, max_new_tokens=self.generation_limit, **generation_options)
         response = output[:, count:]
         prediction = self.processor.batch_decode(response, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
         return prediction, {"input_tokens": count, "generated_tokens": response.shape[-1]}

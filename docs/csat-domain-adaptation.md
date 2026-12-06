@@ -155,3 +155,15 @@ OMP_NUM_THREADS=2 .venv-tools/vlm-python/bin/python -m demo.exam_browser --port 
 언어 사전학습 200M targets와 멀티모달 학습량도 원인 후보다. 외부 모델과는 시각 인코더·데이터·언어 사전학습이 함께 달라 점수 차이의 원인을 하나로 단정할 수 없다. 시각 입력을 제거한 텍스트 전사본으로 같은 문제를 풀게 하는 실험은 판독 이후의 언어 이해 병목을 구분하는 후속 과제다. 위 개선 실험의 효과는 아직 측정하지 않았다.
 
 [기출 Test](../results/csat-20261202/cp6-test.json) · [이미지 교체](../results/csat-20261202/choice-diagnostic-val.json) · [숫자 읽기 및 문항 확대](../results/csat-20261202/readability-val.json)
+
+### 정답과 한국어 풀이의 공동 생성
+
+Qwen3-VL-2B의 원본에서 시작해 답 전용 실험과 같은 문항, 순서, LoRA, LR, 1 epoch·74회 업데이트로 학습한다. 새 ZIP의 answer 전체와 채팅 EOS가 지도 신호다. 입력에는 원본 이미지와 과목별 지시문만 넣는다. 첫 줄은 정답, 다음 줄은 풀이이며 생성 상한은 320토큰이다. Val에서는 첫 줄이 끝나면 탐욕 생성을 멈추고 공식 답을 채점한다. 동점일 때 비교하는 CE는 전체 정답·풀이 목표를 사용한다. 선정한 모델의 Test에서는 두 줄을 모두 생성한다. 풀이 참조문은 모델 작성본이다.
+
+```bash
+export PYTHONPATH="$PWD/runs/roofline-enabled/external-deps:$PWD"
+export OMP_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+.venv-tools/vlm-python/bin/python -u -m training.external_exam_lora --model qwen \
+  --rationale-archive data-cache/csat_vlm_answer_and_rationale_1950.zip \
+  --output runs/csat-rationale-20261207
+```

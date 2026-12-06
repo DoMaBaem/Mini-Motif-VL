@@ -17,6 +17,7 @@ from torch.nn import functional as F
 import transformers
 import yaml
 
+from training.exam_rationale import ARCHIVE_SHA, GENERATION_LIMIT, attach_release, parse_response
 from data.language import file_hash
 from evaluation.artifacts import atomic_json
 from evaluation.csat import score
@@ -103,7 +104,7 @@ def responses(generator, ds):
     eos = tok.eos_token_id
     if eos is None or eos not in (stop_ids if isinstance(stop_ids, list) else [stop_ids]):
         raise ValueError("Tokenizer response terminator must be a native generation stop token")
-    return [tok.encode(r["answer"], add_special_tokens=False) + [eos] for r in ds.rows]
+    return [tok.encode(r.get("training_target", r["answer"]), add_special_tokens=False) + [eos] for r in ds.rows]
 
 
 def response_loss(model, prompt, ids):
@@ -133,13 +134,23 @@ def restore(params, saved):
 @torch.inference_mode()
 def evaluate(generator, ds, targets, output, baseline=None):
     generator.model.eval()
+    paired = "training_target" in ds.rows[0]
+    raw_rows = []
     predictions = []
     total_ce = 0.
     for i,row in enumerate(ds.rows):
         with ds.load_image(i) as image:
             prompt = generator.inputs(image, row["prompt"])
         if baseline is None or i % 97 == 0:
-            answer, _ = generator.prediction(prompt)
+            options = {}
+            if paired and targets is not None:
+                # Selection uses only the first line. Greedy stopping preserves that prefix.
+                options = dict(stop_strings=["\n"], tokenizer=generator.processor.tokenizer)
+            answer, stats = generator.prediction(prompt, **options)
+            if paired:
+                raw = answer
+                answer, rationale = parse_response(raw, row["answer_type"])
+                raw_rows.append(dict(id=row["id"], raw=raw, rationale=rationale, **stats))
             if baseline is not None and answer != baseline[i]["prediction"]:
                 raise ValueError(f"Step zero differs from archived response for {row['id']}")
         else:
@@ -156,7 +167,7 @@ def evaluate(generator, ds, targets, output, baseline=None):
         if not math.isfinite(summary["target_ce"]):
             raise ValueError("Nonfinite validation loss")
     summary["valid_answer_counts"] = dict(Counter(r["normalized"] for r in details if r["valid"]))
-    atomic_json(output, dict(manifest_sha256=ds.digest, summary=summary, details=details))
+    atomic_json(output, dict(manifest_sha256=ds.digest, summary=summary, details=details, **({"outputs":raw_rows} if paired else {})))
     return summary
 
 
@@ -175,6 +186,11 @@ def run(args):
     val = open_split(args.data, "val", None, cfg["dataset"])
     if args.model == "varco":
         reduce_varco_vision_memory(gen, train)
+    paired = args.rationale_archive is not None
+    if paired:
+        gen.generation_limit = GENERATION_LIMIT
+        attach_release(train, args.rationale_archive, "train")
+        attach_release(val, args.rationale_archive, "val")
     tr_ids, va_ids = responses(gen, train), responses(gen, val)
     order = list(range(len(train)))
     random.Random(seed).shuffle(order)
@@ -196,6 +212,10 @@ def run(args):
                      transformers=transformers.__version__,gpu=torch.cuda.get_device_name(),
                      target_tokens=sum(map(len,tr_ids)), trainable=sum(p.numel() for p in params.values()),
                      baseline=file_hash(reference/"predictions.jsonl"))
+    if paired:
+        base = None
+        signature.update(archive=ARCHIVE_SHA, generation_limit=GENERATION_LIMIT,
+                         paired_code=file_hash(Path("training/exam_rationale.py")), baseline=None)
     signature["model"] = list(signature["model"])
     file = run / "run.json"
     if file.exists() and json.loads(file.read_text()) != signature:
@@ -261,6 +281,8 @@ def run(args):
     if not (run/"test.json").exists():
         restore(params,torch.load(chosen,map_location="cpu",weights_only=True))
         test=open_split(args.data,"test",None,cfg["dataset"])
+        if paired:
+            attach_release(test, args.rationale_archive, "test")
         summary=evaluate(gen,test,None,run/"test.json")
         print("Test",best,summary["subject_macro_accuracy_pct"],flush=True)
 
@@ -268,6 +290,7 @@ def run(args):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model",required=True,choices=MODELS)
+    parser.add_argument("--rationale-archive",type=Path)
     parser.add_argument("--data",type=Path,default=Path("data-cache/csat-2022-2026"))
     parser.add_argument("--output",type=Path,default=Path("runs/csat-external-lora"))
     args=parser.parse_args()

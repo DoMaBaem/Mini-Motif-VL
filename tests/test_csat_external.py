@@ -15,6 +15,7 @@ from evaluation.csat_external import NativeContextOverflow, NativeGenerator, run
 class ExternalPredictionsTest(unittest.TestCase):
     def test_prompt_only_and_suffix_decoding(self):
         generator = NativeGenerator.__new__(NativeGenerator)
+        generator.generation_limit = 8
         generator.device, generator.dtype = "cpu", "float32"
         generator.processor, generator.model = MagicMock(), MagicMock()
         generator.inference_mode = nullcontext
