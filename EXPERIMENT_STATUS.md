@@ -1,5 +1,10 @@
 # Experiment status
 
+## 2026-12-07 KST — SmolVLM-256M 공동 생성 비교 완료
+
+- SmolVLM-256M에서 같은 두 줄 지시문을 주었을 때 답 전용 어댑터와 정답·풀이 어댑터의 세 과목 평균은 각각 0.72%와 0.72%였다. 정답은 3개와 3개, 풀이 출력은 13건과 12건이었다. 문자 2-gram F1은 0.000과 0.000이었다. Test 390문항을 원시 출력에서 재채점했다. 새 정답 0개, 잃은 정답 0개.
+- Val 선정 step 56, 학습 320.9초, Val 2017.4초, peak 1.065 GiB. 선정 어댑터 SHA-256 `747e7c9f053259fcc0f30592c6d7421e460fc6ac0eb63fa1901508e693d462c1`. [측정 결과](results/csat-rationale-20261207/smol.json). 실행 커밋 `e39cc8ae88ca`, 재현 명령 `bash scripts/run_remaining_exam_rationales.sh`, 원시 응답·체크포인트 `runs/csat-rationale-20261207/smol/`.
+
 ## 2026-12-07 KST — 동일 기출 정답·풀이 비교를 기존 전체 모델로 확대
 
 - Qwen 결과와 동일한 ZIP·분할·74회 업데이트·두 줄 지시문·320토큰 상한 및 Val 선정 기준을 SmolVLM, VARCO, Mini-Motif C4에 적용한다. Test에서 각 모델의 기존 답 전용 어댑터와 새 어댑터가 같은 지시문에 응답한다. 각 모델의 기존 베이스·토크나이저와 LoRA 적용 위치를 사용한다.
