@@ -43,7 +43,7 @@
 
 224 입력에서 국어 Train 크롭 450문항의 내용 영역 폭 중앙값은 50픽셀이었다. 작은 글씨나 수식은 판독이 어려울 수 있다. 실제 카메라나 AI 안경으로 촬영한 자료는 이번 평가 모집단에 포함되지 않는다. Pilot에서 입력 해상도·타일링·학습량 변경이 필요하면 근거를 기록하고 별도 조건을 승인받는다.
 
-[고정 실험 설정과 해시](../configs/csat_lora.yaml) · [접근 권한이 있는 프로젝트 Drive](https://drive.google.com/drive/folders/1lTx8e9ZafpPSTcOxo-VcUtq6QE6Vxjcw) · [연구계획서의 기출 실험 설계](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit)
+[고정 실험 설정과 해시](../configs/csat_lora.yaml) · [제출용 기출 데이터셋 폴더](https://drive.google.com/drive/folders/1DkXKO7w__DNicSrjvbfe44ZZijfEfo43) · [연구계획서의 기출 실험 설계](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit)
 
 ## Ubuntu에서 데이터 준비와 Student 실행
 

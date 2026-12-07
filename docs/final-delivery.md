@@ -15,6 +15,8 @@ Qwen 정답·풀이 모델은 Val 87/390(세 과목 평균 24.66%), Test 78/390(
 
 ## 기출 1,950문항과 이미지
 
+[제출용 데이터셋 폴더](https://drive.google.com/drive/folders/1DkXKO7w__DNicSrjvbfe44ZZijfEfo43)에서 두 버전을 모두 받을 수 있다. 폴더 안의 **01. 기출 데이터셋 — 정답 전용**에는 한 줄 정답 실험 자료가, **02. 기출 데이터셋 — 정답 + 풀이**에는 한국어 풀이 생성 실험 자료가 들어 있다.
+
 - [GitHub 기출 라벨과 구축 코드](../data/releases/csat-labels-and-build.zip)에 정답 전용 및 정답·풀이 두 배포본의 Train·Val·Test JSONL, 지시문, 공식 답·배점, 모델 작성 풀이, 분할·검수 자료와 원본 패키지의 준비 코드를 담았다. 두 판의 상대경로는 각각 `answer-only/`, `answer-and-rationale/` 아래에 보존했다.
 - 2022~2024학년도 Train 1,170문항, 2025학년도 Val 390문항, 2026학년도 Test 390문항이다. 두 판의 문항 ID·분할·이미지 경로·해시 및 인정 답을 대조했고, 정답 전용 원본의 고유 이미지 2,114장을 파일 단위로 검증했다. [15개 시험 회차와 원 출처](../data/manifests/csat_sessions.csv)
 - **정답 전용 원본**은 두 조각을 함께 받아 결합한다. [ZIP .001](https://drive.google.com/file/d/1eEnLSbBsDHUPk-V3laDLMz0d6T40aWRO/view) · [ZIP .002](https://drive.google.com/file/d/13bCLQc2u0YfuylvEVwKBQRUu4K411jJK/view) · [복원·검증 명령](csat-domain-adaptation.md)
