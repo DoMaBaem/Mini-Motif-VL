@@ -1,68 +1,28 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mini-Motif-VL · 실시간 추론</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#183335;font:16px/1.55 "Noto Sans CJK KR",sans-serif}
-main{max-width:1280px;margin:auto;padding:clamp(16px,3vw,42px)}nav,.actions{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
-nav a,button{padding:.55em 1em;border-radius:5px;text-decoration:none;font:inherit}nav a{border:1px solid #97aca7;color:#244a45}
-nav a[aria-current],button{color:white;background:#18564e}header{margin-bottom:1.2rem}h1{font-size:clamp(1.6rem,3.5vw,2.7rem);margin:.5rem 0 1rem}h2{margin:0 0 .8rem;font-size:1.2rem}
-.grid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:1rem}.panel{background:white;padding:clamp(14px,2vw,28px);border:1px solid #c7d4cd;border-radius:9px}
-label{display:block;font-weight:600;margin-bottom:.4rem}select,textarea{width:100%;border:1px solid #9aaaab;border-radius:4px;padding:.45rem;font:inherit}
-textarea{min-height:6.5em}figure{margin:1rem 0}figure img{max-width:100%;max-height:64vh;display:block;margin:auto}
-button{cursor:pointer;border:0}button:disabled{opacity:.6;cursor:wait}.actions{margin:.8rem 0}small,.meta{color:#49635f}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;min-height:6em;background:#f3f6f2;padding:1rem;border-radius:5px}
-#reference{white-space:pre-wrap}.err{color:#84271d}@media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:15px}}
-</style></head>
-<body><main><header><h1>Mini-Motif-VL 실시간 추론</h1>
-<nav aria-label="모델 선택">{% for key,label in labels.items() %}
-<a href="{{ url_for('home',model=key) }}" {% if key==model %}aria-current="page"{% endif %}>{{ label }}</a>
-{% endfor %}</nav></header>
-<form id="live" class="grid" enctype="multipart/form-data">
-<section class="panel"><label for="examples">{{ '일반 시각 질문' if model=='c4' else '2026학년도 기출 문항' }}</label>
-<select id="examples">{% for key,label in options %}<option value="{{ key }}" {% if key==item %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-<figure><img id="preview" src="{{ url_for('image',model=model,item=item) }}" alt="추론할 입력 이미지"></figure>
-<label for="upload">다른 이미지 사용</label><input id="upload" name="image" type="file" accept="image/png,image/jpeg,image/webp">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기출 문답 · Mini-Motif-VL</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='exam-chat.css') }}">
+<script defer src="{{ url_for('static', filename='exam-chat.js') }}"></script>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">問</span><strong>기출 문답</strong></div>
+<button id="reset" type="button">새 문제</button></div></header>
+<main>
+<section id="thread" aria-label="문제 풀이 대화" tabindex="0">
+<div id="intro"><small>Qwen3-VL-2B · 기출 정답·풀이 LoRA</small>
+<h1>어떤 문제를<br>함께 풀어볼까요?</h1>
+<p>수능·모의평가 문제 이미지를 첨부하고 질문해 주세요.<br>여러 문항이 보이면 풀고 싶은 번호를 적어 주세요.</p></div>
+<div id="messages"></div>
 </section>
-<section class="panel">
-<input type="hidden" name="model" value="{{ model }}"><input type="hidden" name="item" value="{{ item }}">
-<label for="prompt">질문</label><textarea id="prompt" name="prompt" maxlength="4096" required>{{ prompt }}</textarea>
-<div class="actions"><button id="start" type="submit">실시간 추론 시작</button><span id="status" role="status">대기 중</span></div>
-<h2>모델 응답</h2><pre id="answer"></pre><p id="reference"></p><small id="metrics"></small>
-</section></form></main>
-<script>
-const form=document.querySelector('#live'), examples=document.querySelector('#examples'), upload=document.querySelector('#upload');
-const preview=document.querySelector('#preview'), original=preview.src, answer=document.querySelector('#answer');
-const statusEl=document.querySelector('#status'), reference=document.querySelector('#reference'), metrics=document.querySelector('#metrics');
-const promptBox=document.querySelector('#prompt'), start=document.querySelector('#start');
-let previewUrl;
-function reset(){answer.textContent='';reference.textContent='';metrics.textContent='';statusEl.textContent='대기 중';statusEl.className='';}
-examples.onchange=()=>{const u=new URL(location.href);u.searchParams.set('model',form.elements.model.value);u.searchParams.set('item',examples.value);location.assign(u);};
-upload.onchange=()=>{reset();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=upload.files.length?URL.createObjectURL(upload.files[0]):null;preview.src=previewUrl||original;};
-promptBox.oninput=reset;
-function update(e){
- if(e.event==='status')statusEl.textContent=e.message;
- if(e.event==='text'||e.event==='done')answer.textContent=e.text;
- if(e.event==='error')throw new Error(e.message);
- if(e.event==='done'){
-  statusEl.textContent='추론 완료';
-  metrics.textContent=e.device+' · 생성 '+e.tokens+'토큰 · '+e.seconds.toFixed(2)+'초';
-  reference.textContent=[e.grade,e.reference].filter(Boolean).join(' · ');
- }
-}
-form.onsubmit=async event=>{
- event.preventDefault();const data=new FormData(form);reset();
- for(const el of [start,examples,upload,promptBox])el.disabled=true;
- statusEl.textContent='요청 중';
- try{
-  const res=await fetch({{ url_for('infer')|tojson }},{method:'POST',body:data});
-  if(!res.ok){const doc=new DOMParser().parseFromString(await res.text(),'text/html');throw new Error(doc.querySelector('p')?.textContent||'요청 실패');}
-  const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();let pending='',completed=false;
-  while(true){const {value,done}=await reader.read();if(done)break;pending+=value;
-   const lines=pending.split('\n');pending=lines.pop();for(const line of lines){if(line){const e=JSON.parse(line);update(e);if(e.event==='done')completed=true;}}}
-  if(!completed)throw new Error('연결이 끊겼습니다. 다시 실행하세요.');
- }catch(err){statusEl.textContent=err.message;statusEl.className='err';}
- finally{for(const el of [start,examples,upload,promptBox])el.disabled=false;}
-};
-</script></body></html>
+<form id="composer" action="{{ url_for('infer') }}" enctype="multipart/form-data">
+<div class="attach" id="attachment" hidden><img id="thumb" alt="첨부한 문제 미리보기">
+<div><small>현재 문제 이미지</small><span id="filename"></span></div></div>
+<label for="prompt" class="sr">질문</label>
+<textarea id="prompt" name="prompt" rows="2" maxlength="4096" placeholder="예: 3번 문항의 정답과 풀이를 알려줘." required></textarea>
+<div class="actions"><label class="upload"><span aria-hidden="true">＋</span> 문제 이미지<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button id="send" type="submit">보내기 <span aria-hidden="true">↑</span></button></div>
+</form>
+<div class="foot"><span id="status" role="status"></span><small>PNG · JPG · WebP</small></div>
+</main></body></html>
