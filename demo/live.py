@@ -19,7 +19,7 @@ from training.exam_sft import DEFAULT_CONFIG
 from training.external_exam_lora import install, restore
 
 QWEN_REPORT = Path("results/csat-rationale-20261207/report.json")
-QWEN_RUN = Path("runs/csat-rationale-20261207/qwen")
+WEIGHTS = Path("demo/weights")
 FORMAT = ("첫 줄에 '정답: ' 뒤에 선택지 번호 또는 단답형 답을 쓰세요. "
           "다음 줄에 '풀이: ' 뒤에 근거를 들어 한국어로 설명하세요.")
 
@@ -39,7 +39,7 @@ class QwenStream(TextStreamer):
 
 def load_generator():
     report = json.loads(QWEN_REPORT.read_text())
-    adapter = QWEN_RUN / f"adapter-{report['selected']}.pt"
+    adapter = WEIGHTS / f"qwen-exam-{report['selected']}.pt"
     if list(MODELS["qwen"]) != report["model"]["model"] or file_hash(adapter) != report["adapter_sha256"]:
         raise ValueError("Qwen base/adapter verification failed")
     generator = NativeGenerator("qwen", torch.device("cuda"), torch.bfloat16, from_cached_revision=True)

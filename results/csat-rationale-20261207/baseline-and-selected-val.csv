@@ -1,0 +1,9 @@
+model,condition,step,split,academic_year,kor_correct,kor_n,kor_pct,math_correct,math_n,math_pct,eng_correct,eng_n,eng_pct,macro_pct,correct,total
+c4,baseline,0,val,2025,0,168,0.0,0,138,0.0,0,84,0.0,0.0,0,390
+c4,answer_and_rationale,74,val,2025,0,168,0.0,0,138,0.0,0,84,0.0,0.0,0,390
+smol,baseline,0,val,2025,0,168,0.0,3,138,2.173913,0,84,0.0,0.724638,3,390
+smol,answer_and_rationale,56,val,2025,0,168,0.0,3,138,2.173913,0,84,0.0,0.724638,3,390
+varco,baseline,0,val,2025,11,168,6.547619,3,138,2.173913,6,84,7.142857,5.28813,20,390
+varco,answer_and_rationale,74,val,2025,31,168,18.452381,6,138,4.347826,16,84,19.047619,13.949275,53,390
+qwen,baseline,0,val,2025,20,168,11.904762,27,138,19.565217,30,84,35.714286,22.394755,77,390
+qwen,answer_and_rationale,74,val,2025,27,168,16.071429,29,138,21.014493,31,84,36.904762,24.663561,87,390
