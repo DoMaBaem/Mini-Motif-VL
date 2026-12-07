@@ -6,7 +6,7 @@
 
 ## 수능·모의평가 기출 문항 적응 (선택 CP-6)
 
-평가원 15회분에서 구성한 1,950문항으로 국어·수학·영어를 함께 학습하고, 학년도 단위로 분리한 Test에서 과목별 정답률과 배점 반영 득점률을 비교한다. 검증된 ZIP 복원, CP-5 기준 모델, GPU Pilot, LoRA 학습·재개 및 평가 명령은 [CP-6 실행 안내](docs/csat-domain-adaptation.md)에 있다. [데이터·실험 설계 Drive](https://drive.google.com/drive/folders/1lTx8e9ZafpPSTcOxo-VcUtq6QE6Vxjcw)
+평가원 15회분에서 구성한 1,950문항으로 국어·수학·영어를 함께 학습하고, 학년도 단위로 분리한 Test에서 과목별 정답률과 배점 반영 득점률을 비교한다. 검증된 ZIP 복원, CP-5 기준 모델, GPU Pilot, LoRA 학습·재개 및 평가 명령은 [CP-6 실행 안내](docs/csat-domain-adaptation.md)에 있다. [제출용 기출 데이터셋 폴더](https://drive.google.com/drive/folders/1DkXKO7w__DNicSrjvbfe44ZZijfEfo43)
 
 같은 390개 시험 문항에서 정답 전용 LoRA와 정답·풀이 LoRA에 동일한 두 줄 지시문을 주었다. 세 과목 평균 정답률은 VARCO에서 6.68%에서 13.31%로 올랐고, Qwen은 23.78%에서 23.22%로 변했다. SmolVLM은 두 조건 모두 0.72%였고, C4는 두 조건 모두 채점 가능한 정답을 출력한 문항이 0개였다. [과목별 결과표](results/csat-rationale-20261207/all-models.csv) · [비교 그림](results/csat-rationale-20261207/all-models.png)
 
