@@ -1,5 +1,12 @@
 # Experiment status
 
+## 2026-12-07 KST — 기출 두 줄 지시의 정답 전용 대조군 Val 추가 측정
+
+- 2025학년도 검증 390문항에 동일한 두 줄 지시를 적용했다. 기존 한 줄 지시 Val로 선정한 정답 전용 어댑터(C4 74, SmolVLM 56, VARCO 56, Qwen 74회)는 추가 학습 및 재선정 없이 고정했다. 네 대조군의 새 GPU 추론 1,560건과 기존 정답·풀이 어댑터의 Val 1,560건을 원시 첫 줄에서 재채점했다.
+- 정답 전용 → 정답·풀이 순서로 검증 정답 수와 세 과목 평균은 C4 0→0개(0.00→0.00%), SmolVLM 4→3개(0.97→0.72%), VARCO 26→53개(6.56→13.95%), Qwen 88→87개(25.22→24.66%)였다. Val은 답 판정이 확정되면 생성을 멈추므로 풀이의 길이·품질은 이 기록으로 비교하지 않는다. 이 대조 측정은 기존 2026학년도 Test 결과가 나온 뒤 보완했다. [Val 과목별 비교표·예측 파일 해시](results/csat-rationale-20261207/paired-val.csv) · [기존 Test 비교표](results/csat-rationale-20261207/all-models.csv)
+- 재현 코드 `b770f7f7d192`, RTX 5070 Laptop GPU, CUDA BF16. 저장소 루트에서 `PYTHONPATH="$PWD/runs/roofline-enabled/external-deps:$PWD" HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True .venv-tools/vlm-python/bin/python -m analysis.csat_paired_val MODEL --output runs/csat-paired-val-repro/MODEL-control-val.json` 실행. 두 곳의 MODEL에 c4, smol, varco 또는 qwen을 사용한다. VARCO 프로세스에는 `HF_HUB_CACHE`를 `runs/roofline-enabled/varco-cache.path`의 현재 고정 모델 캐시 경로로 지정한다.
+- 원시 대조군은 `runs/csat-paired-val/<model>-control-val.json`, 정답·풀이의 선정 가중치 예측은 `runs/csat-rationale-20261207/<model>/val/step-<selected>.json`, 콘솔 로그는 `runs/csat-paired-val/evaluation.log`에 저장했다. Qwen 최초 시도에서 CUDA 할당기 NVML 오류가 발생해 유휴 데모의 GPU 캐시를 해제하고 같은 입력과 체크포인트로 재실행했다. 모든 모델의 390문항 ID·분할 해시와 두 조건의 정답 집계를 검증했다. 기출 채점·외부 모델·풀이 관련 CPU 회귀 테스트 10개 통과(`runs/csat-paired-val/cpu-tests.log`).
+
 ## 2026-12-07 KST — 발표용 Flask GPU 실시간 추론
 
 - 구현 커밋 `6d7f57af20b5`. 명령 `bash scripts/run_live_demo.sh`, 노트북 브라우저 주소 `http://127.0.0.1:5057/`. 입력 이미지와 질문으로 매 요청 GPU 추론. 생성 중 텍스트 갱신, 완료 후 원문 및 참조 답 표시.
