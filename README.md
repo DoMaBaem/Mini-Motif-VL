@@ -2,6 +2,8 @@
 
 시각지능학습 기말 프로젝트. Motif-3 기반 소형 비전·언어 모델의 구조와 학습 효율을 비교한다. 최종 단계에서는 같은 원천 정답을 사용해 전체 미세조정(Full SFT)과 LoRA SFT의 성능 및 학습 비용을 측정한다.
 
+[최종 제출 자료 안내](docs/final-delivery.md) · [기출 학습 전·후 Val 표](results/csat-rationale-20261207/baseline-and-selected-val.csv) · [기출 Test 비교표](results/csat-rationale-20261207/all-models.csv)
+
 ## 수능·모의평가 기출 문항 적응 (선택 CP-6)
 
 평가원 15회분에서 구성한 1,950문항으로 국어·수학·영어를 함께 학습하고, 학년도 단위로 분리한 Test에서 과목별 정답률과 배점 반영 득점률을 비교한다. 검증된 ZIP 복원, CP-5 기준 모델, GPU Pilot, LoRA 학습·재개 및 평가 명령은 [CP-6 실행 안내](docs/csat-domain-adaptation.md)에 있다. [데이터·실험 설계 Drive](https://drive.google.com/drive/folders/1lTx8e9ZafpPSTcOxo-VcUtq6QE6Vxjcw)
@@ -14,7 +16,7 @@
 
 실험 노트북에서 `bash scripts/run_live_demo.sh`를 실행하고 **http://127.0.0.1:5057/** 을 연다. 같은 Wi-Fi에 있는 다른 컴퓨터로 시연하려면 `bash scripts/run_live_demo.sh --host <노트북의 Wi-Fi IPv4>`로 실행해 **http://노트북의-Wi-Fi-IP:5057/** 에 접속한다. VS Code Remote에서는 로컬 기본 설정으로 실행 후 포트 5057을 전달할 수 있다.
 
-입력은 PNG·JPEG·WebP 한 장(16 MiB·16메가픽셀 이하)과 최대 4,096자의 질문이다. 프로젝트 Python 환경, 고정 리비전의 Qwen 로컬 캐시, 실험 설정·선정 보고서 및 LoRA 가중치가 필요하다. 첫 요청에서 모델을 로드한다.
+입력은 PNG·JPEG·WebP 한 장(16 MiB·16메가픽셀 이하)과 최대 4,096자의 질문이다. 프로젝트 Python 환경, 고정 리비전의 Qwen 로컬 캐시가 필요하다. 실험 설정·선정 보고서와 [선정된 LoRA 가중치](demo/weights/qwen-exam-74.pt)는 저장소에 포함한다. 첫 요청에서 모델을 로드한다.
 
 ## RTX 5070 Ubuntu에서 B0 Pilot 실행
 
