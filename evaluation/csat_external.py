@@ -47,6 +47,9 @@ class NativeGenerator:
 
     def inputs(self, image, prompt):
         conversation = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
+        return self.conversation_inputs(image, conversation)
+
+    def conversation_inputs(self, image, conversation):
         text = self.processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
         batch = self.processor(text=text, images=[image], return_tensors="pt")
         # BatchFeature.to casts floating image tensors and preserves integer token IDs and grid shapes.
