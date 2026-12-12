@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" role="img" aria-labelledby="title desc">
+<title id="title">Vision encoder latency and accuracy, and Korean exam accuracy before and after LoRA</title>
+<desc id="desc">Left: ImageNet-100 validation Top-1 versus median classification time for batches of 16. Right: 2025 exam validation macro-average accuracy across Korean, mathematics and English reading.</desc>
+<rect width="1200" height="430" rx="20" fill="#f6f9f8"/>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-variant-numeric="tabular-nums">
+<path d="M607.0 34.0 L607.0 397.0" stroke="#d1deda" stroke-width="1.5"/>
+<text x="35.0" y="46.0" font-size="27" fill="#142f38" font-weight="700" text-anchor="start">Vision encoders</text>
+<text x="35.0" y="77.0" font-size="18" fill="#46606a" font-weight="500" text-anchor="start">ImageNet-100 validation  /  Top-1 accuracy (%)</text>
+<text x="643.0" y="46.0" font-size="27" fill="#142f38" font-weight="700" text-anchor="start">Exam adaptation</text>
+<text x="643.0" y="77.0" font-size="18" fill="#46606a" font-weight="500" text-anchor="start">2025 validation  /  Mean subject accuracy (%)</text>
+<text x="54.0" y="349.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="end">28</text>
+<path d="M67.0 344.0 L562.0 344.0" stroke="#d8e3e2" stroke-width="1"/>
+<text x="54.0" y="307.4" font-size="16" fill="#46606a" font-weight="500" text-anchor="end">30</text>
+<path d="M67.0 302.4 L562.0 302.4" stroke="#d8e3e2" stroke-width="1"/>
+<text x="54.0" y="265.7" font-size="16" fill="#46606a" font-weight="500" text-anchor="end">32</text>
+<path d="M67.0 260.7 L562.0 260.7" stroke="#d8e3e2" stroke-width="1"/>
+<text x="54.0" y="224.1" font-size="16" fill="#46606a" font-weight="500" text-anchor="end">34</text>
+<path d="M67.0 219.1 L562.0 219.1" stroke="#d8e3e2" stroke-width="1"/>
+<text x="54.0" y="182.5" font-size="16" fill="#46606a" font-weight="500" text-anchor="end">36</text>
+<path d="M67.0 177.5 L562.0 177.5" stroke="#d8e3e2" stroke-width="1"/>
+<text x="54.0" y="140.8" font-size="16" fill="#46606a" font-weight="500" text-anchor="end">38</text>
+<path d="M67.0 135.8 L562.0 135.8" stroke="#d8e3e2" stroke-width="1"/>
+<text x="82.4" y="369.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">5</text>
+<text x="159.6" y="369.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">10</text>
+<text x="236.8" y="369.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">15</text>
+<text x="314.0" y="369.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">20</text>
+<text x="391.2" y="369.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">25</text>
+<text x="468.4" y="369.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">30</text>
+<text x="545.6" y="369.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">35</text>
+<text x="316.0" y="405.0" font-size="17" fill="#46606a" font-weight="500" text-anchor="middle">Median latency (ms per batch of 16)</text>
+<circle cx="144.8" cy="237.0" r="10" fill="#f8d8bb"/>
+<circle cx="144.8" cy="237.0" r="5.5" fill="#aa511c"/>
+<text x="155.8" y="254.0" font-size="17" fill="#aa511c" font-weight="700" text-anchor="start">B0</text>
+<circle cx="174.9" cy="185.8" r="4.5" fill="#46606a"/>
+<text x="174.9" y="172.8" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">A1</text>
+<circle cx="133.4" cy="309.4" r="4.5" fill="#46606a"/>
+<text x="145.4" y="325.4" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">F1</text>
+<circle cx="219.7" cy="204.1" r="4.5" fill="#46606a"/>
+<text x="231.7" y="209.1" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">F2</text>
+<circle cx="382.3" cy="224.5" r="4.5" fill="#46606a"/>
+<text x="393.3" y="230.5" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">R1</text>
+<circle cx="381.6" cy="260.3" r="4.5" fill="#46606a"/>
+<text x="392.6" y="266.3" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">R2</text>
+<circle cx="261.1" cy="153.7" r="10" fill="#c1e9de"/>
+<circle cx="261.1" cy="153.7" r="5.5" fill="#007767"/>
+<text x="271.1" y="146.7" font-size="17" fill="#007767" font-weight="700" text-anchor="start">C1</text>
+<circle cx="423.0" cy="180.0" r="4.5" fill="#46606a"/>
+<text x="388.0" y="184.0" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">C2</text>
+<circle cx="467.6" cy="190.8" r="4.5" fill="#46606a"/>
+<text x="477.6" y="196.8" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">C3</text>
+<circle cx="507.5" cy="133.7" r="10" fill="#c1e9de"/>
+<circle cx="507.5" cy="133.7" r="5.5" fill="#007767"/>
+<text x="495.5" y="124.7" font-size="17" fill="#007767" font-weight="700" text-anchor="end">C4  38.10</text>
+<circle cx="132.1" cy="230.7" r="4.5" fill="#46606a"/>
+<text x="94.1" y="225.7" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">G0</text>
+<circle cx="507.0" cy="146.2" r="4.5" fill="#46606a"/>
+<text x="519.0" y="160.2" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">G*</text>
+<circle cx="105.1" cy="298.2" r="4.5" fill="#46606a"/>
+<text x="105.1" y="284.2" font-size="17" fill="#46606a" font-weight="500" text-anchor="start">DeiT-S</text>
+<circle cx="784.0" cy="112.0" r="6" fill="#82939f"/>
+<text x="798.0" y="118.0" font-size="16" fill="#46606a" font-weight="600" text-anchor="start">Baseline</text>
+<circle cx="925.0" cy="112.0" r="6" fill="#007767"/>
+<text x="939.0" y="118.0" font-size="16" fill="#46606a" font-weight="600" text-anchor="start">Answer + rationale LoRA</text>
+<path d="M779.0 139.0 L779.0 357.0" stroke="#d8e3e2" stroke-width="1"/>
+<text x="779.0" y="380.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">0</text>
+<path d="M842.5 139.0 L842.5 357.0" stroke="#d8e3e2" stroke-width="1"/>
+<text x="842.5" y="380.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">5</text>
+<path d="M906.0 139.0 L906.0 357.0" stroke="#d8e3e2" stroke-width="1"/>
+<text x="906.0" y="380.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">10</text>
+<path d="M969.5 139.0 L969.5 357.0" stroke="#d8e3e2" stroke-width="1"/>
+<text x="969.5" y="380.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">15</text>
+<path d="M1033.0 139.0 L1033.0 357.0" stroke="#d8e3e2" stroke-width="1"/>
+<text x="1033.0" y="380.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">20</text>
+<path d="M1096.5 139.0 L1096.5 357.0" stroke="#d8e3e2" stroke-width="1"/>
+<text x="1096.5" y="380.0" font-size="16" fill="#46606a" font-weight="500" text-anchor="middle">25</text>
+<text x="760.0" y="167.0" font-size="18" fill="#142f38" font-weight="600" text-anchor="end">Qwen3-VL</text>
+<path d="M779.0 151.0 L1063.4 151.0" stroke="#82939f" stroke-width="11"/>
+<text x="1072.4" y="157.0" font-size="16" fill="#46606a" font-weight="650" text-anchor="start">22.39</text>
+<path d="M779.0 171.0 L1092.2 171.0" stroke="#007767" stroke-width="11"/>
+<text x="1101.2" y="177.0" font-size="16" fill="#007767" font-weight="650" text-anchor="start">24.66</text>
+<text x="760.0" y="223.0" font-size="18" fill="#142f38" font-weight="600" text-anchor="end">VARCO</text>
+<path d="M779.0 207.0 L846.2 207.0" stroke="#82939f" stroke-width="11"/>
+<text x="855.2" y="213.0" font-size="16" fill="#46606a" font-weight="650" text-anchor="start">5.29</text>
+<path d="M779.0 227.0 L956.2 227.0" stroke="#007767" stroke-width="11"/>
+<text x="965.2" y="233.0" font-size="16" fill="#007767" font-weight="650" text-anchor="start">13.95</text>
+<text x="760.0" y="279.0" font-size="18" fill="#142f38" font-weight="600" text-anchor="end">SmolVLM</text>
+<path d="M779.0 263.0 L788.2 263.0" stroke="#82939f" stroke-width="11"/>
+<text x="797.2" y="269.0" font-size="16" fill="#46606a" font-weight="650" text-anchor="start">0.72</text>
+<path d="M779.0 283.0 L788.2 283.0" stroke="#007767" stroke-width="11"/>
+<text x="797.2" y="289.0" font-size="16" fill="#007767" font-weight="650" text-anchor="start">0.72</text>
+<text x="760.0" y="335.0" font-size="18" fill="#142f38" font-weight="600" text-anchor="end">C4</text>
+<text x="788.0" y="325.0" font-size="16" fill="#46606a" font-weight="650" text-anchor="start">0.00</text>
+<text x="788.0" y="345.0" font-size="16" fill="#007767" font-weight="650" text-anchor="start">0.00</text>
+<text x="941.0" y="409.0" font-size="17" fill="#46606a" font-weight="500" text-anchor="middle">390 questions across three subjects</text>
+</g>
+</svg>
