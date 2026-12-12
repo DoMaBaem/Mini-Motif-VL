@@ -6,6 +6,12 @@
 
 [DoMaBaem](https://github.com/DoMaBaem) &nbsp;·&nbsp; 한성대학교 시각지능학습 &nbsp;·&nbsp; 2026
 
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](docs/training.md)
+[![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](scripts/run_b0_pilot.sh)
+[![CUDA 12.8](https://img.shields.io/badge/CUDA-12.8-568500?style=flat-square&logo=nvidia&logoColor=white)](scripts/run_b0_pilot.sh)
+[![Transformers 4.57.3](https://img.shields.io/badge/Transformers-4.57.3-A96A00?style=flat-square&logo=huggingface&logoColor=white)](results/csat-rationale-20261207/report.json)
+[![Flask 3.1.2](https://img.shields.io/badge/Flask-3.1.2-13786F?style=flat-square&logo=flask&logoColor=white)](demo/live.py)
+
 [**연구보고서**](https://docs.google.com/document/d/1Pz29BPBFuvi40DFzrqL5UWG7N59czNQ2zUftlitu32E/edit) &nbsp; / &nbsp; [**기출 데이터셋**](https://drive.google.com/drive/folders/1DkXKO7w__DNicSrjvbfe44ZZijfEfo43) &nbsp; / &nbsp; [**실험 결과**](results/final-report/) &nbsp; / &nbsp; [**학습 가이드**](docs/training.md) &nbsp; / &nbsp; [**웹 데모**](#웹-데모)
 
 </div>
