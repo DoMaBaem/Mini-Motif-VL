@@ -1,6 +1,6 @@
 <div align="center">
 
-# ![Mini-Motif-VL](docs/figures/mini-motif-vl-banner.jpg "돋보기로 수학 시험지를 살펴보는 도마뱀")
+# ![Mini-Motif-VL — C4 시각 인코더와 MoE 디코더, 이미지 패치 196개에서 시각 토큰 49개로](docs/figures/mini-motif-vl-banner.jpg "이미지 패치를 2×2씩 묶어 한국어·영어 텍스트와 함께 처리하는 Mini-Motif-VL")
 
 **소형 시각언어모델 구축과 수능·모의평가 문항 파인튜닝**
 
