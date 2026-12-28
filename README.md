@@ -1,6 +1,6 @@
 <div align="center">
 
-# Mini-Motif-VL
+# ![Mini-Motif-VL](docs/figures/mini-motif-vl-banner.jpg "돋보기로 수학 시험지를 살펴보는 도마뱀")
 
 **소형 시각언어모델 구축과 수능·모의평가 문항 파인튜닝**
 
